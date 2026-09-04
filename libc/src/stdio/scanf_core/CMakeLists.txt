@@ -59,12 +59,14 @@ add_header_library(
   HDRS
     scanf_main.h
   DEPENDS
+    libc.hdr.stdio_macros
     .parser
     .reader
     .converter
     .core_structs
     libc.src.__support.arg_list
     ${use_system_file}
+    libc.src.__support.error_or
 )
 
 add_header_library(
@@ -72,6 +74,7 @@ add_header_library(
   HDRS
     reader.h
   DEPENDS
+    libc.src.__support.ctype_utils
     libc.src.__support.macros.attributes
 )
 
