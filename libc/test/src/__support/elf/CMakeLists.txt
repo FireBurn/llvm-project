@@ -57,6 +57,20 @@ add_libc_test(
 )
 
 add_libc_test(
+  self_relocate_test
+  SUITE
+    libc-support-tests
+  SRCS
+    self_relocate_test.cpp
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.link_macros
+    libc.hdr.types.size_t
+    libc.src.__support.elf.relocation
+    libc.src.__support.elf.self_relocate
+)
+
+add_libc_test(
   tls_layout_test
   SUITE
     libc-support-tests
@@ -149,5 +163,6 @@ add_libc_test(
   SRCS
     startup_stack_test.cpp
   DEPENDS
+    libc.hdr.sys_auxv_macros
     libc.src.__support.elf.startup_stack
 )

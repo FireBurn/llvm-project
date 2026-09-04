@@ -65,6 +65,20 @@ add_header_library(
 )
 
 add_header_library(
+  self_relocate
+  HDRS
+    self_relocate.h
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.elf_proxy
+    libc.hdr.link_macros
+    libc.hdr.types.size_t
+    libc.src.__support.elf.relocation
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_header_library(
   module
   HDRS
     module.h
