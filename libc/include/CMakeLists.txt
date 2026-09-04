@@ -1052,6 +1052,7 @@ add_header_macro(
     .llvm-libc-types.size_t
     .llvm-libc-types.ssize_t
     .llvm-libc-types.time_t
+    .llvm-libc-types.struct_msginfo
   sys_io
   ../libc/include/sys/io.yaml
   sys/io.h
@@ -1141,7 +1142,9 @@ add_header_macro(
     .llvm-libc-types.pid_t
     .llvm-libc-types.shmatt_t
     .llvm-libc-types.size_t
+    .llvm-libc-types.struct_shm_info
     .llvm-libc-types.struct_shmid_ds
+    .llvm-libc-types.struct_shminfo
     .llvm-libc-types.time_t
     .stdint
     .sys_ipc
