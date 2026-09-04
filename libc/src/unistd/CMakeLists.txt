@@ -857,6 +857,53 @@ add_entrypoint_object(
     .${LIBC_TARGET_OS}.sbrk
 )
 
+add_object_library(
+  getlogin_r_impl
+  SRCS
+    getlogin_r_impl.cpp
+  HDRS
+    getlogin_r_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getuid
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.pwd.pwd_utils
+    libc.src.stdlib.environ_internal
+    libc.src.string.string_utils
+    libc.hdr.types.struct_passwd
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.error_or
+)
+
+add_entrypoint_object(
+  getlogin_r
+  SRCS
+    getlogin_r.cpp
+  HDRS
+    getlogin_r.h
+  DEPENDS
+    .getlogin_r_impl
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  getlogin
+  SRCS
+    getlogin.cpp
+  HDRS
+    getlogin.h
+  DEPENDS
+    .getlogin_r_impl
+    libc.hdr.limits_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
 add_entrypoint_object(
   sethostname
   ALIAS

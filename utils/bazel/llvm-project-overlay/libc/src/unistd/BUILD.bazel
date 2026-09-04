@@ -831,6 +831,21 @@ libc_function(
 )
 
 libc_function(
+    name = "getlogin",
+    srcs = ["getlogin.cpp"],
+    hdrs = ["getlogin.h"],
+    deps = [
+        ":getlogin_r",
+        ":getlogin_r_impl",
+        "//libc/hdr:limits_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
     name = "getopt",
     srcs = ["getopt.cpp"],
     hdrs = ["getopt.h"],
@@ -910,6 +925,46 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:openat",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:read",
         "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "getlogin_r_impl",
+    srcs = ["getlogin_r_impl.cpp"],
+    hdrs = ["getlogin_r_impl.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_passwd",
+        "//libc/src/__support:common",
+        "//libc/src/__support:dynamic_buffer",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:getuid",
+        "//libc/src/__support/macros:config",
+        "//libc/src/pwd:pwd_utils",
+        "//libc/src/stdlib:environ_internal",
+        "//libc/src/string:utils",
+    ],
+)
+
+libc_function(
+    name = "getlogin_r",
+    srcs = ["getlogin_r.cpp"],
+    hdrs = ["getlogin_r.h"],
+    deps = [
+        ":getlogin_r_impl",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_passwd",
+        "//libc/src/__support:common",
+        "//libc/src/__support:dynamic_buffer",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/File:line_reader",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:getuid",
+        "//libc/src/__support/macros:config",
+        "//libc/src/pwd:pwd_utils",
+        "//libc/src/stdlib:environ_internal",
+        "//libc/src/string:utils",
     ],
 )
 
