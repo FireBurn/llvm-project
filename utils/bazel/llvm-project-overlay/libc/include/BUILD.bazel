@@ -810,6 +810,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_struct_mntent",
+    hdrs = ["llvm-libc-types/struct_mntent.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_struct_statfs",
     hdrs = ["llvm-libc-types/struct_statfs.h"],
 )
