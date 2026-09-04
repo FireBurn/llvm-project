@@ -92,3 +92,48 @@ add_entrypoint_object(
     libc.src.__support.macros.optimization
     libc.src.errno.errno
 )
+
+add_entrypoint_object(
+  rewinddir
+  SRCS
+    rewinddir.cpp
+  HDRS
+    rewinddir.h
+  DEPENDS
+    libc.hdr.types.DIR
+    libc.include.dirent
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  seekdir
+  SRCS
+    seekdir.cpp
+  HDRS
+    seekdir.h
+  DEPENDS
+    libc.hdr.types.DIR
+    libc.include.dirent
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  telldir
+  SRCS
+    telldir.cpp
+  HDRS
+    telldir.h
+  DEPENDS
+    libc.hdr.types.DIR
+    libc.include.dirent
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
