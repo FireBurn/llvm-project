@@ -404,6 +404,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # sys/signalfd.h entrypoints
     libc.src.sys.signalfd.signalfd
 
+    libc.src.sys.fanotify.fanotify_init
+    libc.src.sys.fanotify.fanotify_mark
+
     # sys/ioctl.h entrypoints
     libc.src.sys.ioctl.ioctl
 
