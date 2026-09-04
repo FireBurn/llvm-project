@@ -137,3 +137,17 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_entrypoint_object(
+  versionsort
+  SRCS
+    versionsort.cpp
+  HDRS
+    versionsort.h
+  DEPENDS
+    libc.include.dirent
+    libc.hdr.types.struct_dirent
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.version_compare
+)
