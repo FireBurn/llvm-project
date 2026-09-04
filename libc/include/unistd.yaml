@@ -499,6 +499,19 @@ functions:
     arguments:
       - type: char *
       - type: size_t
+  - name: getlogin
+    standards:
+      - posix
+    return_type: char *
+    arguments:
+      - type: void
+  - name: getlogin_r
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: char *
+      - type: size_t
   - name: getpagesize
     standards:
       - bsd
