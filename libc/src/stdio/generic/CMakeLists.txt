@@ -602,6 +602,24 @@ add_generic_entrypoint_object(
     ${printf_deps}
 )
 
+add_object_library(
+  stream_printf
+  SRCS
+    stream_printf.cpp
+  HDRS
+    stream_printf.h
+  DEPENDS
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.limits
+    libc.src.__support.arg_list
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.__support.printf_core.core_structs
+    libc.src.__support.printf_core.error_mapper
+    libc.src.__support.printf_core.vfprintf_internal
+)
+
 add_generic_entrypoint_object(
   fprintf
   SRCS
