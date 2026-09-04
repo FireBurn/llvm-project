@@ -20,3 +20,19 @@ add_header_library(
     libc.src.__support.macros.config
     libc.src.__support.OSUtil.linux.syscall_wrappers.statx
 )
+
+add_header_library(
+  stat_at
+  HDRS
+    stat_at.h
+  DEPENDS
+    .stat_via_statx
+    libc.hdr.fcntl_macros
+    libc.hdr.types.struct_stat
+    libc.include.sys_syscall
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fstat
+    libc.src.__support.OSUtil.linux.syscall_wrappers.newfstatat
+    libc.src.__support.error_or
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
