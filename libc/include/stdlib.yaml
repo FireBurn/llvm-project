@@ -204,6 +204,12 @@ functions:
     return_type: int
     arguments:
       - type: char *
+  - name: mktemp
+    standards:
+      - gnu
+    return_type: char *
+    arguments:
+      - type: char *
   - name: posix_memalign
     standards:
       - posix
