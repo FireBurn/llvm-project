@@ -36,3 +36,22 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.errno.errno
 )
+
+add_entrypoint_object(
+  getnameinfo
+  SRCS
+    getnameinfo.cpp
+  HDRS
+    getnameinfo.h
+  DEPENDS
+    libc.hdr.netdb_macros
+    libc.hdr.types.socklen_t
+    libc.hdr.types.struct_sockaddr
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
+    libc.include.sys_socket
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.arpa.inet.ntohs
+    libc.src.string.string_utils
+)
