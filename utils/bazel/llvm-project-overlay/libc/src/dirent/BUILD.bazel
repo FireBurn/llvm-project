@@ -28,6 +28,19 @@ libc_support_library(
 )
 
 libc_function(
+    name = "versionsort",
+    srcs = ["versionsort.cpp"],
+    hdrs = ["versionsort.h"],
+    deps = [
+        "//libc/hdr/types:struct_dirent",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:strverscmp",
+        "//libc/src/string:version_compare",
+    ],
+)
+
+libc_function(
     name = "opendir",
     srcs = ["opendir.cpp"],
     hdrs = ["opendir.h"],
