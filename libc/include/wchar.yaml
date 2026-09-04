@@ -462,3 +462,16 @@ functions:
       - type: size_t
       - type: const wchar_t *__restrict
       - type: va_list
+  - name: wcswidth
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: const wchar_t *
+      - type: size_t
+  - name: wcwidth
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: wchar_t
