@@ -236,8 +236,10 @@ libc_function(
     srcs = ["generic/fprintf.cpp"],
     hdrs = ["fprintf.h"],
     deps = [
+        ":vfprintf",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:common",
         "//libc/src/__support/CPP:limits",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
