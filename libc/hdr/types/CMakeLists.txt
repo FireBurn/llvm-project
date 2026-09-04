@@ -1519,3 +1519,9 @@ add_proxy_header_library(
   iconv_t
     iconv_t.h
     libc.include.llvm-libc-types.iconv_t
+add_proxy_header_library(
+  struct_timezone
+  HDRS
+    struct_timezone.h
+  FULL_BUILD_DEPENDS
+    libc.include.llvm-libc-types.struct_timezone
