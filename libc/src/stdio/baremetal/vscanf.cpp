@@ -9,6 +9,7 @@
 #include "src/stdio/vscanf.h"
 
 #include "src/__support/arg_list.h"
+#include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/stdio/baremetal/vfscanf_internal.h"
 #include "src/stdio/stdout.h"
@@ -23,7 +24,12 @@ LLVM_LIBC_FUNCTION(int, vscanf,
                                  // and pointer semantics, as well as handling
                                  // destruction automatically.
 
-  return vfscanf_internal(stdin, format, args);
+  auto ret_val = vfscanf_internal(stdin, format, args);
+  if (!ret_val.has_value()) {
+    libc_errno = ret_val.error();
+    return EOF;
+  }
+  return ret_val.value();
 }
 
 } // namespace LIBC_NAMESPACE_DECL
