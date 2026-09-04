@@ -2929,6 +2929,19 @@ add_header_library(
 )
 
 add_header_library(
+  fstat
+  HDRS
+    fstat.h
+  DEPENDS
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.hdr.types.struct_stat
+    libc.include.sys_syscall
+)
+
+add_header_library(
   newfstatat
   HDRS
     newfstatat.h

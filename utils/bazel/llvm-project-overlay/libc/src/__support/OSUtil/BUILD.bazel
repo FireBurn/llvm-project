@@ -277,3 +277,17 @@ libc_support_library(
         "//libc/src/__support:common",
     ],
 )
+libc_support_library(
+    name = "stat_at",
+    hdrs = ["linux/stat/stat_at.h"],
+    deps = [
+        ":linux_stat_stat_via_statx",
+        "//libc/hdr:fcntl_macros",
+        "//libc/hdr/types:struct_stat",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:fstat",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:newfstatat",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
