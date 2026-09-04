@@ -255,6 +255,13 @@ add_libc_test(
   syslog_name_tables_test
     syslog_name_tables_test.cpp
     libc.include.syslog
+  stdbit_stdint_test
+  SUITE
+    libc-include-tests
+  SRCS
+    stdbit_stdint_test.cpp
+  DEPENDS
+    libc.include.stdbit
   alloca_test
   SUITE
     libc-include-tests
