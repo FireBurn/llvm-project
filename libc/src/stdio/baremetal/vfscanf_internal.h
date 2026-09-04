@@ -16,6 +16,7 @@
 #include "src/__support/OSUtil/io.h"
 #include "src/__support/arg_list.h"
 #include "src/__support/common.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
 #include "src/stdio/baremetal/file_internal.h"
 #include "src/stdio/scanf_core/reader.h"
@@ -43,14 +44,16 @@ public:
 
 } // namespace internal
 
-LIBC_INLINE int vfscanf_internal(::FILE *__restrict stream,
-                                 const char *__restrict format,
-                                 internal::ArgList &args) {
+LIBC_INLINE ErrorOr<int> vfscanf_internal(::FILE *__restrict stream,
+                                          const char *__restrict format,
+                                          internal::ArgList &args) {
   internal::StreamReader reader(stream);
   // This is done to avoid including stdio.h in the internals. On most systems
   // EOF is -1, so this will be transformed into just "return retval".
-  int retval = scanf_core::scanf_main(&reader, format, args);
-  return (retval == 0) ? EOF : retval;
+  auto retval = scanf_core::scanf_main(&reader, format, args);
+  if (retval.has_value() && retval.value() == 0)
+    return EOF;
+  return retval;
 }
 
 } // namespace LIBC_NAMESPACE_DECL
