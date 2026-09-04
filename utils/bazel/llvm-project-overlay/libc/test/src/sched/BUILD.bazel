@@ -1,0 +1,26 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc sched.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "namespace_test",
+    srcs = ["namespace_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:fcntl_macros",
+        "//libc/src/fcntl:open",
+        "//libc/src/sched:sched_setns",
+        "//libc/src/sched:sched_unshare",
+        "//libc/src/sched:setns",
+        "//libc/src/sched:unshare",
+        "//libc/src/unistd:close",
+    ],
+)
