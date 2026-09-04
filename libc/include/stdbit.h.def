@@ -11,6 +11,9 @@
 
 #include "__llvm-libc-common.h"
 
+// Programs expect the <stdint.h> types from this header.
+#include <stdint.h>
+
 %%public_api()
 
 #include "llvm-libc-macros/stdbit-macros.h"
