@@ -173,6 +173,8 @@ add_entrypoint_object(
     libc.src.__support.arg_list
     libc.src.stdio.scanf_core.scanf_main
     libc.src.stdio.scanf_core.string_reader
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
 )
 
 add_entrypoint_object(
@@ -185,6 +187,8 @@ add_entrypoint_object(
     libc.src.__support.arg_list
     libc.src.stdio.scanf_core.scanf_main
     libc.src.stdio.scanf_core.string_reader
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
 )
 
 set(sprintf_srcs sprintf.cpp)
