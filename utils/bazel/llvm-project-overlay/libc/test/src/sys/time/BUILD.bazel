@@ -1,0 +1,24 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc sys/time.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "settimeofday_test",
+    srcs = ["settimeofday_test.cpp"],
+    deps = [
+        "//libc/hdr/types:struct_timeval",
+        "//libc/hdr/types:struct_timezone",
+        "//libc/hdr:errno_macros",
+        "//libc/src/sys/time:gettimeofday",
+        "//libc/src/sys/time:settimeofday",
+        "//libc/src/unistd:geteuid",
+    ],
+)
