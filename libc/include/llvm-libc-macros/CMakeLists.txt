@@ -688,3 +688,5 @@ add_macro_header(
   HDR
     mntent-macros.h
 )
+  paths_macros
+    paths-macros.h
