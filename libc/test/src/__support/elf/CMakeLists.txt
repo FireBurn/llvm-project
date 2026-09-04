@@ -148,5 +148,6 @@ add_libc_test(
   SRCS
     startup_stack_test.cpp
   DEPENDS
+    libc.hdr.sys_auxv_macros
     libc.src.__support.elf.startup_stack
 )
