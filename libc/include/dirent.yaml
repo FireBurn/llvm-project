@@ -72,6 +72,12 @@ functions:
     return_type: struct dirent *
     arguments:
       - type: DIR *
+  - name: rewinddir
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: DIR *
   - name: scandir
     standards:
       - posix
@@ -81,3 +87,16 @@ functions:
       - type: struct dirent ***
       - type: int (*)(const struct dirent *)
       - type: int (*)(const struct dirent **, const struct dirent **)
+  - name: seekdir
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: DIR *
+      - type: long
+  - name: telldir
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: DIR *
