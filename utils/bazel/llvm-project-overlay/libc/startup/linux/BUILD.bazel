@@ -61,6 +61,8 @@ libc_startup_library(
         "//libc/hdr:sys_mman_macros",
         "//libc/hdr/types:struct_link_map",
         "//libc/hdr/types:struct_r_debug",
+        "//libc/src/__support:elf_module",
+        "//libc/src/__support:elf_passive_abi",
         "//libc/src/__support/OSUtil:linux_auxv",
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:exit_group",

@@ -392,6 +392,7 @@ libc_support_library(
         ":tcb",
         "//libc/config:app_h",
         "//libc/hdr:sys_mman_macros",
+        "//libc/src/__support:elf_passive_abi",
         "//libc/src/__support:elf_tls_block",
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:exit",
