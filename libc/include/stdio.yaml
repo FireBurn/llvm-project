@@ -89,6 +89,14 @@ functions:
     return_type: void
     arguments:
       - type: FILE *
+  - name: dprintf
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *__restrict
+      - type: ...
   - name: fclose
     standards:
       - stdc
@@ -532,6 +540,14 @@ functions:
       - type: va_list
     attributes:
       - _LIBC_MODULAR_FORMAT_PRINTF(__vasprintf_modular, 2, 0)
+  - name: vdprintf
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *__restrict
+      - type: va_list
   - name: vfprintf
     standards:
       - stdc
