@@ -725,6 +725,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_macros_getopt_macros",
+    hdrs = ["llvm-libc-macros/getopt-macros.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_Elf64_Sxword",
     hdrs = ["llvm-libc-types/Elf64_Sxword.h"],
 )
