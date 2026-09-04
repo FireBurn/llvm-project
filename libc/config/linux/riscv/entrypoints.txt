@@ -1594,6 +1594,9 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.unistd.getopt_long
     libc.src.unistd.getopt_long_only
 
+    # netdb.h entrypoints
+    libc.src.netdb.getnameinfo
+
     # pty.h entrypoints
     libc.src.pty.forkpty
     libc.src.pty.login_tty
