@@ -100,3 +100,10 @@ functions:
     return_type: long
     arguments:
       - type: DIR *
+  - name: versionsort
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const struct dirent **
+      - type: const struct dirent **

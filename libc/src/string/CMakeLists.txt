@@ -446,6 +446,16 @@ add_entrypoint_object(
     .string_utils
 )
 
+add_header_library(
+  version_compare
+  HDRS
+    version_compare.h
+  DEPENDS
+    libc.src.__support.ctype_utils
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
 add_entrypoint_object(
   strverscmp
   SRCS
@@ -454,10 +464,10 @@ add_entrypoint_object(
     strverscmp.h
   DEPENDS
     libc.src.__support.common
-    libc.src.__support.ctype_utils
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.null_check
+    .version_compare
 )
 
 add_entrypoint_object(
