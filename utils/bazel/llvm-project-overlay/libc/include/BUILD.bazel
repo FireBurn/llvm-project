@@ -932,3 +932,13 @@ libc_support_library(
     name = "llvm_libc_macros_regex_macros",
     hdrs = ["llvm-libc-macros/regex-macros.h"],
 )
+
+libc_support_library(
+    name = "llvm_libc_macros_sys_swap_macros",
+    hdrs = ["llvm-libc-macros/sys-swap-macros.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_macros_sys_mount_macros",
+    hdrs = ["llvm-libc-macros/sys-mount-macros.h"],
+)
