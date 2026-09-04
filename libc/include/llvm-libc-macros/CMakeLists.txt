@@ -690,3 +690,7 @@ add_macro_header(
 )
   paths_macros
     paths-macros.h
+add_macro_header(
+  sys_msg_macros
+  HDR
+    sys-msg-macros.h
