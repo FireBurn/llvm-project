@@ -1640,24 +1640,34 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.stdio.fgetc_unlocked
     libc.src.stdio.fgetpos
     libc.src.stdio.fgets
+
+    # stdio_ext.h entrypoints
+    libc.src.stdio_ext.__fbufsize
     libc.src.stdio.fileno
+    libc.src.stdio_ext.__flbf
     libc.src.stdio.flockfile
     libc.src.stdio.fmemopen
     libc.src.stdio.fopen
+    libc.src.stdio_ext.__fpending
+    libc.src.stdio_ext.__fpurge
     libc.src.stdio.freopen
     libc.src.stdio.fopencookie
     libc.src.stdio.fputc
     libc.src.stdio.fputs
     libc.src.stdio.fread
     libc.src.stdio.fread_unlocked
+    libc.src.stdio_ext.__freadable
+    libc.src.stdio_ext.__freading
     libc.src.stdio.fseek
     libc.src.stdio.fseeko
     libc.src.stdio.fsetpos
     libc.src.stdio.ftell
     libc.src.stdio.ftello
     libc.src.stdio.funlockfile
+    libc.src.stdio_ext.__fwritable
     libc.src.stdio.fwrite
     libc.src.stdio.fwrite_unlocked
+    libc.src.stdio_ext.__fwriting
     libc.src.stdio.getc
     libc.src.stdio.getc_unlocked
     libc.src.stdio.getchar
