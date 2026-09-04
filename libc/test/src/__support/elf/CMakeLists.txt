@@ -10,3 +10,13 @@ add_libc_test(
     libc.src.__support.elf.dynamic
     libc.src.__support.elf.elf_types
 )
+
+add_libc_test(
+  hash_test
+  SUITE
+    libc-support-tests
+  SRCS
+    hash_test.cpp
+  DEPENDS
+    libc.src.__support.elf.hash
+)
