@@ -130,6 +130,14 @@ functions:
     arguments:
       - type: double[]
       - type: int
+  - name: initstate
+    standards:
+      - posix
+    return_type: char *
+    arguments:
+      - type: unsigned int
+      - type: char *
+      - type: size_t
   - name: labs
     standards:
       - stdc
@@ -255,6 +263,12 @@ functions:
     return_type: int
     arguments:
       - type: void
+  - name: random
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: void
   - name: realpath
     standards:
       - posix
@@ -282,6 +296,18 @@ functions:
       - type: const char *
       - type: const char *
       - type: int
+  - name: setstate
+    standards:
+      - posix
+    return_type: char *
+    arguments:
+      - type: char *
+  - name: srandom
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: unsigned int
   - name: strfromd
     standards:
       - stdc
