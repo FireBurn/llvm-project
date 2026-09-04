@@ -1,7 +1,5 @@
 
 
-load("//libc:libc_build_rules.bzl", "libc_support_library")
-
 package(
     default_visibility = ["//visibility:public"],
     features = [
@@ -30,6 +28,61 @@ libc_support_library(
     ],
 )
 
+libc_function(
+    name = "newlocale",
+    srcs = ["newlocale.cpp"],
+    hdrs = ["newlocale.h"],
+    deps = [
+        ":locale",
+        "//libc/hdr:locale_macros",
+        "//libc/hdr/types:locale_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "setlocale",
+    srcs = ["setlocale.cpp"],
+    hdrs = ["setlocale.h"],
+    deps = [
+        ":locale",
+        ":locale_data",
+        "//libc/hdr:locale_macros",
+        "//libc/hdr/types:locale_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "uselocale",
+    srcs = ["uselocale.cpp"],
+    hdrs = ["uselocale.h"],
+    deps = [
+        ":locale",
+        ":locale_data",
+        "//libc/hdr:locale_macros",
+        "//libc/hdr/types:locale_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "freelocale",
+    srcs = ["freelocale.cpp"],
+    hdrs = ["freelocale.h"],
+    deps = [
+        "//libc/hdr/types:locale_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_support_library(
     name = "locale_data",
     hdrs = ["locale_data.h"],
@@ -39,3 +92,5 @@ libc_support_library(
         "//libc/src/__support/macros:config",
     ],
 )
+
+load("//libc:libc_build_rules.bzl", "libc_function", "libc_support_library")
