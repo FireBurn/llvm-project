@@ -1,0 +1,31 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// Formatted output to a stream for other functions of the library
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef LLVM_LIBC_SRC_STDIO_GENERIC_STREAM_PRINTF_H
+#define LLVM_LIBC_SRC_STDIO_GENERIC_STREAM_PRINTF_H
+
+#include "hdr/types/FILE.h"
+#include "src/__support/error_or.h"
+#include "src/__support/macros/config.h"
+
+namespace LIBC_NAMESPACE_DECL {
+namespace internal {
+
+// As fprintf, with the error returned rather than put in errno.
+ErrorOr<int> stream_printf(::FILE *__restrict stream,
+                           const char *__restrict format, ...);
+
+} // namespace internal
+} // namespace LIBC_NAMESPACE_DECL
+
+#endif // LLVM_LIBC_SRC_STDIO_GENERIC_STREAM_PRINTF_H
