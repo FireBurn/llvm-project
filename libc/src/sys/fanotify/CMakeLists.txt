@@ -8,3 +8,10 @@ add_entrypoint_object(
   DEPENDS
     .${LIBC_TARGET_OS}.fanotify_init
 )
+
+add_entrypoint_object(
+  fanotify_mark
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.fanotify_mark
+)
