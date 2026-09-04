@@ -1366,6 +1366,58 @@ add_entrypoint_object(
     libc.src.errno.errno
 )
 
+add_object_library(
+  ttyname_r_impl
+  SRCS
+    ttyname_r_impl.cpp
+  HDRS
+    ttyname_r_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.sys_ioctl_macros
+    libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.termios.linux.kernel_termios
+    libc.hdr.limits_macros
+    libc.src.string.memory_utils.inline_memcpy
+    libc.hdr.fcntl_macros
+    libc.hdr.types.struct_stat
+    libc.src.__support.OSUtil.linux.stat.stat_at
+)
+
+add_entrypoint_object(
+  ttyname_r
+  SRCS
+    ttyname_r.cpp
+  HDRS
+    ../ttyname_r.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.sys_ioctl_macros
+    libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  ttyname
+  SRCS
+    ttyname.cpp
+  HDRS
+    ../ttyname.h
+  DEPENDS
+    .ttyname_r_impl
+    libc.hdr.limits_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
 add_header_library(
   brk_utils
   HDRS
