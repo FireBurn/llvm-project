@@ -234,6 +234,7 @@ add_entrypoint_object(
   DEPENDS
     .vfscanf_internal
     libc.src.__support.arg_list
+    libc.src.__support.libc_errno
 )
 
 add_entrypoint_object(
@@ -352,6 +353,7 @@ add_entrypoint_object(
     libc.hdr.types.FILE
     libc.hdr.stdio_macros
     libc.src.__support.arg_list
+    libc.src.__support.libc_errno
 )
 
 add_entrypoint_object(
@@ -408,6 +410,7 @@ add_entrypoint_object(
     libc.hdr.types.FILE
     libc.hdr.stdio_macros
     libc.src.__support.arg_list
+    libc.src.__support.libc_errno
 )
 
 set(vprintf_srcs vprintf.cpp)
@@ -438,4 +441,5 @@ add_entrypoint_object(
     .vfscanf_internal
     libc.hdr.stdio_macros
     libc.src.__support.arg_list
+    libc.src.__support.libc_errno
 )

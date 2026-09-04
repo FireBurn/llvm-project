@@ -11,6 +11,7 @@
 
 #include "src/__support/File/file.h"
 #include "src/__support/arg_list.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/architectures.h"
 #include "src/stdio/scanf_core/reader.h"
@@ -107,13 +108,13 @@ public:
   LIBC_INLINE bool reached_eof() const { return eof; }
 };
 
-LIBC_INLINE int vfscanf_internal(::FILE *__restrict stream,
-                                 const char *__restrict format,
-                                 internal::ArgList &args) {
+LIBC_INLINE ErrorOr<int> vfscanf_internal(::FILE *__restrict stream,
+                                          const char *__restrict format,
+                                          internal::ArgList &args) {
   internal::flockfile(stream);
   scanf_core::StreamReader reader(stream);
-  int retval = scanf_core::scanf_main(&reader, format, args);
-  if (retval == 0 && reader.reached_eof())
+  auto retval = scanf_core::scanf_main(&reader, format, args);
+  if (retval.has_value() && retval.value() == 0 && reader.reached_eof())
     retval = EOF;
   internal::funlockfile(stream);
 
