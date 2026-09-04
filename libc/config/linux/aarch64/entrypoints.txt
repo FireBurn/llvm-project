@@ -1346,6 +1346,10 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.arpa.inet.ntohl
     libc.src.arpa.inet.ntohs
 
+    # getopt.h entrypoints
+    libc.src.unistd.getopt_long
+    libc.src.unistd.getopt_long_only
+
     # net/if.h entrypoints
     libc.src.net.if.if_freenameindex
     libc.src.net.if.if_indextoname

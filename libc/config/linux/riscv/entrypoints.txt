@@ -1537,6 +1537,10 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.errno.program_invocation_name
     libc.src.errno.program_invocation_short_name
 
+    # getopt.h entrypoints
+    libc.src.unistd.getopt_long
+    libc.src.unistd.getopt_long_only
+
     # stdlib.h entrypoints
     libc.src.stdlib.mb_cur_max
     libc.src.stdlib.strtod_l
