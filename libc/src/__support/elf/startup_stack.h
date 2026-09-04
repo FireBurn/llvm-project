@@ -66,6 +66,29 @@ public:
     return cpp::nullopt;
   }
 
+  // Removes the variables that must not reach a program that runs with more
+  // privileges than its caller. They are removed and not only ignored, because
+  // such a program can start another one that the kernel does not mark. The
+  // auxiliary vector moves down with the rest: the program looks for it right
+  // after the environment.
+  LIBC_INLINE void remove_unsafe_environment() {
+    char **out = envp_;
+    for (char **in = envp_; *in != nullptr; ++in)
+      if (!is_unsafe_variable(*in))
+        *out++ = *in;
+    *out++ = nullptr;
+
+    ElfW(auxv_t) *from = auxv_;
+    auxv_ = reinterpret_cast<ElfW(auxv_t) *>(out);
+    ElfW(auxv_t) *to = auxv_;
+    // The two overlap, so an entry is read whole before any of it is written.
+    ElfW(auxv_t) entry;
+    do {
+      entry = *from++;
+      *to++ = entry;
+    } while (entry.a_type != AT_NULL);
+  }
+
   LIBC_INLINE size_t envc() const {
     size_t count = 0;
     if (envp_ != nullptr)
@@ -75,6 +98,26 @@ public:
   }
 
 private:
+  // The names that glibc removes, and the options of the allocator. A name that
+  // ends in an underscore stands for every variable that starts with it.
+  LIBC_INLINE static bool is_unsafe_variable(const char *entry) {
+    // An array of arrays needs neither a relocation nor a copy on the stack,
+    // and the loader has no memcpy to make one.
+    static constexpr char NAMES[][17] = {
+        "GCONV_PATH",  "GETCONF_DIR", "HOSTALIASES",      "LD_",
+        "LOCALDOMAIN", "LOCPATH",     "MALLOC_",          "NIS_PATH",
+        "NLSPATH",     "RES_OPTIONS", "RESOLV_HOST_CONF", "SCUDO_OPTIONS",
+        "TMPDIR",      "TZDIR"};
+    for (const auto &name : NAMES) {
+      size_t i = 0;
+      while (name[i] != '\0' && entry[i] == name[i])
+        ++i;
+      if (name[i] == '\0' && (entry[i] == '=' || name[i - 1] == '_'))
+        return true;
+    }
+    return false;
+  }
+
   uintptr_t argc_ = 0;
   char **argv_ = nullptr;
   char **envp_ = nullptr;

@@ -10,6 +10,19 @@ add_header_library(
 )
 
 add_header_library(
+  thread_pointer
+  HDRS
+    thread_pointer.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.include.sys_syscall
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.architectures
+)
+
+add_header_library(
   dynamic
   HDRS
     dynamic.h
@@ -62,6 +75,20 @@ add_header_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.properties.architectures
+)
+
+add_header_library(
+  self_relocate
+  HDRS
+    self_relocate.h
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.elf_proxy
+    libc.hdr.link_macros
+    libc.hdr.types.size_t
+    libc.src.__support.elf.relocation
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
 )
 
 add_header_library(

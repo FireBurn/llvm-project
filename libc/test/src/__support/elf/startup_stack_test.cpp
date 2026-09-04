@@ -11,6 +11,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
+#include "hdr/sys_auxv_macros.h"
 #include "src/__support/elf/startup_stack.h"
 #include "test/UnitTest/Test.h"
 
@@ -105,4 +106,68 @@ TEST(LlvmLibcElfStartupStackTest, RejectsMismatchedPhdrSize) {
   StartupStack stack =
       StartupStack::from(build_stack(true, sizeof(ElfW(Phdr)) + 8));
   EXPECT_FALSE(executable_from(stack).has_value());
+}
+
+TEST(LlvmLibcElfStartupStackTest, RemovesUnsafeEnvironment) {
+  static char argument[] = "prog";
+  static char preload[] = "LD_PRELOAD=/tmp/x.so";
+  static char path[] = "PATH=/bin";
+  static char library_path[] = "LD_LIBRARY_PATH=/tmp";
+  static char longer_name[] = "TMPDIRECTORY=/tmp";
+  static char last[] = "TMPDIR=/tmp";
+  uintptr_t words[] = {1,
+                       reinterpret_cast<uintptr_t>(argument),
+                       0,
+                       reinterpret_cast<uintptr_t>(preload),
+                       reinterpret_cast<uintptr_t>(path),
+                       reinterpret_cast<uintptr_t>(library_path),
+                       reinterpret_cast<uintptr_t>(longer_name),
+                       reinterpret_cast<uintptr_t>(last),
+                       0,
+                       AT_SECURE,
+                       1,
+                       AT_PAGESZ,
+                       4096,
+                       AT_NULL,
+                       0};
+  StartupStack stack = StartupStack::from(words);
+  stack.remove_unsafe_environment();
+
+  // The program reads the stack again, so both views have to agree.
+  const StartupStack views[] = {stack, StartupStack::from(words)};
+  for (const StartupStack &view : views) {
+    ASSERT_EQ(view.envc(), size_t(2));
+    EXPECT_STREQ(view.envp()[0], "PATH=/bin");
+    EXPECT_STREQ(view.envp()[1], "TMPDIRECTORY=/tmp");
+    EXPECT_EQ(view.auxval(AT_SECURE).value_or(0), 1UL);
+    EXPECT_EQ(view.auxval(AT_PAGESZ).value_or(0), 4096UL);
+  }
+}
+
+TEST(LlvmLibcElfStartupStackTest, KeepsSafeEnvironment) {
+  uintptr_t *words = build_stack(true, sizeof(ElfW(Phdr)));
+  StartupStack stack = StartupStack::from(words);
+  stack.remove_unsafe_environment();
+  EXPECT_EQ(stack.envc(), size_t(2));
+  EXPECT_EQ(StartupStack::from(words).auxval(AT_PAGESZ).value_or(0), 4096UL);
+}
+
+// Moving by one word makes each entry overlap the place it moves to, and the
+// zero must not be taken for the end.
+TEST(LlvmLibcElfStartupStackTest, RemovesOneUnsafeVariable) {
+  static char argument[] = "prog";
+  static char preload[] = "LD_PRELOAD=/tmp/x.so";
+  uintptr_t words[] = {1,    reinterpret_cast<uintptr_t>(argument),
+                       0,    reinterpret_cast<uintptr_t>(preload),
+                       0,    AT_FLAGS,
+                       0,    AT_SECURE,
+                       1,    AT_PAGESZ,
+                       4096, AT_NULL,
+                       0};
+  StartupStack stack = StartupStack::from(words);
+  stack.remove_unsafe_environment();
+  EXPECT_EQ(stack.envc(), size_t(0));
+  EXPECT_EQ(stack.auxval(AT_FLAGS).value_or(1), 0UL);
+  EXPECT_EQ(stack.auxval(AT_SECURE).value_or(0), 1UL);
+  EXPECT_EQ(stack.auxval(AT_PAGESZ).value_or(0), 4096UL);
 }

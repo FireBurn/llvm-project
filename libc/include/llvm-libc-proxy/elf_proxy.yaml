@@ -419,6 +419,12 @@ macros:
     macro_value: 33
   - macro_name: DT_SYMTAB_SHNDX
     macro_value: 34
+  - macro_name: DT_RELRSZ
+    macro_value: 35
+  - macro_name: DT_RELR
+    macro_value: 36
+  - macro_name: DT_RELRENT
+    macro_value: 37
   - macro_name: DT_LOOS
     macro_value: '0x6000000D'
   - macro_name: DT_HIOS
