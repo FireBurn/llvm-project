@@ -556,6 +556,8 @@ add_header_library(
     libc.src.__support.macros.config
 )
 
+add_subdirectory(elf)
+
 add_header_library(
   bytes
   HDRS

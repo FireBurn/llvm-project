@@ -1,0 +1,25 @@
+add_header_library(
+  elf_types
+  HDRS
+    elf_types.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.src.__support.macros.properties.architectures
+    libc.hdr.elf_proxy
+    libc.src.__support.macros.config
+)
+
+add_header_library(
+  dynamic
+  HDRS
+    dynamic.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.src.__support.elf.elf_types
+    libc.hdr.elf_macros
+    libc.hdr.elf_proxy
+    libc.hdr.link_macros
+    libc.src.__support.CPP.optional
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
