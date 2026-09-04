@@ -323,6 +323,7 @@ libc_function(
     srcs = ["strverscmp.cpp"],
     hdrs = ["strverscmp.h"],
     deps = [
+        ":version_compare",
         "//libc/src/__support:common",
         "//libc/src/__support:ctype_utils",
         "//libc/src/__support/macros:attributes",
@@ -537,6 +538,16 @@ libc_function(
     deps = [
         ":utils",
         "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "version_compare",
+    hdrs = ["version_compare.h"],
+    deps = [
+        "//libc/src/__support:ctype_utils",
+        "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
     ],
 )
