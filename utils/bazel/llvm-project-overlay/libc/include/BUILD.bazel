@@ -738,3 +738,8 @@ libc_support_library(
     name = "llvm_libc_types_struct_dl_phdr_info",
     hdrs = ["llvm-libc-types/struct_dl_phdr_info.h"],
 )
+
+libc_support_library(
+    name = "llvm_libc_macros_printf_macros",
+    hdrs = ["llvm-libc-macros/printf-macros.h"],
+)
