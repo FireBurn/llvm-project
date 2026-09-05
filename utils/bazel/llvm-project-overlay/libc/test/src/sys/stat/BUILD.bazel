@@ -1,0 +1,30 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc sys/stat.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "statx_test",
+    srcs = ["statx_test.cpp"],
+    deps = [
+        "//libc/hdr/types:mode_t",
+        "//libc/hdr/types:struct_statx",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:fcntl_macros",
+        "//libc/hdr:sys_stat_macros",
+        "//libc/src/__support/CPP:scope",
+        "//libc/src/fcntl:open",
+        "//libc/src/sys/stat:statx",
+        "//libc/src/sys/stat:sys_stat_statx",
+        "//libc/src/unistd:close",
+        "//libc/src/unistd:unlink",
+        "//libc/src/unistd:write",
+    ],
+)
