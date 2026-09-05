@@ -175,3 +175,16 @@ TEST(LlvmLibcStrptimeTest, LocaleModifiersSelectTheOrdinaryConversion) {
   EXPECT_EQ(time.tm_mon, 0);
 }
 
+TEST(LlvmLibcStrptimeTest, SecondsSinceTheEpoch) {
+  LIBC_NAMESPACE::setenv("TZ", "EST5", 1);
+  struct tm tm = {};
+  ASSERT_TRUE(LIBC_NAMESPACE::strptime("18000", "%s", &tm) != nullptr);
+  EXPECT_EQ(tm.tm_mday, 1);
+  EXPECT_EQ(tm.tm_hour, 0);
+  ASSERT_TRUE(LIBC_NAMESPACE::strptime("-3600", "%s", &tm) != nullptr);
+  EXPECT_EQ(tm.tm_mday, 31);
+  EXPECT_EQ(tm.tm_hour, 18);
+  EXPECT_TRUE(LIBC_NAMESPACE::strptime("99999999999999999999", "%s", &tm) ==
+              nullptr);
+  LIBC_NAMESPACE::setenv("TZ", "", 1);
+}

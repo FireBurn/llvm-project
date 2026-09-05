@@ -11,4 +11,6 @@ add_header_library(
     libc.src.__support.macros.config
     libc.src.time.time_constants
     libc.src.time.time_utils
+    libc.src.__support.math_extras
+    libc.src.time.tz.timezone
 )

@@ -23,6 +23,7 @@
 #include "src/__support/math_extras.h"
 #include "src/time/time_constants.h"
 #include "src/time/time_utils.h"
+#include "src/time/tz/timezone.h"
 
 namespace LIBC_NAMESPACE_DECL {
 namespace strptime_core {
@@ -251,6 +252,25 @@ LIBC_INLINE const char *parse(const char *rp, const char *fmt, struct tm *tm,
       if (!recurse(rp, "%H:%M", tm, state))
         return nullptr;
       break;
+    case 's': {
+      // Seconds since the epoch reach well past what a conversion width can
+      // hold, so this reads for as long as there are digits.
+      const bool negative = *rp == '-';
+      if (negative)
+        ++rp;
+      if (!internal::isdigit(*rp))
+        return nullptr;
+      time_t seconds = 0;
+      do {
+        const time_t digit = *rp++ - '0';
+        if (mul_overflow(seconds, time_t(10), seconds) ||
+            add_overflow(seconds, digit, seconds))
+          return nullptr;
+      } while (internal::isdigit(*rp));
+      if (!tz::to_local(negative ? -seconds : seconds, tm).has_value())
+        return nullptr;
+      break;
+    }
     case 'S':
       // Sixty and sixty one are allowed, for leap seconds.
       if (!get_number(rp, 0, 61, 2, val))
