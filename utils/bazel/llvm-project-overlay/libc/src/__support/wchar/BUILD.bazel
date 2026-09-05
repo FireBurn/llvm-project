@@ -76,3 +76,19 @@ libc_support_library(
         "//libc/src/__support/CPP:type_traits",
     ],
 )
+
+libc_support_library(
+    name = "mbrtowc",
+    srcs = ["mbrtowc.cpp"],
+    hdrs = ["mbrtowc.h"],
+    deps = [
+        ":character_converter",
+        ":mbstate",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/macros:config",
+    ],
+)
