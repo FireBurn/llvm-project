@@ -473,6 +473,12 @@ functions:
     arguments:
       - type: const char *__restrict
       - type: '...'
+  - name: setlinebuf
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: FILE *
   - name: vscanf
     standards:
       - stdc
