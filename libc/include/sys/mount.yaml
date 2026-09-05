@@ -17,10 +17,45 @@ macros:
     macro_header: sys-mount-macros.h
   - macro_name: UMOUNT_NOFOLLOW
     macro_header: sys-mount-macros.h
-types: []
+types:
+  - type_name: size_t
+  - type_name: struct_mount_attr
 enums: []
 objects: []
 functions:
+  - name: fsconfig
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: unsigned int
+      - type: const char *
+      - type: const void *
+      - type: int
+  - name: fsmount
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: unsigned int
+      - type: unsigned int
+  - name: fsopen
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: unsigned int
+  - name: fspick
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *
+      - type: unsigned int
   - name: mount
     standards:
       - linux
@@ -31,6 +66,34 @@ functions:
       - type: const char *
       - type: unsigned long
       - type: const void *
+  - name: mount_setattr
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *
+      - type: unsigned int
+      - type: struct mount_attr *
+      - type: size_t
+  - name: move_mount
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *
+      - type: int
+      - type: const char *
+      - type: unsigned int
+  - name: open_tree
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *
+      - type: unsigned int
   - name: umount
     standards:
       - linux
