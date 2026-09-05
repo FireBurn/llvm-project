@@ -474,6 +474,12 @@ add_macro_header(
 )
 
 add_macro_header(
+  sys_statvfs_macros
+  HDR
+    sys-statvfs-macros.h
+)
+
+add_macro_header(
   sys_sysmacros_macros
   HDR
     sys-sysmacros-macros.h
