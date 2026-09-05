@@ -276,6 +276,13 @@ add_libc_test(
     stdlib_wait_macros_test.cpp
   DEPENDS
     libc.include.stdlib
+  common_cxx98_spellings_test
+  SUITE
+    libc-include-tests
+  SRCS
+    common_cxx98_spellings_test.cpp
+  DEPENDS
+    libc.include.stdlib
   alloca_test
   SUITE
     libc-include-tests
