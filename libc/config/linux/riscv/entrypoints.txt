@@ -374,6 +374,25 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.mqueue.mq_timedsend
     libc.src.mqueue.mq_unlink
 
+    # sys/msg.h entrypoints
+    libc.src.sys.msg.msgctl
+    libc.src.sys.msg.msgget
+    libc.src.sys.msg.msgrcv
+    libc.src.sys.msg.msgsnd
+
+    # sys/reboot.h entrypoints
+    libc.src.sys.reboot.reboot
+
+    # utmpx.h entrypoints
+    libc.src.utmpx.endutxent
+    libc.src.utmpx.getutxent
+    libc.src.utmpx.getutxid
+    libc.src.utmpx.getutxline
+    libc.src.utmpx.pututxline
+    libc.src.utmpx.setutxent
+    libc.src.utmpx.updwtmpx
+    libc.src.utmpx.utmpxname
+
     # printf.h entrypoints
     libc.src.printf.parse_printf_format
     libc.src.stdio.scanf
@@ -415,15 +434,6 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # sys/file.h entrypoints
     libc.src.sys.file.flock
-
-    # sys/msg.h entrypoints
-    libc.src.sys.msg.msgctl
-    libc.src.sys.msg.msgget
-    libc.src.sys.msg.msgrcv
-    libc.src.sys.msg.msgsnd
-
-    # sys/reboot.h entrypoints
-    libc.src.sys.reboot.reboot
 
     # sys/signalfd.h entrypoints
     libc.src.sys.signalfd.signalfd
