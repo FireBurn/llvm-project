@@ -1275,6 +1275,19 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "clock_adjtime",
+    hdrs = ["clock_adjtime.h"],
+    deps = [
+        "//libc/hdr/types:clockid_t",
+        "//libc/hdr/types:struct_timex",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil:syscall",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "prlimit",
     hdrs = ["prlimit.h"],
     target_compatible_with = select({
