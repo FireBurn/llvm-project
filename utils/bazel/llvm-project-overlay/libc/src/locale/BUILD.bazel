@@ -28,7 +28,8 @@ libc_support_library(
         "//libc/src/__support/CPP:string_view",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
-        "//libc/src/unistd:environ",
+        "//libc/src/stdlib:environ_internal",
+        "//libc/src/stdlib:mb_cur_max",
     ],
 )
 
