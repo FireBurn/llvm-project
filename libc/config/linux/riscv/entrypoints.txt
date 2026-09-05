@@ -393,6 +393,7 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # sys/timex.h entrypoints
     libc.src.sys.timex.adjtimex
+    libc.src.sys.timex.clock_adjtime
     libc.src.sys.timex.ntp_adjtime
 
     # utmpx.h entrypoints
