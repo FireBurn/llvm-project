@@ -1139,8 +1139,8 @@ add_header_macro(
     .llvm-libc-types.struct_timeval
     .llvm-libc-types.blksize_t
     .llvm-libc-types.blkcnt_t
-    .llvm-libc-types.struct_stat
     .llvm-libc-types.struct_statx
+    .llvm-libc-types.struct_stat
 )
 
 add_header_macro(
