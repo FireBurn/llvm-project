@@ -579,6 +579,8 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.time.utimes
 
     # sys/timerfd.h entrypoints
+    libc.src.sys.module.delete_module
+    libc.src.sys.module.init_module
     libc.src.sys.timerfd.timerfd_create
     libc.src.sys.timerfd.timerfd_gettime
     libc.src.sys.timerfd.timerfd_settime
