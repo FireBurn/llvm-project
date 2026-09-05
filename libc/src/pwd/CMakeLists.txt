@@ -123,6 +123,23 @@ add_entrypoint_object(
     .pwd_utils
 )
 
+add_entrypoint_object(
+  putpwent
+  SRCS
+    putpwent.cpp
+  HDRS
+    putpwent.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.struct_passwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.src.__support.libc_errno
+    libc.src.stdio.generic.stream_printf
+)
+
 add_object_library(
   pwd_utils
   HDRS

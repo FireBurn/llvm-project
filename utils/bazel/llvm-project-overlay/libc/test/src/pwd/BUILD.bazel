@@ -1,0 +1,24 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc pwd.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "putpwent_test",
+    srcs = ["putpwent_test.cpp"],
+    deps = [
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:struct_passwd",
+        "//libc/hdr:errno_macros",
+        "//libc/src/pwd:putpwent",
+        "//libc/src/stdio:fclose",
+        "//libc/src/stdio:open_memstream",
+    ],
+)
