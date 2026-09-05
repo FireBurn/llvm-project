@@ -5,6 +5,7 @@ macros:
   - macro_name: S_IFMT
     macro_header: sys-stat-macros.h
 types:
+  - type_name: struct_statx
   - type_name: blkcnt_t
   - type_name: blksize_t
   - type_name: off_t
