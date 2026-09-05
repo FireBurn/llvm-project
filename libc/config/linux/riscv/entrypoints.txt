@@ -384,8 +384,16 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.msg.msgrcv
     libc.src.sys.msg.msgsnd
 
+    # sys/quota.h entrypoints
+    libc.src.sys.quota.quotactl
+    libc.src.sys.quota.quotactl_fd
+
     # sys/reboot.h entrypoints
     libc.src.sys.reboot.reboot
+
+    # sys/timex.h entrypoints
+    libc.src.sys.timex.adjtimex
+    libc.src.sys.timex.ntp_adjtime
 
     # utmpx.h entrypoints
     libc.src.utmpx.endutxent
