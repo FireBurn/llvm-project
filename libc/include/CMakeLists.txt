@@ -1487,6 +1487,8 @@ add_header_macro(
     .llvm-libc-types.struct_ipv6_mreq
     .llvm_libc_common_h
     .sys_socket
+    .llvm-libc-types.struct_in_pktinfo
+    .llvm-libc-types.struct_ip6_mtuinfo
 )
 
 add_header_macro(
