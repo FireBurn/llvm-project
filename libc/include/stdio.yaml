@@ -384,6 +384,13 @@ functions:
       - type: char **__restrict
       - type: size_t *__restrict
       - type: FILE *__restrict
+  - name: open_memstream
+    standards:
+      - posix
+    return_type: FILE *
+    arguments:
+      - type: char **
+      - type: size_t *
   - name: pclose
     standards:
       - posix
