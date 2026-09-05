@@ -216,3 +216,23 @@ add_entrypoint_object(
     libc.src.__support.libc_errno
     libc.src.stdio.generic.stream_printf
 )
+
+add_entrypoint_object(
+  fgetgrent
+  SRCS
+    fgetgrent.cpp
+  HDRS
+    fgetgrent.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.struct_group
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.src.grp.grp_utils
+    libc.src.__support.File.file
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.macros.attributes
+    libc.src.__support.pwd.stream_entry
+)
