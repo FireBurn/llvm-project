@@ -85,6 +85,11 @@ enum ErrorCodes : int {
   FILE_STATUS_ERROR = -2,
   MATCHING_FAILURE = -3,
   ALLOCATION_FAILURE = -4,
+  // The input ended while a directive still needed more of it, as opposed to
+  // a character being there and not fitting.
+  INPUT_FAILURE = -5,
+  // A character has no representation in the encoding it is stored in.
+  ENCODING_FAILURE = -6,
 };
 } // namespace scanf_core
 } // namespace LIBC_NAMESPACE_DECL
