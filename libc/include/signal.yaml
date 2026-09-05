@@ -111,6 +111,12 @@ functions:
     return_type: int
     arguments:
       - type: sigset_t *
+  - name: sigisemptyset
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const sigset_t *
   - name: sigismember
     standards:
       - posix
@@ -140,6 +146,14 @@ functions:
       - type: int
       - type: const sigset_t *__restrict
       - type: sigset_t *__restrict
+  - name: sigqueue
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: pid_t
+      - type: int
+      - type: const union sigval
   - name: sigsuspend
     standards:
       - posix
