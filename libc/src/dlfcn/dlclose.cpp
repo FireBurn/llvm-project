@@ -36,7 +36,7 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
 
   // The objects the process started with are never unloaded, so their count
   // is left where it is rather than allowed to reach zero.
-  if (index == 0) {
+  if (index < set.static_count) {
     set.references[index] = 1;
     return 0;
   }
