@@ -24,8 +24,16 @@ namespace LIBC_NAMESPACE_DECL {
 namespace linux_syscalls {
 
 LIBC_INLINE uid_t getuid() {
+  // getuid always succeeds, so there is no error checking here.
+#if defined(SYS_getuid32)
+  constexpr long GETUID_SYSCALL = SYS_getuid32;
+#elif defined(SYS_getuid)
+  constexpr long GETUID_SYSCALL = SYS_getuid;
+#else
+#error "SYS_getuid and SYS_getuid32 syscalls not available."
+#endif
   LIBC_SANITIZER_SYSCALL_PRE_0(getuid);
-  auto syscall_ret = syscall_impl<uid_t>(SYS_getuid);
+  auto syscall_ret = syscall_impl<uid_t>(GETUID_SYSCALL);
   LIBC_SANITIZER_SYSCALL_POST(getuid, static_cast<long>(syscall_ret));
   return syscall_ret;
 }
