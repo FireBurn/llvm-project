@@ -80,6 +80,12 @@ functions:
     return_type: speed_t
     arguments:
       - type: const struct termios *
+  - name: cfmakeraw
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: struct termios *
   - name: cfsetispeed
     standards:
       - posix
