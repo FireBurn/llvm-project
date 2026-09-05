@@ -113,6 +113,33 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  open_memstream
+  SRCS
+    open_memstream.cpp
+  HDRS
+    open_memstream.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.realloc
+    libc.hdr.stdint_proxy
+    libc.hdr.stdio_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.limits
+    libc.src.__support.CPP.new
+    libc.src.__support.File.file
+    libc.src.__support.File.platform_file
+    libc.src.__support.File.platform_file_hdr
+    libc.src.__support.alloc_checker
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.memory_utils.inline_memset
+)
+
+add_entrypoint_object(
   fopencookie
   SRCS
     fopencookie.cpp
