@@ -1,0 +1,39 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// Unittests for the glibc compatibility symbols
+///
+//===----------------------------------------------------------------------===//
+
+#include "hdr/errno_macros.h"
+#include "src/compat/__xpg_strerror_r.h"
+#include "src/string/strlen.h"
+#include "test/UnitTest/Test.h"
+
+// __xpg_strerror_r is the POSIX form of strerror_r: it writes into the
+// caller's buffer and reports what went wrong rather than returning a
+// pointer to a message.
+TEST(LlvmLibcCompatTest, XpgStrerrorRWritesIntoTheCallersBuffer) {
+  char buf[64] = {};
+  ASSERT_EQ(LIBC_NAMESPACE::__xpg_strerror_r(EDOM, buf, sizeof(buf)), 0);
+  ASSERT_GT(LIBC_NAMESPACE::strlen(buf), size_t(0));
+
+  // A number that names no error still gets a message, and says so.
+  ASSERT_EQ(LIBC_NAMESPACE::__xpg_strerror_r(-1, buf, sizeof(buf)), EINVAL);
+
+  // A buffer too small for the message is filled as far as it goes and
+  // reported, rather than written past.
+  char small[4] = {};
+  ASSERT_EQ(LIBC_NAMESPACE::__xpg_strerror_r(EDOM, small, sizeof(small)),
+            ERANGE);
+  ASSERT_EQ(small[sizeof(small) - 1], '\0');
+
+  ASSERT_EQ(LIBC_NAMESPACE::__xpg_strerror_r(EDOM, nullptr, sizeof(buf)),
+            EINVAL);
+}
