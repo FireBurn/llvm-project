@@ -25,3 +25,17 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.hdr.types.size_t
 )
+
+add_entrypoint_object(
+  makecontext
+  SRCS
+    makecontext.cpp
+  HDRS
+    ../makecontext.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.include.llvm-libc-types.ucontext_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.ucontext.resume_context
+)
