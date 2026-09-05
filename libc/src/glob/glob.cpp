@@ -24,21 +24,17 @@
 #include "hdr/sys_stat_macros.h"
 #include "hdr/types/glob_t.h"
 #include "hdr/types/struct_dirent.h"
-#include "hdr/types/struct_stat.h"
-#include "hdr/types/DIR.h"
 #include "src/__support/CPP/string_view.h"
+#include "src/__support/File/dir.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/common.h"
 #include "src/__support/error_or.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/math_extras.h"
-#include "src/dirent/closedir.h"
-#include "src/dirent/opendir.h"
-#include "src/dirent/readdir.h"
 #include "src/fnmatch/fnmatch_matcher.h"
 #include "src/stdlib/qsort_util.h"
 #include "src/string/string_utils.h"
-#include "src/sys/stat/stat.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -102,17 +98,63 @@ static char *duplicate(string_view s, char extra = '\0') {
   return out;
 }
 
-static bool is_directory(const char *path) {
-  struct stat buf;
-  if (LIBC_NAMESPACE::stat(path, &buf) != 0)
-    return false;
-  return S_ISDIR(buf.st_mode);
-}
+namespace {
 
-static bool path_exists(const char *path) {
-  struct stat buf;
-  return LIBC_NAMESPACE::stat(path, &buf) == 0;
-}
+// Where the search reads from. GLOB_ALTDIRFUNC says the caller has put its
+// own calls in the glob_t, and everything the walk does goes through these
+// so there is only one place which decides.
+struct DirSource {
+  const glob_t *hooks; // Null unless GLOB_ALTDIRFUNC was given.
+
+  ErrorOr<void *> opendir(const char *path) const {
+    if (hooks != nullptr) {
+      // The caller's function reports its error in errno.
+      libc_errno = 0;
+      if (void *dir = hooks->gl_opendir(path))
+        return dir;
+      return Error(static_cast<int>(libc_errno));
+    }
+    auto dir = Dir::open(path);
+    if (!dir)
+      return Error(dir.error());
+    return dir.value();
+  }
+
+  struct ::dirent *readdir(void *dir) const {
+    if (hooks != nullptr)
+      return hooks->gl_readdir(dir);
+    auto entry = static_cast<Dir *>(dir)->read();
+    return entry ? entry.value() : nullptr;
+  }
+
+  void closedir(void *dir) const {
+    if (hooks != nullptr) {
+      hooks->gl_closedir(dir);
+      return;
+    }
+    static_cast<Dir *>(dir)->close();
+  }
+
+  int stat(const char *path, struct stat *buf) const {
+    if (hooks != nullptr)
+      return hooks->gl_stat(path, buf);
+    return internal::stat_at(AT_FDCWD, path, 0, buf) ? 0 : -1;
+  }
+
+  bool is_directory(const char *path) const {
+    struct stat buf;
+    if (stat(path, &buf) != 0)
+      return false;
+    return S_ISDIR(buf.st_mode);
+  }
+
+  bool path_exists(const char *path) const {
+    struct stat buf;
+    return stat(path, &buf) == 0;
+  }
+};
+
+} // namespace
 
 // Whether the component holds a metacharacter, which is what decides between
 // reading a directory and simply appending the name.
@@ -165,6 +207,7 @@ namespace {
 struct Walk {
   int flags;
   int (*errfunc)(const char *, int);
+  DirSource source;
   bool aborted = false;
   bool out_of_memory = false;
 
@@ -181,7 +224,7 @@ struct Walk {
       out[at++] = name[i];
     out[at] = '\0';
     if (mark_dir && (flags & GLOB_MARK) && at > 0 && out[at - 1] != '/' &&
-        is_directory(out)) {
+        source.is_directory(out)) {
       out[at++] = '/';
       out[at] = '\0';
     }
@@ -216,7 +259,7 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
       out_of_memory = true;
       return;
     }
-    if (!path_exists(result)) {
+    if (!source.path_exists(result)) {
       ::free(result);
       return;
     }
@@ -267,7 +310,7 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
       return;
     }
     if (last) {
-      if (!path_exists(joined)) {
+      if (!source.path_exists(joined)) {
         ::free(joined);
         return;
       }
@@ -302,18 +345,19 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
     dirname = owned_dirname;
   }
 
-  libc_errno = 0;
-  ::DIR *dir = LIBC_NAMESPACE::opendir(dirname);
-  if (dir == nullptr) {
-    if (report(dirname, libc_errno))
+  auto opened = source.opendir(dirname);
+  if (!opened) {
+    if (report(dirname, opened.error()))
       aborted = true;
     ::free(owned_dirname);
     return;
   }
 
+  void *dir = opened.value();
+
   char *pattern_text = unescape(component, /*noescape=*/true);
   if (pattern_text == nullptr) {
-    LIBC_NAMESPACE::closedir(dir);
+    source.closedir(dir);
     ::free(owned_dirname);
     out_of_memory = true;
     return;
@@ -322,7 +366,7 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
       FNM_PERIOD | FNM_PATHNAME | (noescape ? FNM_NOESCAPE : 0);
 
   PathList matches;
-  while (struct ::dirent *entry = LIBC_NAMESPACE::readdir(dir)) {
+  while (struct ::dirent *entry = source.readdir(dir)) {
     string_view name(&entry->d_name[0]);
     if (!fnmatch_internal::Matcher(pattern_text, name.data(), fnmatch_flags)
              .run())
@@ -338,7 +382,7 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
       break;
     }
   }
-  LIBC_NAMESPACE::closedir(dir);
+  source.closedir(dir);
   ::free(pattern_text);
   ::free(owned_dirname);
 
@@ -361,7 +405,7 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
       matches.data()[i] = nullptr;
       continue;
     }
-    if (is_directory(matches.at(i))) {
+    if (source.is_directory(matches.at(i))) {
       char *with_slash = duplicate(string_view(matches.at(i)), '/');
       if (with_slash == nullptr) {
         out_of_memory = true;
@@ -394,7 +438,13 @@ LLVM_LIBC_FUNCTION(int, glob,
   }
 
   PathList found;
-  Walk walk{flags, errfunc};
+  // The caller's own directory calls are used only when it asked for them
+  // and supplied all five.
+  const bool alt = (flags & GLOB_ALTDIRFUNC) != 0 && pglob != nullptr &&
+                   pglob->gl_opendir != nullptr &&
+                   pglob->gl_readdir != nullptr &&
+                   pglob->gl_closedir != nullptr && pglob->gl_stat != nullptr;
+  Walk walk{flags, errfunc, DirSource{alt ? pglob : nullptr}};
   walk.expand(string_view(), string_view(pattern), found);
 
   if (walk.out_of_memory) {
