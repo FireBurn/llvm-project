@@ -18,6 +18,7 @@
 #include "src/time/strftime_core/core_structs.h"
 #include "src/time/time_constants.h"
 #include "src/time/time_utils.h"
+#include "src/time/tz/timezone.h"
 
 namespace LIBC_NAMESPACE_DECL {
 namespace strftime_core {
@@ -113,7 +114,9 @@ get_int_format(const FormatSection &to_conv, const tm *timeptr) {
     result.pad_to_len = 2;
     break;
   case 's': { // Seconds since the epoch
-    auto epoch_or = time_reader.get_epoch();
+    // What mktime gives, without changing the caller's fields as it would.
+    tm local = *timeptr;
+    auto epoch_or = tz::from_local_tm(&local);
     if (!epoch_or)
       return cpp::unexpected(epoch_or.error());
     raw_num = epoch_or.value();
