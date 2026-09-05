@@ -994,6 +994,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_struct_utmpx",
+    hdrs = ["llvm-libc-types/struct_utmpx.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_struct_winsize",
     hdrs = ["llvm-libc-types/struct_winsize.h"],
 )
@@ -1032,8 +1037,18 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_macros_syslog_macros",
+    hdrs = ["llvm-libc-macros/syslog-macros.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_macros_printf_macros",
     hdrs = ["llvm-libc-macros/printf-macros.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_macros_utmpx_macros",
+    hdrs = ["llvm-libc-macros/utmpx-macros.h"],
 )
 
 libc_support_library(
