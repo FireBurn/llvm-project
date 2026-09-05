@@ -133,6 +133,12 @@ functions:
     arguments:
       - type: double[]
       - type: int
+  - name: grantpt
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
   - name: initstate
     standards:
       - posix
@@ -228,6 +234,26 @@ functions:
     arguments:
       - type: void **
       - type: size_t
+      - type: size_t
+  - name: posix_openpt
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: ptsname
+    standards:
+      - posix
+    return_type: char *
+    arguments:
+      - type: int
+  - name: ptsname_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: int
+      - type: char *
       - type: size_t
   - name: putenv
     standards:
@@ -475,6 +501,12 @@ functions:
     return_type: int
     arguments:
       - type: const char *
+  - name: unlockpt
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
   - name: unsetenv
     standards:
       - posix
