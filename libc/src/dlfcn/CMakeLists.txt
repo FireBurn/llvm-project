@@ -49,6 +49,12 @@ add_entrypoint_object(
   HDRS
     dlopen.h
   DEPENDS
+    libc.hdr.types.struct_stat
+    libc.hdr.fcntl_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.newfstatat
+    libc.src.__support.elf.search
+    libc.src.link._r_debug
+    libc.src.unistd.environ
     libc.src.__support.CPP.mutex
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.relro
