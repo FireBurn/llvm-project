@@ -34,6 +34,7 @@ add_header_library(
     libc.src.__support.CPP.string_view
     libc.src.__support.integer_to_string
     libc.src.__support.error_or
+    libc.src.time.tz.timezone
 )
 
 add_header_library(
