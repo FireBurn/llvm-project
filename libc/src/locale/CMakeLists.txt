@@ -6,11 +6,15 @@ add_object_library(
     locale.h
     locale_data.h
   DEPENDS
+    libc.config.app_h
+    libc.hdr.locale_macros
     libc.hdr.types.locale_t
     libc.src.__support.common
     libc.src.__support.CPP.string_view
+    libc.src.__support.ctype_utils
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
+    libc.src.stdlib.mb_cur_max
 )
 
 add_entrypoint_object(
@@ -59,8 +63,10 @@ add_entrypoint_object(
   HDRS
     setlocale.h
   DEPENDS
+    .locale
     libc.hdr.locale_macros
     libc.hdr.types.locale_t
+    libc.src.__support.CPP.string_view
 )
 
 add_entrypoint_object(
