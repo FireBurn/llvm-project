@@ -7,7 +7,10 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.stdint_proxy
     libc.src.__support.common
+    libc.src.__support.elf.dynamic_blocks
+    libc.src.__support.elf.elf_types
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.thread_pointer
+    libc.src.__support.macros.attributes
     libc.src.__support.macros.config
 )
