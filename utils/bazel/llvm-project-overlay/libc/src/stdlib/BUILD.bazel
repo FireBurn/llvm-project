@@ -334,6 +334,9 @@ libc_support_library(
     srcs = ["rand_util.cpp"],
     hdrs = ["rand_util.h"],
     deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
         "//libc/src/__support/CPP:atomic",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
