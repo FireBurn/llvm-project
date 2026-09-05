@@ -378,6 +378,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.mqueue.mq_timedsend
     libc.src.mqueue.mq_unlink
 
+    # netdb.h entrypoints
+    libc.src.netdb.__h_errno_location
+
     # sys/io.h entrypoints
     libc.src.sys.io.ioperm
     libc.src.sys.io.iopl
