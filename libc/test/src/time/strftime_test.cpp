@@ -9,6 +9,7 @@
 #include "hdr/types/struct_tm.h"
 #include "src/__support/CPP/array.h"
 #include "src/__support/integer_to_string.h"
+#include "src/stdlib/setenv.h"
 #include "src/time/strftime.h"
 #include "src/time/time_constants.h"
 #include "test/UnitTest/Test.h"
@@ -899,7 +900,7 @@ TEST(LlvmLibcStrftimeTest, MinuteOfHour) {
 TEST(LlvmLibcStrftimeTest, SecondsSinceEpoch) {
   // this tests %s, which reads: [tm_year, tm_mon, tm_mday, tm_hour, tm_min,
   // tm_sec, tm_isdst]
-  struct tm time;
+  struct tm time = {};
   char buffer[100];
   size_t written = 0;
 
@@ -912,8 +913,15 @@ TEST(LlvmLibcStrftimeTest, SecondsSinceEpoch) {
   time.tm_sec = 1;
   time.tm_isdst = 0;
 
+  LIBC_NAMESPACE::setenv("TZ", "", 1);
   written = LIBC_NAMESPACE::strftime(buffer, sizeof(buffer), "%s", &time);
   EXPECT_STREQ_LEN(written, buffer, "1");
+
+  // The fields are a local time, whatever tm_gmtoff holds.
+  LIBC_NAMESPACE::setenv("TZ", "EST5", 1);
+  written = LIBC_NAMESPACE::strftime(buffer, sizeof(buffer), "%s", &time);
+  EXPECT_STREQ_LEN(written, buffer, "18001");
+  LIBC_NAMESPACE::setenv("TZ", "", 1);
 
   // The time as of writing this test
   time.tm_year = get_adjusted_year(2025);
