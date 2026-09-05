@@ -39,6 +39,7 @@ macros:
   - macro_name: TIME_ERROR
     macro_header: sys-timex-macros.h
 types:
+  - type_name: clockid_t
   - type_name: struct_timex
   - type_name: struct_timeval
 enums: []
@@ -49,6 +50,13 @@ functions:
       - gnu
     return_type: int
     arguments:
+      - type: struct timex *
+  - name: clock_adjtime
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: clockid_t
       - type: struct timex *
   - name: ntp_adjtime
     standards:
