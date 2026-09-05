@@ -468,6 +468,12 @@ add_macro_header(
 )
 
 add_macro_header(
+  printf_macros
+  HDR
+    printf-macros.h
+)
+
+add_macro_header(
   time_macros
   HDR
     time-macros.h
