@@ -1,0 +1,42 @@
+add_libc_testsuite(libc-compat-tests)
+
+add_libc_test(
+  compat_test
+  SUITE
+    libc-compat-tests
+  SRCS
+    compat_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.src.__support.libc_errno
+    libc.src.compat.__xpg_strerror_r
+    libc.src.string.strlen
+)
+
+add_libc_test(
+  lfs64_test
+  SUITE
+    libc-compat-tests
+  SRCS
+    lfs64_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.hdr.stdio_macros
+    libc.hdr.types.DIR
+    libc.hdr.types.FILE
+    libc.hdr.types.off_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_dirent
+    libc.hdr.types.struct_stat
+    libc.src.__support.CPP.scope
+    libc.src.compat.lfs64
+    libc.src.dirent.closedir
+    libc.src.dirent.opendir
+    libc.src.stdio.fclose
+    libc.src.stdio.fputs
+    libc.src.unistd.close
+    libc.src.unistd.unlink
+    libc.src.unistd.write
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.ErrnoSetterMatcher
+)

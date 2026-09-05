@@ -1743,6 +1743,7 @@ if(LLVM_LIBC_FULL_BUILD)
     # string.h entrypoints
     libc.src.string.strcoll_l
     libc.src.string.strxfrm_l
+    libc.src.compat.__xpg_strerror_r
 
     # strings.h entrypoints
     libc.src.strings.strcasecmp_l
@@ -1773,6 +1774,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.net.if.if_nameindex
 
     # pthread.h entrypoints
+    libc.src.compat.lfs64
     libc.src.pthread.__pthread_cleanup_pop
     libc.src.pthread.__pthread_cleanup_push
     libc.src.pthread.pthread_atfork
