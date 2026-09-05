@@ -12,16 +12,16 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/netdb/freeaddrinfo.h"
+
 #include "hdr/types/struct_addrinfo.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/netdb/free_addresses.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
-LLVM_LIBC_FUNCTION(void, freeaddrinfo,
-                   ([[maybe_unused]] struct addrinfo * res)) {
-  // TODO: Implement freeaddrinfo.
-  return;
+LLVM_LIBC_FUNCTION(void, freeaddrinfo, (struct addrinfo * res)) {
+  internal::free_addresses(res);
 }
 
 } // namespace LIBC_NAMESPACE_DECL
