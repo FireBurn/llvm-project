@@ -10,6 +10,12 @@ types:
 enums: []
 objects: []
 functions:
+  - name: fgetpwent
+    standards:
+      - gnu
+    return_type: struct passwd *
+    arguments:
+      - type: FILE *
   - name: getpwent
     standards:
       - posix
