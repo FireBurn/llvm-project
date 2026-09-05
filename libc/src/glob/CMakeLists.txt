@@ -5,10 +5,30 @@ add_entrypoint_object(
   HDRS
     glob.h
   DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.fnmatch_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.func.realloc
     libc.hdr.glob_macros
+    libc.hdr.limits_macros
+    libc.hdr.sys_stat_macros
     libc.hdr.types.glob_t
+    libc.src.__support.CPP.string_view
+    libc.src.errno.errno
+    libc.src.string.string_utils
+    libc.src.__support.math_extras
+    libc.src.stdlib.qsort_util
+    libc.hdr.fcntl_macros
+    libc.hdr.types.struct_dirent
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.OSUtil.linux.stat.stat_at
     libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
     libc.src.__support.macros.config
+    libc.src.fnmatch.fnmatch_matcher
 )
 
 add_entrypoint_object(
@@ -18,7 +38,6 @@ add_entrypoint_object(
   HDRS
     globfree.h
   DEPENDS
+    libc.hdr.func.free
     libc.hdr.types.glob_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
