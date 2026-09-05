@@ -217,6 +217,7 @@ add_header_library(
     libc.hdr.stdint_proxy
     libc.hdr.sys_mman_macros
     libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getrandom
     libc.src.__support.OSUtil.linux.syscall_wrappers.mmap
     libc.src.__support.OSUtil.linux.syscall_wrappers.munmap
     libc.src.__support.elf.module

@@ -1,0 +1,13 @@
+add_entrypoint_object(
+  __tls_get_addr
+  SRCS
+    tls_get_addr.cpp
+  HDRS
+    tls_get_addr.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.src.__support.common
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.thread_pointer
+    libc.src.__support.macros.config
+)
