@@ -310,6 +310,13 @@ add_libc_test(
   SRCS
     sys_cdefs_test.cpp
   DEPENDS
+  dirent_lfs64_test
+  SUITE
+    libc-include-tests
+  SRCS
+    dirent_lfs64_test.cpp
+  DEPENDS
+    libc.include.dirent
   alloca_test
   SUITE
     libc-include-tests
