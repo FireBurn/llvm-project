@@ -49,3 +49,15 @@ libc_function(
         "//libc/src/errno:errno",
     ],
 )
+
+libc_function(
+    name = "cfmakeraw",
+    srcs = ["linux/cfmakeraw.cpp"],
+    hdrs = ["cfmakeraw.h"],
+    deps = [
+        "//libc/hdr:termios_macros",
+        "//libc/hdr/types:struct_termios",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
