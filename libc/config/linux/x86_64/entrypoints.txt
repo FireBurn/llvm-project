@@ -398,6 +398,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # sys/signalfd.h entrypoints
     libc.src.sys.signalfd.signalfd
 
+    # sys/times.h entrypoints
+    libc.src.sys.times.times
+
     # sys/timex.h entrypoints
     libc.src.sys.timex.adjtimex
     libc.src.sys.timex.clock_adjtime
