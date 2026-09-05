@@ -13,6 +13,16 @@ if(LIBC_TARGET_ARCHITECTURE_IS_AARCH64)
 endif()
 
 add_libc_test(
+  linux_sys_statvfs_macros_test
+  SUITE
+    libc-include-tests
+  SRCS
+    linux_sys_statvfs_macros_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.linux.sys_statvfs_macros
+)
+
+add_libc_test(
   pwd_size_t_test
   SUITE
     libc-include-tests
