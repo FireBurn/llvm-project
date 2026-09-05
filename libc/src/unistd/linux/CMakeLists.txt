@@ -1292,3 +1292,20 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.errno.errno
 )
+
+add_entrypoint_object(
+  getdtablesize
+  SRCS
+    getdtablesize.cpp
+  HDRS
+    ../getdtablesize.h
+  DEPENDS
+    libc.hdr.limits_macros
+    libc.hdr.sys_resource_macros
+    libc.hdr.types.struct_rlimit
+    libc.include.sys_syscall
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.sys.resource.getrlimit
+)
