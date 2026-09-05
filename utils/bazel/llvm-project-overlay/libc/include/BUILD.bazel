@@ -829,6 +829,16 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types___ftw_func_t",
+    hdrs = ["llvm-libc-types/__ftw_func_t.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_types___nftw_func_t",
+    hdrs = ["llvm-libc-types/__nftw_func_t.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_cookie_io_functions_t",
     hdrs = ["llvm-libc-types/cookie_io_functions_t.h"],
 )
@@ -896,6 +906,11 @@ libc_support_library(
 libc_support_library(
     name = "llvm_libc_types_speed_t",
     hdrs = ["llvm-libc-types/speed_t.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_types_struct_FTW",
+    hdrs = ["llvm-libc-types/struct_FTW.h"],
 )
 
 libc_support_library(
@@ -969,6 +984,11 @@ libc_support_library(
     deps = [
         ":llvm_libc_types_locale_t",
     ],
+)
+
+libc_support_library(
+    name = "llvm_libc_macros_ftw_macros",
+    hdrs = ["llvm-libc-macros/ftw-macros.h"],
 )
 
 libc_support_library(
