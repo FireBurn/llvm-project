@@ -1,0 +1,133 @@
+add_object_library(
+  utmpx_db
+  SRCS
+    utmpx_db.cpp
+  HDRS
+    utmpx_db.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.fcntl_macros
+    libc.hdr.limits_macros
+    libc.hdr.stdio_macros
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_flock
+    libc.hdr.types.struct_utmpx
+    libc.hdr.utmpx_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fcntl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.lseek
+    libc.src.__support.OSUtil.linux.syscall_wrappers.openat
+    libc.src.__support.OSUtil.linux.syscall_wrappers.read
+    libc.src.__support.OSUtil.linux.syscall_wrappers.write
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memmove
+    libc.src.string.string_length
+)
+
+add_entrypoint_object(
+  setutxent
+  SRCS
+    setutxent.cpp
+  HDRS
+    setutxent.h
+  DEPENDS
+    .utmpx_db
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  endutxent
+  SRCS
+    endutxent.cpp
+  HDRS
+    endutxent.h
+  DEPENDS
+    .utmpx_db
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  getutxent
+  SRCS
+    getutxent.cpp
+  HDRS
+    getutxent.h
+  DEPENDS
+    .utmpx_db
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  getutxid
+  SRCS
+    getutxid.cpp
+  HDRS
+    getutxid.h
+  DEPENDS
+    .utmpx_db
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  getutxline
+  SRCS
+    getutxline.cpp
+  HDRS
+    getutxline.h
+  DEPENDS
+    .utmpx_db
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  pututxline
+  SRCS
+    pututxline.cpp
+  HDRS
+    pututxline.h
+  DEPENDS
+    .utmpx_db
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  utmpxname
+  SRCS
+    utmpxname.cpp
+  HDRS
+    utmpxname.h
+  DEPENDS
+    .utmpx_db
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  updwtmpx
+  SRCS
+    updwtmpx.cpp
+  HDRS
+    updwtmpx.h
+  DEPENDS
+    .utmpx_db
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
