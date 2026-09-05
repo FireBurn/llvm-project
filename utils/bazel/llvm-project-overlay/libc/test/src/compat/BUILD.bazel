@@ -1,0 +1,45 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc compat.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "compat_test",
+    srcs = ["compat_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/src/compat:__xpg_strerror_r",
+        "//libc/src/string:strlen",
+    ],
+)
+
+libc_test(
+    name = "lfs64_test",
+    srcs = ["lfs64_test.cpp"],
+    deps = [
+        "//libc/hdr:fcntl_macros",
+        "//libc/hdr:stdio_macros",
+        "//libc/hdr/types:DIR",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:off_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/hdr/types:struct_dirent",
+        "//libc/hdr/types:struct_stat",
+        "//libc/src/__support/CPP:scope",
+        "//libc/src/compat:lfs64",
+        "//libc/src/dirent:closedir",
+        "//libc/src/dirent:opendir",
+        "//libc/src/stdio:fclose",
+        "//libc/src/stdio:fputs",
+        "//libc/src/unistd:close",
+        "//libc/src/unistd:unlink",
+        "//libc/src/unistd:write",
+    ],
+)
