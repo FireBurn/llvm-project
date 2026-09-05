@@ -169,3 +169,24 @@ add_object_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
 )
+
+
+add_entrypoint_object(
+  fgetpwent
+  SRCS
+    fgetpwent.cpp
+  HDRS
+    fgetpwent.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.struct_passwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.src.pwd.pwd_utils
+    libc.src.__support.File.file
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.macros.attributes
+    libc.src.__support.pwd.stream_entry
+)
