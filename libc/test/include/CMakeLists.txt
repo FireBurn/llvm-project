@@ -429,6 +429,13 @@ add_libc_test(
     arpa_nameser_compat_test.cpp
   DEPENDS
     libc.include.arpa_nameser_compat
+  sys_wait_signal_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_wait_signal_test.cpp
+  DEPENDS
+    libc.include.sys_wait
   alloca_test
   SUITE
     libc-include-tests
