@@ -7,12 +7,16 @@
 //===----------------------------------------------------------------------===//
 #include "hdr/types/clock_t.h"
 #include "hdr/types/clockid_t.h"
+#include "hdr/types/cpu_set_t.h"
 #include "hdr/types/struct_timespec.h"
 #include "hdr/types/struct_timeval.h"
-#include "hdr/types/cpu_set_t.h"
 #include "hdr/types/time_t.h"
 #include "src/__support/common.h"
 #include <stddef.h> // For size_t.
+
+// cpu_set_t is a typedef rather than a struct tag, so it cannot be forward
+// declared the way the others here are.
+#include "hdr/types/cpu_set_t.h"
 
 // NOLINTBEGIN(llvmlibc-implementation-in-namespace)
 // TODO: some of the following can be defined via proxy headers.
