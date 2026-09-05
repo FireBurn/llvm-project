@@ -280,7 +280,8 @@ public:
     return prev_op == FileOp::WRITE ? pos : 0;
   }
 
-  // Accessors for <stdio_ext.h>.
+  // The accessors <stdio_ext.h> exposes. They let a program ask for this
+  // without knowing the layout of FILE.
   LIBC_INLINE size_t buffer_size() const { return bufsize; }
   LIBC_INLINE bool last_op_was_read() {
     FileLock lock(this);
@@ -431,14 +432,12 @@ public:
   // bytes), leaving the existing buffer and buffered data intact.
   int set_buffer(void *buffer, size_t size, int buffer_mode);
 
-  LIBC_INLINE void lock() {
-    if (!caller_locking)
-      mutex.lock();
-  }
-  LIBC_INLINE void unlock() {
-    if (!caller_locking)
-      mutex.unlock();
-  }
+  // These always lock. A stream whose caller does its own locking only leaves
+  // out the lock that each operation takes, which is FileLock.
+  LIBC_INLINE void lock() { mutex.lock(); }
+  LIBC_INLINE void unlock() { mutex.unlock(); }
+  // Returns false if another thread holds the lock.
+  [[nodiscard]] LIBC_INLINE bool try_lock() { return mutex.try_lock(); }
 
   // What __fsetlocking reads and writes. These are only called with the
   // stream not otherwise in use.
