@@ -38,3 +38,24 @@ add_integration_test(
   COMPILE_OPTIONS
     -DINTEGRATION_DISABLE_PRINTF
 )
+
+if(NOT LIBC_TARGET_OS_IS_GPU)
+  add_integration_test(
+    ftrylockfile_test
+    SUITE
+      libc-stdio-integration-tests
+    SRCS
+      ftrylockfile_test.cpp
+    DEPENDS
+      libc.hdr.types.FILE
+      libc.include.pthread
+      libc.include.stdio_ext
+      libc.src.pthread.pthread_create
+      libc.src.pthread.pthread_join
+      libc.src.stdio.__fsetlocking
+      libc.src.stdio.fclose
+      libc.src.stdio.fopen
+      libc.src.stdio.ftrylockfile
+      libc.src.stdio.funlockfile
+  )
+endif()
