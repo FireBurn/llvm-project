@@ -231,6 +231,18 @@ add_header(
 )
 
 add_header(
+  sys_timex_macros
+  HDR
+    sys-timex-macros.h
+)
+
+add_header(
+  sys_quota_macros
+  HDR
+    sys-quota-macros.h
+)
+
+add_header(
   stdio_macros
   HDR
     stdio-macros.h
