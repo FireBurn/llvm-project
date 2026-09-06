@@ -89,6 +89,12 @@ functions:
     return_type: void
     arguments:
       - type: FILE *
+  - name: ctermid
+    standards:
+      - posix
+    return_type: char *
+    arguments:
+      - type: char *
   - name: dprintf
     standards:
       - posix
