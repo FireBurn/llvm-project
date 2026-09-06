@@ -283,6 +283,13 @@ add_libc_test(
     common_cxx98_spellings_test.cpp
   DEPENDS
     libc.include.stdlib
+  sys_types_fd_set_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_types_fd_set_test.cpp
+  DEPENDS
+    libc.include.sys_types
   alloca_test
   SUITE
     libc-include-tests
