@@ -1118,6 +1118,8 @@ add_header_macro(
     .llvm-libc-types.clockid_t
     .llvm-libc-macros.time_macros
     .llvm-libc-types.struct_timespec
+    .llvm-libc-types.suseconds_t
+    .llvm-libc-types.time_t
 )
 
 add_header_macro(
