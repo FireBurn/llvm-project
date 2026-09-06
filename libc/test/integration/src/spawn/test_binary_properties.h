@@ -11,5 +11,6 @@
 
 constexpr int CHILD_FD = 10;
 constexpr char TEXT[] = "Hello, posix_spawn";
+constexpr char CHECK_ATTRIBUTES[] = "attributes";
 
 #endif // LLVM_LIBC_TEST_INTEGRATION_SRC_SPAWN_TEST_BINARY_PROPERTIES_H
