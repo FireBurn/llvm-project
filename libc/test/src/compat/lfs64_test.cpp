@@ -31,6 +31,10 @@
 #include "test/UnitTest/ErrnoSetterMatcher.h"
 #include "test/UnitTest/Test.h"
 
+// The headers define the names as macros. This removes the macros, so that the
+// tests call the functions.
+#include "src/compat/lfs64_undef.h"
+
 using LlvmLibcLfs64Test = LIBC_NAMESPACE::testing::ErrnoCheckingTest;
 using LIBC_NAMESPACE::testing::ErrnoSetterMatcher::Succeeds;
 
