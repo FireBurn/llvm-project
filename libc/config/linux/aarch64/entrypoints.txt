@@ -1718,6 +1718,11 @@ if(LIBC_COMPILER_HAS_EXT_VECTOR_TYPE)
     libc.src.mathvec.tanf
     libc.src.mathvec.tanhf
     libc.src.mathvec.tanpif
+
+    # execinfo.h entrypoints
+    libc.src.execinfo.backtrace
+    libc.src.execinfo.backtrace_symbols
+    libc.src.execinfo.backtrace_symbols_fd
   )
 endif()
 
