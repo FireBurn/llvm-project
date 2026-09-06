@@ -125,8 +125,10 @@ static TLSDescriptor tls;
   while (*env_end_marker)
     ++env_end_marker;
 
-  // Initialize the POSIX global declared in unistd.h
-  environ = reinterpret_cast<char **>(env_ptr);
+  // Initialize the POSIX global declared in unistd.h. A dynamic loader has
+  // already set it, and the initialisers that it ran may have changed it.
+  if (environ == nullptr)
+    environ = reinterpret_cast<char **>(env_ptr);
 
   if (app.args->argc > 0 && app.args->argv[0] != 0) {
     program_invocation_name = reinterpret_cast<char *>(app.args->argv[0]);
