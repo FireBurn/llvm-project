@@ -26,6 +26,22 @@ add_entrypoint_object(
     libc.src.__support.macros.null_check
 )
 
+add_object_library(
+  cfsetispeed_impl
+  SRCS
+    cfsetispeed_impl.cpp
+  HDRS
+    cfsetispeed_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    .speed_utils
+    libc.hdr.types.speed_t
+    libc.hdr.types.struct_termios
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.null_check
+)
+
 add_entrypoint_object(
   cfsetispeed
   SRCS
@@ -33,7 +49,7 @@ add_entrypoint_object(
   HDRS
     ../cfsetispeed.h
   DEPENDS
-    .speed_utils
+    .cfsetispeed_impl
     libc.hdr.types.speed_t
     libc.hdr.types.struct_termios
     libc.src.__support.common
@@ -54,6 +70,22 @@ add_entrypoint_object(
     libc.src.__support.macros.null_check
 )
 
+add_object_library(
+  cfsetospeed_impl
+  SRCS
+    cfsetospeed_impl.cpp
+  HDRS
+    cfsetospeed_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    .speed_utils
+    libc.hdr.types.speed_t
+    libc.hdr.types.struct_termios
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.null_check
+)
+
 add_entrypoint_object(
   cfsetospeed
   SRCS
@@ -61,12 +93,30 @@ add_entrypoint_object(
   HDRS
     ../cfsetospeed.h
   DEPENDS
-    .speed_utils
+    .cfsetospeed_impl
     libc.hdr.types.speed_t
     libc.hdr.types.struct_termios
     libc.src.__support.common
     libc.src.__support.libc_errno
     libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  cfsetspeed
+  SRCS
+    cfsetspeed.cpp
+  HDRS
+    ../cfsetspeed.h
+  DEPENDS
+    libc.hdr.types.speed_t
+    libc.hdr.types.struct_termios
+    .cfsetispeed_impl
+    .cfsetospeed_impl
+    libc.src.__support.macros.null_check
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.libc_errno
     libc.src.errno.errno
 )
 
