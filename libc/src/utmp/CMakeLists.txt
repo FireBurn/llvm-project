@@ -1,0 +1,229 @@
+add_header_library(
+  utmp_record
+  HDRS
+    utmp_record.h
+  DEPENDS
+    libc.hdr.types.struct_utmp
+    libc.hdr.types.struct_utmpx
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_header_library(
+  utmp_fill
+  HDRS
+    utmp_fill.h
+  DEPENDS
+    libc.hdr.time_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_utmp
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.time.clock_gettime
+)
+
+add_entrypoint_object(
+  setutent
+  SRCS
+    setutent.cpp
+  HDRS
+    setutent.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  endutent
+  SRCS
+    endutent.cpp
+  HDRS
+    endutent.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutent
+  SRCS
+    getutent.cpp
+  HDRS
+    getutent.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutid
+  SRCS
+    getutid.cpp
+  HDRS
+    getutid.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutline
+  SRCS
+    getutline.cpp
+  HDRS
+    getutline.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  pututline
+  SRCS
+    pututline.cpp
+  HDRS
+    pututline.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  utmpname
+  SRCS
+    utmpname.cpp
+  HDRS
+    utmpname.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  updwtmp
+  SRCS
+    updwtmp.cpp
+  HDRS
+    updwtmp.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutent_r
+  SRCS
+    getutent_r.cpp
+  HDRS
+    getutent_r.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutid_r
+  SRCS
+    getutid_r.cpp
+  HDRS
+    getutid_r.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  getutline_r
+  SRCS
+    getutline_r.cpp
+  HDRS
+    getutline_r.h
+  DEPENDS
+    .utmp_record
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  logwtmp
+  SRCS
+    logwtmp.cpp
+  HDRS
+    logwtmp.h
+  DEPENDS
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getpid
+    .utmp_fill
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    .utmp_record
+    libc.src.utmpx.utmpx_db
+)
+
+add_entrypoint_object(
+  login
+  SRCS
+    login.cpp
+  HDRS
+    login.h
+  DEPENDS
+    .utmp_fill
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_utmp
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getpid
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.unistd.linux.ttyname_r_impl
+    libc.src.utmpx.utmpx_db
+    .utmp_record
+)
+
+add_entrypoint_object(
+  logout
+  SRCS
+    logout.cpp
+  HDRS
+    logout.h
+  DEPENDS
+    .utmp_fill
+    libc.hdr.types.struct_utmp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.utmpx.utmpx_db
+    .utmp_record
+)
