@@ -28,9 +28,17 @@ namespace LIBC_NAMESPACE_DECL {
 
 static ErrorOr<int> write_entry(const struct group *g, ::FILE *stream) {
   const char *password = g->gr_passwd != nullptr ? g->gr_passwd : "";
+  // A name opening with a plus or a minus is one of the lines that used to
+  // pull entries in from the network database. Those carry no number of their
+  // own, so writing the zero it was read as back out would turn the line into
+  // something it was not.
+  const bool from_network_database =
+      g->gr_name[0] == '+' || g->gr_name[0] == '-';
   auto written =
-      internal::stream_printf(stream, "%s:%s:%u:", g->gr_name, password,
-                              static_cast<unsigned>(g->gr_gid));
+      from_network_database
+          ? internal::stream_printf(stream, "%s:%s::", g->gr_name, password)
+          : internal::stream_printf(stream, "%s:%s:%u:", g->gr_name, password,
+                                    static_cast<unsigned>(g->gr_gid));
   for (size_t i = 0; written && g->gr_mem != nullptr && g->gr_mem[i] != nullptr;
        ++i)
     written =
