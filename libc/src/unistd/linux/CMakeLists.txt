@@ -787,6 +787,19 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  vhangup
+  SRCS
+    vhangup.cpp
+  HDRS
+    ../vhangup.h
+  DEPENDS
+    libc.src.__support.OSUtil.linux.syscall_wrappers.vhangup
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
   pathconf
   SRCS
     pathconf.cpp
