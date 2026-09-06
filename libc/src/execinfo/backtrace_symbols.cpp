@@ -1,0 +1,77 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// Implementation of backtrace_symbols
+///
+//===----------------------------------------------------------------------===//
+
+#include "src/execinfo/backtrace_symbols.h"
+
+#include "hdr/func/malloc.h"
+#include "hdr/types/size_t.h"
+#include "src/__support/common.h"
+#include "src/__support/macros/config.h"
+#include "src/execinfo/backtrace_line.h"
+
+namespace LIBC_NAMESPACE_DECL {
+
+// Renders one line into `out`, which has `room` bytes, and returns how many
+// bytes it needs including the terminator. A null `out` measures instead. A
+// line that does not fit is cut short and still terminated, if there is room
+// for a terminator at all.
+static size_t render(void *address, char *out, size_t room) {
+  char scratch[execinfo::MAX_LINE];
+  char *const end = scratch + sizeof(scratch) - 1;
+  char *const cursor = execinfo::put_line(scratch, end, address);
+  *cursor = '\0';
+
+  const size_t length = static_cast<size_t>(cursor - scratch) + 1;
+  if (out != nullptr && room > 0) {
+    const size_t kept = length < room ? length : room;
+    for (size_t i = 0; i + 1 < kept; ++i)
+      out[i] = scratch[i];
+    out[kept - 1] = '\0';
+  }
+  return length;
+}
+
+// The same lines backtrace_symbols_fd writes, in one block the caller frees
+// with a single call: the array of pointers is at the front and the strings
+// follow it.
+LLVM_LIBC_FUNCTION(char **, backtrace_symbols,
+                   (void *const *buffer, int size)) {
+  if (buffer == nullptr || size <= 0)
+    return nullptr;
+
+  const size_t count = static_cast<size_t>(size);
+  size_t total = count * sizeof(char *);
+  for (size_t i = 0; i < count; ++i)
+    total += render(buffer[i], nullptr, 0);
+
+  char **result = static_cast<char **>(malloc(total));
+  if (result == nullptr)
+    return nullptr;
+
+  char *text = reinterpret_cast<char *>(result) + count * sizeof(char *);
+  size_t left = total - count * sizeof(char *);
+  // The set of loaded objects can change between the two passes, so a line
+  // may now need more than it was measured for. It is cut short then, and
+  // never written past the block.
+  for (size_t i = 0; i < count; ++i) {
+    result[i] = left > 0 ? text : const_cast<char *>("");
+    size_t used = render(buffer[i], text, left);
+    if (used > left)
+      used = left;
+    text += used;
+    left -= used;
+  }
+  return result;
+}
+
+} // namespace LIBC_NAMESPACE_DECL
