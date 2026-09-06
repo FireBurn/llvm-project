@@ -1490,6 +1490,12 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.pthread.pthread_setspecific
     libc.src.pthread.pthread_testcancel
 
+    # pty.h entrypoints
+    # pty.h
+    libc.src.pty.forkpty
+    libc.src.pty.login_tty
+    libc.src.pty.openpty
+
     # sched.h entrypoints
     libc.src.sched.clone
     libc.src.sched.__sched_andcpuset
@@ -1618,6 +1624,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.stdlib.ptsname_r
     libc.src.stdlib.putenv
     libc.src.stdlib.secure_getenv
+
     libc.src.stdlib.setenv
     libc.src.stdlib.system
     libc.src.stdlib.unlockpt
