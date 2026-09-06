@@ -1,3 +1,32 @@
+add_header_library(
+  file_times
+  HDRS
+    file_times.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_timespec
+    libc.hdr.types.struct_timeval
+    libc.src.__support.OSUtil.linux.syscall_wrappers.utimensat
+    libc.src.__support.error_or
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  lutimes
+  SRCS
+    lutimes.cpp
+  HDRS
+    ../lutimes.h
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.hdr.types.struct_timeval
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    .file_times
+)
+
 add_entrypoint_object(
   utimes
   SRCS
