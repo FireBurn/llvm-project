@@ -162,8 +162,8 @@ add_libc_test(
   SRCS
     setvbuf_test.cpp
   DEPENDS
-    libc.include.stdio
     libc.hdr.errno_macros
+    libc.include.stdio
     libc.hdr.stdint_proxy
     libc.hdr.stdio_macros
     libc.hdr.types.size_t
@@ -172,6 +172,7 @@ add_libc_test(
     libc.src.stdio.clearerr
     libc.src.stdio.fclose
     libc.src.stdio.fflush
+    libc.src.stdio.ferror
     libc.src.stdio.fopen
     libc.src.stdio.fread
     libc.src.stdio.fwrite
