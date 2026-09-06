@@ -252,6 +252,9 @@ add_libc_test(
 )
 
 add_libc_test(
+  syslog_name_tables_test
+    syslog_name_tables_test.cpp
+    libc.include.syslog
   alloca_test
   SUITE
     libc-include-tests
