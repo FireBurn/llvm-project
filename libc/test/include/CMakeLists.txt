@@ -331,6 +331,13 @@ add_libc_test(
     netpacket_packet_test.cpp
   DEPENDS
     libc.include.netpacket_packet
+  netinet_in6_macros_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netinet_in6_macros_test.cpp
+  DEPENDS
+    libc.include.netinet_in
   alloca_test
   SUITE
     libc-include-tests
