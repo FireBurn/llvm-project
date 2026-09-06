@@ -1145,6 +1145,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_struct_utmp",
+    hdrs = ["llvm-libc-types/struct_utmp.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_struct_utmpx",
     hdrs = ["llvm-libc-types/struct_utmpx.h"],
 )
