@@ -317,6 +317,16 @@ add_libc_test(
     dirent_lfs64_test.cpp
   DEPENDS
     libc.include.dirent
+  lfs64_test
+  SUITE
+    libc-include-tests
+  SRCS
+    lfs64_test.cpp
+  DEPENDS
+    libc.include.fcntl
+    libc.include.sys_stat
+    libc.include.sys_types
+    libc.include.unistd
   wait_sys_wait_test
   SUITE
     libc-include-tests
