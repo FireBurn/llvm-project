@@ -1537,6 +1537,7 @@ if(LLVM_LIBC_FULL_BUILD)
 
     # pthread.h entrypoints
     libc.src.compat.lfs64
+    libc.src.compat.progname
     libc.src.pthread.__pthread_cleanup_pop
     libc.src.pthread.__pthread_cleanup_push
     libc.src.pthread.pthread_atfork
