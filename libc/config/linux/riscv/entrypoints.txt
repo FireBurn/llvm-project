@@ -1916,6 +1916,11 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.time.tz_variables
       libc.src.time.tzset
 
+    # execinfo.h entrypoints
+    libc.src.execinfo.backtrace
+    libc.src.execinfo.backtrace_symbols
+    libc.src.execinfo.backtrace_symbols_fd
+
       # unistd.h entrypoints
       libc.src.unistd.setegid
       libc.src.unistd.seteuid
