@@ -32,3 +32,7 @@ TEST(LlvmLibcDirentMacrosTest, TypeBitsTranslateAtCompileTime) {
   CHECK_TYPE(DT_LNK, S_IFLNK);
   CHECK_TYPE(DT_SOCK, S_IFSOCK);
 }
+
+TEST(LlvmLibcDirentMacrosTest, AddMaxnamlenToDirentH) {
+  EXPECT_EQ(static_cast<long long>(MAXNAMLEN), 255LL);
+}
