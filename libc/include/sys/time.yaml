@@ -18,6 +18,13 @@ types:
 enums: []
 objects: []
 functions:
+  - name: lutimes
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char*
+      - type: const struct timeval*
   - name: utimes
     return_type: int
     arguments:
