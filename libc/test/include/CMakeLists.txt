@@ -436,6 +436,13 @@ add_libc_test(
     sys_wait_signal_test.cpp
   DEPENDS
     libc.include.sys_wait
+  gshadow_shadow_files_test
+  SUITE
+    libc-include-tests
+  SRCS
+    gshadow_shadow_files_test.cpp
+  DEPENDS
+    libc.include.gshadow
   alloca_test
   SUITE
     libc-include-tests
