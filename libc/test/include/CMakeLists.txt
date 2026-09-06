@@ -443,6 +443,13 @@ add_libc_test(
     gshadow_shadow_files_test.cpp
   DEPENDS
     libc.include.gshadow
+  lastlog_utmp_test
+  SUITE
+    libc-include-tests
+  SRCS
+    lastlog_utmp_test.cpp
+  DEPENDS
+    libc.include.lastlog
   alloca_test
   SUITE
     libc-include-tests
