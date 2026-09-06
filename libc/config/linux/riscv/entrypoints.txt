@@ -1566,6 +1566,11 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.unistd.getopt_long
     libc.src.unistd.getopt_long_only
 
+    # pty.h entrypoints
+    libc.src.pty.forkpty
+    libc.src.pty.login_tty
+    libc.src.pty.openpty
+
     # stdlib.h entrypoints
     libc.src.stdlib.grantpt
     libc.src.stdlib.mb_cur_max
