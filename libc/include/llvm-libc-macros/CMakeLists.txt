@@ -468,6 +468,12 @@ add_macro_header(
 )
 
 add_macro_header(
+  string_macros
+  HDR
+    string-macros.h
+)
+
+add_macro_header(
   printf_macros
   HDR
     printf-macros.h
