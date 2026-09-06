@@ -1634,6 +1634,10 @@ add_proxy_header_library(
 )
 
 add_proxy_header_library(
+  struct_utmp
+    struct_utmp.h
+    libc.include.llvm-libc-types.struct_utmp
+    libc.include.llvm-libc-macros.utmp_macros
   struct_timex
   HDRS
     struct_timex.h
