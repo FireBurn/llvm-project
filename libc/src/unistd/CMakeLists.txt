@@ -582,6 +582,56 @@ add_entrypoint_object(
     .${LIBC_TARGET_OS}.setsid
 )
 
+add_object_library(
+  usershell
+  SRCS
+    usershell.cpp
+  HDRS
+    usershell.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.span
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.pwd.flat_file_db
+)
+
+add_entrypoint_object(
+  getusershell
+  SRCS
+    getusershell.cpp
+  HDRS
+    getusershell.h
+  DEPENDS
+    .usershell
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  setusershell
+  SRCS
+    setusershell.cpp
+  HDRS
+    setusershell.h
+  DEPENDS
+    .usershell
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  endusershell
+  SRCS
+    endusershell.cpp
+  HDRS
+    endusershell.h
+  DEPENDS
+    .usershell
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
 add_entrypoint_object(
   daemon
   ALIAS
