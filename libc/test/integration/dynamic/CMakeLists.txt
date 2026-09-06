@@ -37,6 +37,15 @@ target_link_options(libc-test-dl-init-object PRIVATE -nostdlib
   -Wl,-init=llvm_libc_dl_init -Wl,-fini=llvm_libc_dl_fini
   -Wl,--unresolved-symbols=ignore-all)
 
+# Loaded before main runs, so named even though nothing in it is used.
+add_library(libc-test-dl-clearenv SHARED dl_clearenv_object.cpp)
+target_include_directories(libc-test-dl-clearenv SYSTEM PRIVATE
+  ${LIBC_INCLUDE_DIR})
+target_compile_options(libc-test-dl-clearenv PRIVATE
+  -fPIC -ffreestanding -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-clearenv PRIVATE -nostdlib -Wl,-z,undefs)
+add_dependencies(libc-test-dl-clearenv libc-headers)
+
 # Builds one such program from a single source and adds it to the integration
 # tests.
 function(add_libc_dynamic_test name)
@@ -139,6 +148,18 @@ add_libc_dynamic_test(
     -Wl,--export-dynamic
   DEPENDS
     libc-test-dl-init-object
+)
+
+add_libc_dynamic_test(
+  init_environ_test
+  SRCS
+    init_environ_test.cpp
+  LINK_OPTIONS
+    -Wl,--no-as-needed
+  LINK_LIBRARIES
+    libc-test-dl-clearenv
+  DEPENDS
+    libc-test-dl-clearenv
 )
 
 add_libc_dynamic_test(
