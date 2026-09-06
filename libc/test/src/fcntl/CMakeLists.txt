@@ -77,6 +77,25 @@ add_libc_test(
 )
 
 add_libc_test(
+  sync_file_range_test
+  SUITE
+    libc-fcntl-tests
+  SRCS
+    sync_file_range_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.fcntl_macros
+    libc.hdr.sys_stat_macros
+    libc.src.fcntl.open
+    libc.src.fcntl.sync_file_range
+    libc.src.unistd.close
+    libc.src.unistd.unlink
+    libc.src.unistd.write
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.ErrnoSetterMatcher
+)
+
+add_libc_test(
   posix_fadvise_test
   SUITE
     libc-fcntl-tests
