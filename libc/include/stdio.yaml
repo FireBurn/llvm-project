@@ -486,6 +486,14 @@ functions:
     arguments:
       - type: const char *__restrict
       - type: '...'
+  - name: setbuffer
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: FILE *
+      - type: char *
+      - type: size_t
   - name: setlinebuf
     standards:
       - bsd
