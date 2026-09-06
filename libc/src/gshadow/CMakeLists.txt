@@ -101,6 +101,92 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  getsgent_r
+  SRCS
+    getsgent_r.cpp
+  HDRS
+    getsgent_r.h
+  DEPENDS
+    .gshadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_sgrp
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_object_library(
+  sgetsgent_r_impl
+  SRCS
+    sgetsgent_r_impl.cpp
+  HDRS
+    sgetsgent_r_impl.h
+  DEPENDS
+    .gshadow_r_utils
+    .gshadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_sgrp
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.string_utils
+)
+
+add_entrypoint_object(
+  sgetsgent_r
+  SRCS
+    sgetsgent_r.cpp
+  HDRS
+    sgetsgent_r.h
+  DEPENDS
+    .sgetsgent_r_impl
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_sgrp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  sgetsgent
+  SRCS
+    sgetsgent.cpp
+  HDRS
+    sgetsgent.h
+  DEPENDS
+    .gshadow_utils
+    .sgetsgent_r_impl
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_sgrp
+    libc.src.__support.common
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  fgetsgent_r
+  SRCS
+    fgetsgent_r.cpp
+  HDRS
+    fgetsgent_r.h
+  DEPENDS
+    .gshadow_r_utils
+    .gshadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.stdio_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_sgrp
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.File.file
+    libc.src.__support.pwd.stream_entry
+)
+
+add_entrypoint_object(
   putsgent
   SRCS
     putsgent.cpp
