@@ -36,8 +36,10 @@ add_entrypoint_object(
     .speed_utils
     libc.hdr.types.speed_t
     libc.hdr.types.struct_termios
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
     libc.src.errno.errno
-    libc.src.__support.macros.null_check
 )
 
 add_entrypoint_object(
@@ -62,8 +64,10 @@ add_entrypoint_object(
     .speed_utils
     libc.hdr.types.speed_t
     libc.hdr.types.struct_termios
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
     libc.src.errno.errno
-    libc.src.__support.macros.null_check
 )
 
 add_entrypoint_object(
@@ -151,6 +155,26 @@ add_entrypoint_object(
     libc.src.__support.macros.null_check
 )
 
+add_object_library(
+  tcsetattr_impl
+  SRCS
+    tcsetattr_impl.cpp
+  HDRS
+    tcsetattr_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    .kernel_termios
+    .speed_utils
+    libc.hdr.termios_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_termios
+    libc.src.__support.CPP.algorithm
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.null_check
+)
+
 add_entrypoint_object(
   tcsetattr
   SRCS
@@ -158,13 +182,12 @@ add_entrypoint_object(
   HDRS
     ../tcsetattr.h
   DEPENDS
-    .kernel_termios
-    .speed_utils
-    libc.hdr.termios_macros
+    .tcsetattr_impl
     libc.hdr.types.struct_termios
-    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
     libc.src.errno.errno
-    libc.src.__support.macros.null_check
 )
 
 add_entrypoint_object(
