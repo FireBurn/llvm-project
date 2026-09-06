@@ -324,6 +324,13 @@ add_libc_test(
     wait_sys_wait_test.cpp
   DEPENDS
     libc.include.wait
+  netpacket_packet_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netpacket_packet_test.cpp
+  DEPENDS
+    libc.include.netpacket_packet
   alloca_test
   SUITE
     libc-include-tests
