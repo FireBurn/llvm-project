@@ -824,9 +824,24 @@ add_generic_entrypoint_object(
   DEPENDS
     libc.hdr.stdio_macros
     libc.hdr.types.FILE
+    libc.src.__support.File.file
     libc.src.__support.common
     libc.src.__support.macros.config
-    libc.src.stdio.setvbuf
+)
+
+add_generic_entrypoint_object(
+  setbuffer
+  SRCS
+    setbuffer.cpp
+  HDRS
+    ../setbuffer.h
+  DEPENDS
+    libc.hdr.stdio_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.src.__support.File.file
+    libc.src.__support.common
+    libc.src.__support.macros.config
 )
 
 add_generic_entrypoint_object(
