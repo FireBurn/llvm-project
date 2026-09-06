@@ -1373,6 +1373,8 @@ add_header_macro(
     .llvm-libc-types.struct_itimerspec
     .llvm-libc-types.struct_timespec
     .llvm-libc-types.struct_timezone
+    .llvm-libc-types.suseconds_t
+    .llvm-libc-types.time_t
 )
 
 add_header_macro(
