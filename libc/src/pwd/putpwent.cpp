@@ -32,10 +32,24 @@ LLVM_LIBC_FUNCTION(int, putpwent, (const struct passwd *p, ::FILE *stream)) {
     return -1;
   }
 
-  auto written = internal::stream_printf(
-      stream, "%s:%s:%u:%u:%s:%s:%s\n", p->pw_name, or_empty(p->pw_passwd),
-      static_cast<unsigned>(p->pw_uid), static_cast<unsigned>(p->pw_gid),
-      or_empty(p->pw_gecos), or_empty(p->pw_dir), or_empty(p->pw_shell));
+  // A name opening with a plus or a minus is one of the lines that used to
+  // pull entries in from the network database. Those carry no numbers of
+  // their own, so writing the zeroes they were read as back out would turn
+  // the line into something it was not.
+  const bool from_network_database =
+      p->pw_name[0] == '+' || p->pw_name[0] == '-';
+
+  auto written =
+      from_network_database
+          ? internal::stream_printf(stream, "%s:%s:::%s:%s:%s\n", p->pw_name,
+                                    or_empty(p->pw_passwd),
+                                    or_empty(p->pw_gecos), or_empty(p->pw_dir),
+                                    or_empty(p->pw_shell))
+          : internal::stream_printf(
+                stream, "%s:%s:%u:%u:%s:%s:%s\n", p->pw_name,
+                or_empty(p->pw_passwd), static_cast<unsigned>(p->pw_uid),
+                static_cast<unsigned>(p->pw_gid), or_empty(p->pw_gecos),
+                or_empty(p->pw_dir), or_empty(p->pw_shell));
   if (!written) {
     libc_errno = written.error();
     return -1;
