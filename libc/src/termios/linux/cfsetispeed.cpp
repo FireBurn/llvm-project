@@ -16,23 +16,18 @@
 #include "hdr/types/struct_termios.h"
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
-#include "src/__support/macros/null_check.h"
-#include "src/termios/linux/speed_utils.h"
+#include "src/__support/macros/config.h"
+#include "src/termios/linux/cfsetispeed_impl.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, cfsetispeed, (termios * t, speed_t speed)) {
-  LIBC_CRASH_ON_NULLPTR(t);
-  constexpr speed_t NOT_SPEED_MASK = ~static_cast<speed_t>(CBAUD);
-  speed_t encoded = encode_speed(speed);
-  // A speed value is valid only if it is equal to one of the B<NN+> values.
-  if ((encoded & NOT_SPEED_MASK) != 0) {
-    libc_errno = EINVAL;
+  auto result = internal::cfsetispeed_impl(t, speed);
+  if (!result) {
+    libc_errno = result.error();
     return -1;
   }
-
-  t->c_ispeed = speed;
-  return 0;
+  return result.value();
 }
 
 } // namespace LIBC_NAMESPACE_DECL
