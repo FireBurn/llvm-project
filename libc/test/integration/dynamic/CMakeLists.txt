@@ -10,6 +10,13 @@ target_compile_options(libc-test-dl-object PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
 target_link_options(libc-test-dl-object PRIVATE -nostdlib)
 
+# Asks dlsym for the next definition from inside a library.
+add_library(libc-test-dl-next SHARED dl_next_object.cpp)
+target_compile_options(libc-test-dl-next PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+# dlsym comes from the libc the program loads it into.
+target_link_options(libc-test-dl-next PRIVATE -nostdlib -Wl,-z,undefs)
+
 # Builds one such program from a single source and adds it to the integration
 # tests.
 function(add_libc_dynamic_test name)
@@ -66,4 +73,16 @@ add_libc_dynamic_test(
     -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
   DEPENDS
     libc-test-dl-object
+)
+
+add_libc_dynamic_test(
+  dlsym_test
+  SRCS
+    dlsym_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+    -DLIBC_TEST_DL_NEXT="$<TARGET_FILE:libc-test-dl-next>"
+  DEPENDS
+    libc-test-dl-object
+    libc-test-dl-next
 )
