@@ -11,6 +11,16 @@ add_libc_test(
 )
 
 add_libc_test(
+  sys_mman_macros_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_mman_macros_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.sys_mman_macros
+)
+
+add_libc_test(
   assert_test
   SUITE
     libc-include-tests
