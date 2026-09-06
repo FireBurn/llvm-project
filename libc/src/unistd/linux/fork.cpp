@@ -54,6 +54,9 @@ ErrorOr<pid_t> fork_impl() {
 
   if (ret < 0) {
     // Error case, a child process was not created.
+    internal::force_set_tid(parent_tid);
+    // The prepare callbacks took locks that the parent ones release.
+    invoke_parent_callbacks();
     return Error(static_cast<int>(-ret));
   }
   // recover parent's tid.
