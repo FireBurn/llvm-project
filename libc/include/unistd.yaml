@@ -311,6 +311,12 @@ functions:
       - type: int
       - type: int
       - type: int
+  - name: endusershell
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: void
   - name: execl
     standards:
       - posix
@@ -594,6 +600,12 @@ functions:
     return_type: gid_t
     arguments:
       - type: void
+  - name: getusershell
+    standards:
+      - bsd
+    return_type: char *
+    arguments:
+      - type: void
   - name: isatty
     standards:
       - posix
@@ -838,6 +850,12 @@ functions:
     return_type: int
     arguments:
       - type: uid_t
+  - name: setusershell
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: void
   - name: sleep
     standards:
       - posix
