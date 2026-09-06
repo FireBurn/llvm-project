@@ -604,6 +604,18 @@ libc_function(
 )
 
 libc_function(
+    name = "ctermid",
+    srcs = ["ctermid.cpp"],
+    hdrs = ["ctermid.h"],
+    deps = [
+        "//libc/hdr:stdio_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_function(
     name = "fgetc",
     srcs = ["generic/fgetc.cpp"],
     hdrs = ["fgetc.h"],
