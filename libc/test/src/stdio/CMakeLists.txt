@@ -1095,4 +1095,7 @@ add_libc_test(
     libc.src.stdio.fclose
     libc.src.stdio.fopen
     libc.src.stdio.remove
+    libc.src.stdio.setbuffer
+    libc.src.stdio.setlinebuf
+    libc.src.stdio_ext.__flbf
 )
