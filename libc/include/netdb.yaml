@@ -53,6 +53,8 @@ macros:
     macro_header: netdb-macros.h
   - macro_name: NI_DGRAM
     macro_header: netdb-macros.h
+  - macro_name: NI_NUMERICSCOPE
+    macro_header: netdb-macros.h
   - macro_name: NI_MAXHOST
     macro_header: netdb-macros.h
   - macro_name: NI_MAXSERV
@@ -113,6 +115,14 @@ functions:
       - type: const char *__restrict
       - type: const struct addrinfo *__restrict
       - type: struct addrinfo **__restrict
+  - name: gethostbyaddr
+    standards:
+      - posix
+    return_type: struct hostent *
+    arguments:
+      - type: const void *
+      - type: socklen_t
+      - type: int
   - name: gethostbyname
     standards:
       - posix
