@@ -414,6 +414,10 @@ set(TARGET_LIBC_ENTRYPOINTS
     # netdb.h entrypoints
     libc.src.netdb.__h_errno_location
 
+    # sys/fsuid.h entrypoints
+    libc.src.sys.fsuid.setfsgid
+    libc.src.sys.fsuid.setfsuid
+
     # sys/io.h entrypoints
     libc.src.sys.io.ioperm
     libc.src.sys.io.iopl
