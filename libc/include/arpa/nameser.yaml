@@ -33,9 +33,29 @@ macros:
   - macro_name: NS_DEFAULTPORT
     macro_header: arpa-nameser-macros.h
 types:
-  - type_name: ns_class
-  - type_name: ns_sect
-  - type_name: ns_type
-enums: []
+  - type_name: HEADER
+enums:
+  - name: ns_o_query
+    value: 0
+  - name: ns_o_iquery
+    value: 1
+  - name: ns_o_status
+    value: 2
+  - name: ns_o_notify
+    value: 4
+  - name: ns_o_update
+    value: 5
+  - name: ns_r_noerror
+    value: 0
+  - name: ns_r_formerr
+    value: 1
+  - name: ns_r_servfail
+    value: 2
+  - name: ns_r_nxdomain
+    value: 3
+  - name: ns_r_notimpl
+    value: 4
+  - name: ns_r_refused
+    value: 5
 objects: []
 functions: []
