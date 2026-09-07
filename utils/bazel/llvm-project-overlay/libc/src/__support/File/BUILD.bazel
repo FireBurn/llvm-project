@@ -98,6 +98,7 @@ libc_support_library(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:write",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
+        "//libc/src/termios:kernel_termios",
         "//libc/src/termios:linux_kernel_termios",
     ],
 )
