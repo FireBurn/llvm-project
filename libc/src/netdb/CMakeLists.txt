@@ -229,6 +229,44 @@ add_entrypoint_object(
     libc.src.netdb.resolv.protocols
 )
 
+add_object_library(
+  hstrerror_impl
+  SRCS
+    hstrerror_impl.cpp
+  HDRS
+    hstrerror_impl.h
+  DEPENDS
+    libc.hdr.netdb_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  hstrerror
+  SRCS
+    hstrerror.cpp
+  HDRS
+    hstrerror.h
+  DEPENDS
+    .hstrerror_impl
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  herror
+  SRCS
+    herror.cpp
+  HDRS
+    herror.h
+  DEPENDS
+    .__h_errno_location
+    .hstrerror_impl
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
 add_entrypoint_object(
   getservbyname
   SRCS
