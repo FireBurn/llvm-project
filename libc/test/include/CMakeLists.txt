@@ -352,6 +352,13 @@ add_libc_test(
     netinet_in_systm_test.cpp
   DEPENDS
     libc.include.netinet_in_systm
+  netinet_in_ports_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netinet_in_ports_test.cpp
+  DEPENDS
+    libc.include.netinet_in
   alloca_test
   SUITE
     libc-include-tests
