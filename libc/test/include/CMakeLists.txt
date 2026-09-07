@@ -345,6 +345,13 @@ add_libc_test(
     netdb_address_classes_test.cpp
   DEPENDS
     libc.include.netdb
+  netinet_in_systm_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netinet_in_systm_test.cpp
+  DEPENDS
+    libc.include.netinet_in_systm
   alloca_test
   SUITE
     libc-include-tests
