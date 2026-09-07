@@ -28,12 +28,16 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/dup3.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fcntl.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/ioctl.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/lseek.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/read.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/write.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/termios/linux/kernel_termios.h"
+
+#include <asm/ioctls.h> // For TCGETS
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -77,6 +81,14 @@ int FilePlatform::close_handle(File *f) {
 }
 
 void FilePlatform::destroy(File *f) { delete static_cast<LinuxFile *>(f); }
+
+bool FilePlatform::is_interactive(File *f) {
+  // Only a terminal answers TCGETS.
+  kernel_termios termios;
+  return linux_syscalls::ioctl(static_cast<LinuxFile *>(f)->get_fd(), TCGETS,
+                               &termios)
+      .has_value();
+}
 
 template class FileImpl<FilePlatform>;
 

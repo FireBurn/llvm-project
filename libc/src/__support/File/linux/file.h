@@ -43,6 +43,7 @@ struct FilePlatform {
   static ErrorOr<off_t> seek(File *f, off_t offset, int whence);
   static int close_handle(File *f);
   static void destroy(File *f);
+  static bool is_interactive(File *f);
 };
 
 class LinuxFile : public File {
@@ -71,6 +72,14 @@ public:
                                   bool owned_file = true)
       : File(buffer, buffer_size, buffer_mode, owned, mode, owned_file),
         fd(file_descriptor) {}
+
+  // Creates a static stream that chooses its buffer mode on the first write.
+  LIBC_INLINE constexpr LinuxFile(int file_descriptor, uint8_t *buffer,
+                                  size_t buffer_size, FileMode mode)
+      : LinuxFile(file_descriptor, buffer, buffer_size, _IOFBF,
+                  /*owned=*/false, mode, /*owned_file=*/false) {
+    set_auto_bufmode();
+  }
 
   // Allocates a FileT owning a new default-size buffer. FileT must be
   // LinuxFile or a subclass with LinuxFile's constructor signature.
