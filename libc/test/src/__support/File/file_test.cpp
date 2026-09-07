@@ -51,6 +51,7 @@ struct TestFilePlatform {
   static ErrorOr<off_t> seek(TestFile *f, off_t offset, int whence);
   static int close_handle(TestFile *f);
   static void destroy(TestFile *f);
+  static bool is_interactive(TestFile *f);
 };
 
 static_assert(sizeof(TestCustomFile) ==
@@ -66,6 +67,7 @@ class StaticBufferFile : public TestFile {
   size_t *read_calls = nullptr;
   size_t *seek_calls = nullptr;
   size_t *close_calls = nullptr;
+  bool interactive = false;
 
   friend struct TestFilePlatform;
 
@@ -81,6 +83,12 @@ public:
 
   size_t get_pos() const { return pos; }
   char *get_str() { return str; }
+
+  // Gives the stream the buffer mode that stdout starts with.
+  void set_auto_bufmode(bool is_interactive) {
+    interactive = is_interactive;
+    TestFile::set_auto_bufmode();
+  }
 
   void reset_and_fill(const char *data, size_t len) {
     size_t i = 0;
@@ -149,6 +157,10 @@ int TestFilePlatform::close_handle(TestFile *f) {
 
 void TestFilePlatform::destroy(TestFile *f) {
   delete static_cast<StaticBufferFile *>(f);
+}
+
+bool TestFilePlatform::is_interactive(TestFile *f) {
+  return static_cast<StaticBufferFile *>(f)->interactive;
 }
 
 class StringFile : public TestCustomFile {
@@ -1041,6 +1053,34 @@ TEST(LlvmLibcFileTest, PartialWideCharWriteDetected) {
   ASSERT_EQ(f->close(), 0);
 }
 
+TEST(LlvmLibcFileTest, AutoBufModeIsChosenOnFirstWrite) {
+  auto count_writes = [](bool interactive, bool set_unbuffered) {
+    char buf[64];
+    size_t writes = 0;
+    LIBC_NAMESPACE::AllocChecker ac;
+    auto *f =
+        new (ac) StaticBufferFile(buf, sizeof(buf), _IOFBF,
+                                  /*owned=*/false, FileMode("w"), &writes);
+    if (!ac)
+      return size_t(-1);
+    scope_exit close_f([&] { EXPECT_EQ(f->close(), 0); });
+    f->set_auto_bufmode(interactive);
+    if (set_unbuffered)
+      EXPECT_EQ(f->set_buffer(nullptr, 0, _IONBF), 0);
+    EXPECT_EQ(f->write("a", 1).value, size_t(1));
+    EXPECT_EQ(f->write("b\n", 2).value, size_t(2));
+    return writes;
+  };
+
+  EXPECT_EQ(count_writes(/*interactive=*/false, /*set_unbuffered=*/false),
+            size_t(0));
+  EXPECT_GT(count_writes(/*interactive=*/true, /*set_unbuffered=*/false),
+            size_t(0));
+  // A mode set before the first write is kept.
+  EXPECT_EQ(count_writes(/*interactive=*/false, /*set_unbuffered=*/true),
+            size_t(2));
+}
+
 TEST(LlvmLibcFileTest, FileLockRAII) {
   StringFile *f = new_string_file(nullptr, 0, _IONBF, false, "w+");
   ASSERT_FALSE(f == nullptr);
@@ -1556,6 +1596,7 @@ struct DetachPlatform {
   static void destroy(DetachBaseFile *f) {
     delete static_cast<DetachStreamBase *>(f);
   }
+  static bool is_interactive(DetachBaseFile *) { return false; }
 };
 
 class DetachableCustomFile
@@ -1643,6 +1684,7 @@ struct StaticOnlyPlatform {
     ++(*static_cast<StaticOnlyStream *>(f)->closes);
     return 0;
   }
+  static bool is_interactive(StaticOnlyFile *) { return false; }
   static void destroy(StaticOnlyFile *f) {
     delete static_cast<StaticOnlyStream *>(f);
   }
