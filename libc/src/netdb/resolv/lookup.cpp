@@ -259,5 +259,228 @@ static Status from_dns_one(const ResolvConf &conf, const char *name,
       });
 }
 
+// Writes the name an address is asked about under: the bytes backwards, one
+// per label for a version four address and one per nibble for a version six
+// one, under the domain set aside for the purpose.
+static bool build_arpa_name(const unsigned char *bytes, int family, char *out,
+                            size_t capacity) {
+  constexpr char DIGITS[] = "0123456789abcdef";
+  size_t at = 0;
+
+  auto put = [&](const char *text, size_t length) {
+    if (at + length >= capacity)
+      return false;
+    for (size_t i = 0; i < length; ++i)
+      out[at++] = text[i];
+    return true;
+  };
+
+  if (family == AF_INET) {
+    for (int i = 3; i >= 0; --i) {
+      unsigned value = bytes[i];
+      char number[3];
+      size_t length = 0;
+      do {
+        number[length++] = DIGITS[value % 10];
+        value /= 10;
+      } while (value != 0);
+      for (size_t j = 0; j < length; ++j)
+        if (!put(&number[length - 1 - j], 1))
+          return false;
+      if (!put(".", 1))
+        return false;
+    }
+    return put("in-addr.arpa", 13);
+  }
+
+  if (family == AF_INET6) {
+    for (int i = 15; i >= 0; --i) {
+      const char low = DIGITS[bytes[i] & 0xF];
+      const char high = DIGITS[(bytes[i] >> 4) & 0xF];
+      if (!put(&low, 1) || !put(".", 1) || !put(&high, 1) || !put(".", 1))
+        return false;
+    }
+    return put("ip6.arpa", 9);
+  }
+
+  return false;
+}
+
+// Looks for the address in /etc/hosts, and takes the first name on the line
+// that carries it.
+static bool name_from_hosts(const unsigned char *bytes, int family, char *out,
+                            size_t capacity) {
+  HostsFile hosts;
+  if (!hosts.open())
+    return false;
+
+  const size_t size = family == AF_INET ? 4 : 16;
+  char line[512];
+  while (hosts.next_line(line, sizeof(line))) {
+    cpp::string_view rest(line);
+    cpp::string_view address = hosts.take_field(rest);
+    if (address.empty() || address.size() > MAX_NAME)
+      continue;
+
+    char text[MAX_NAME + 1];
+    inline_memcpy(text, address.data(), address.size());
+    text[address.size()] = '\0';
+
+    unsigned char parsed[16];
+    if (!read_numeric(family, text, parsed))
+      continue;
+    bool same = true;
+    for (size_t i = 0; i < size; ++i)
+      if (parsed[i] != bytes[i]) {
+        same = false;
+        break;
+      }
+    if (!same)
+      continue;
+
+    cpp::string_view name = hosts.take_field(rest);
+    if (name.empty() || name.size() >= capacity)
+      continue;
+    inline_memcpy(out, name.data(), name.size());
+    out[name.size()] = '\0';
+    return true;
+  }
+  return false;
+}
+
+bool lookup_address(const unsigned char *bytes, int family, char *out,
+                    size_t capacity) {
+  if (bytes == nullptr || out == nullptr || capacity == 0)
+    return false;
+  if (family != AF_INET && family != AF_INET6)
+    return false;
+
+  if (name_from_hosts(bytes, family, out, capacity))
+    return true;
+
+  ResolvConf conf;
+  if (!conf.read())
+    return false;
+
+  char arpa[MAX_NAME + 1];
+  if (!build_arpa_name(bytes, family, arpa, sizeof(arpa)))
+    return false;
+
+  uint16_t id = 0;
+  if (!linux_syscalls::getrandom(&id, sizeof(id), 0).has_value())
+    return false;
+
+  Query query;
+  query.id = id;
+  query.type = TYPE_PTR;
+  query.length = build_query(arpa, TYPE_PTR, id, query.message, MAX_MESSAGE);
+  if (query.length == 0)
+    return false;
+
+  bool found = false;
+  ask(conf, query,
+      [&](const unsigned char *message, ssize_t length, const Record &record) {
+        if (found || record.type != TYPE_PTR)
+          return;
+        char name[MAX_NAME + 1];
+        name[0] = '\0';
+        if (read_name(message, static_cast<size_t>(length),
+                      static_cast<size_t>(record.data - message), name,
+                      sizeof(name)) == 0)
+          return;
+        size_t written = 0;
+        while (name[written] != '\0')
+          ++written;
+        if (written >= capacity)
+          return;
+        inline_memcpy(out, name, written + 1);
+        found = true;
+      });
+  return found;
+}
+
+int lookup_name(const char *name, int family, int flags, Address *out,
+                size_t capacity, char *canonical) {
+  if (out == nullptr || capacity == 0)
+    return EAI_SYSTEM;
+  if (family != AF_UNSPEC && family != AF_INET && family != AF_INET6)
+    return EAI_FAMILY;
+
+  size_t count = 0;
+  if (canonical != nullptr)
+    canonical[0] = '\0';
+
+  // A name with no name in it means the machine this is running on, which
+  // getaddrinfo's caller fills in for itself.
+  if (name == nullptr || name[0] == '\0')
+    return EAI_NONAME;
+
+  if (from_numeric(name, family, out, capacity, count) != 0)
+    return static_cast<int>(count);
+  // Where the caller said the name is written as an address, nothing else is
+  // tried: there is nothing to look up.
+  if ((flags & AI_NUMERICHOST) != 0)
+    return EAI_NONAME;
+
+  if (from_hosts(name, family, out, capacity, count, canonical) != 0) {
+    prefer_newer_addresses(out, count);
+    return static_cast<int>(count);
+  }
+
+  ResolvConf conf;
+  if (!conf.read())
+    return EAI_NONAME;
+
+  Status status = Status::NoName;
+  // The version six addresses come first, which is the order a machine with
+  // both should try them in.
+  if (family == AF_UNSPEC || family == AF_INET6) {
+    const Status one = from_dns_one(conf, name, TYPE_AAAA, AF_INET6, 16, out,
+                                    capacity, count, canonical);
+    if (one == Status::Ok)
+      status = Status::Ok;
+    else if (one == Status::Failed && status != Status::Ok)
+      status = Status::Failed;
+  }
+  if (family == AF_UNSPEC || family == AF_INET) {
+    const Status one = from_dns_one(conf, name, TYPE_A, AF_INET, 4, out,
+                                    capacity, count, canonical);
+    if (one == Status::Ok)
+      status = Status::Ok;
+    else if (one == Status::Failed && status != Status::Ok)
+      status = Status::Failed;
+  }
+
+  if (count != 0) {
+    prefer_newer_addresses(out, count);
+    return static_cast<int>(count);
+  }
+  if (status == Status::Failed)
+    return EAI_AGAIN;
+  return EAI_NONAME;
+}
+
+void prefer_newer_addresses(Address *out, size_t count) {
+  // A machine with both kinds tries the newer one first, which is what the
+  // rules for choosing between them come down to in the ordinary case. The
+  // order within each kind is left as it was, since that is the order the
+  // answer gave and it carries what the server wanted.
+  size_t next = 0;
+  for (size_t pass = 0; pass < 2; ++pass) {
+    const int wanted = pass == 0 ? AF_INET6 : AF_INET;
+    for (size_t i = next; i < count; ++i) {
+      if (out[i].family != wanted)
+        continue;
+      if (i != next) {
+        const Address moved = out[i];
+        for (size_t j = i; j > next; --j)
+          out[j] = out[j - 1];
+        out[next] = moved;
+      }
+      ++next;
+    }
+  }
+}
+
 } // namespace resolv
 } // namespace LIBC_NAMESPACE_DECL
