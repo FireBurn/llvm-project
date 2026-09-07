@@ -13,8 +13,41 @@
 
 #include "hdr/errno_macros.h"
 #include "src/compat/__xpg_strerror_r.h"
+#include "src/compat/gnu_get_libc_release.h"
+#include "src/compat/gnu_get_libc_version.h"
 #include "src/string/strlen.h"
 #include "test/UnitTest/Test.h"
+
+// Programs ask the C library what version it is and refuse to run against
+// one older than they were built for. The answer has to parse as a version
+// and be recent enough to satisfy them.
+TEST(LlvmLibcCompatTest, ReportsAVersion) {
+  const char *version = LIBC_NAMESPACE::gnu_get_libc_version();
+  ASSERT_FALSE(version == nullptr);
+  ASSERT_GT(LIBC_NAMESPACE::strlen(version), size_t(0));
+
+  // Of the form major.minor, and nothing else.
+  int major = 0;
+  const char *p = version;
+  ASSERT_TRUE(*p >= '0' && *p <= '9');
+  while (*p >= '0' && *p <= '9')
+    major = major * 10 + (*p++ - '0');
+  ASSERT_EQ(*p, '.');
+  ++p;
+  ASSERT_TRUE(*p >= '0' && *p <= '9');
+  while (*p >= '0' && *p <= '9')
+    ++p;
+  ASSERT_EQ(*p, '\0');
+  ASSERT_GE(major, 2);
+}
+
+// The release is the word glibc uses for how the version was made, and
+// "stable" is the only one anything looks for.
+TEST(LlvmLibcCompatTest, ReportsARelease) {
+  const char *release = LIBC_NAMESPACE::gnu_get_libc_release();
+  ASSERT_FALSE(release == nullptr);
+  ASSERT_STREQ(release, "stable");
+}
 
 // __xpg_strerror_r is the POSIX form of strerror_r: it writes into the
 // caller's buffer and reports what went wrong rather than returning a
