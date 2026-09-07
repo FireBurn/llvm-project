@@ -70,6 +70,7 @@ macros:
   - macro_name: NO_ADDRESS
     macro_header: netdb-macros.h
 types:
+  - type_name: struct_netent
   - type_name: struct_protoent
   - type_name: struct_hostent
   - type_name: struct_servent
@@ -79,6 +80,12 @@ types:
 enums: []
 objects: []
 functions:
+  - name: endnetent
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: void
   - name: endprotoent
     standards:
       - posix
@@ -131,6 +138,25 @@ functions:
       - type: char *__restrict
       - type: socklen_t
       - type: int
+  - name: getnetbyaddr
+    standards:
+      - posix
+    return_type: struct netent *
+    arguments:
+      - type: uint32_t
+      - type: int
+  - name: getnetbyname
+    standards:
+      - posix
+    return_type: struct netent *
+    arguments:
+      - type: const char *
+  - name: getnetent
+    standards:
+      - posix
+    return_type: struct netent *
+    arguments:
+      - type: void
   - name: getprotobyname
     standards:
       - posix
@@ -172,6 +198,12 @@ functions:
     standards:
       - bsd
     return_type: const char *
+    arguments:
+      - type: int
+  - name: setnetent
+    standards:
+      - posix
+    return_type: void
     arguments:
       - type: int
   - name: setprotoent
