@@ -1,0 +1,34 @@
+add_libc_testsuite(libc-resolv-integration-tests PARENT libc-integration-tests)
+
+add_integration_test(
+  res_query_test
+  SUITE
+    libc-resolv-integration-tests
+  SRCS
+    res_query_test.cpp
+  DEPENDS
+    libc.hdr.netdb_macros
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.socklen_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct___res_state
+    libc.hdr.types.struct_sockaddr_in
+    libc.include.pthread
+    libc.src.netdb.__h_errno_location
+    libc.src.netdb.resolv.dns_message
+    libc.src.pthread.pthread_create
+    libc.src.pthread.pthread_join
+    libc.src.resolv.__res_state
+    libc.src.resolv.res_init
+    libc.src.resolv.res_mkquery
+    libc.src.resolv.res_query
+    libc.src.resolv.res_search
+    libc.src.resolv.res_send
+    libc.src.sys.socket.bind
+    libc.src.sys.socket.getsockname
+    libc.src.sys.socket.recvfrom
+    libc.src.sys.socket.sendto
+    libc.src.sys.socket.socket
+    libc.src.unistd.close
+)
