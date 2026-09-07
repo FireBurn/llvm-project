@@ -1718,6 +1718,10 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.pty.login_tty
     libc.src.pty.openpty
 
+    # resolv.h entrypoints
+    libc.src.resolv.dn_comp
+    libc.src.resolv.dn_expand
+
     # stdlib.h entrypoints
     libc.src.stdlib.drand48
     libc.src.stdlib.erand48
