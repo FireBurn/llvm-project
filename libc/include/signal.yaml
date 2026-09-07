@@ -111,6 +111,13 @@ functions:
     return_type: int
     arguments:
       - type: sigset_t *
+  - name: siginterrupt
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: int
   - name: sigisemptyset
     standards:
       - gnu
