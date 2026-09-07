@@ -154,6 +154,8 @@ FileIOResult FileImpl<Platform>::write_unlocked_impl(const void *data,
     prev_op = FileOp::WRITE;
   }
 
+  settle_bufmode();
+
   const auto *bytes = static_cast<const uint8_t *>(data);
   switch (bufmode) {
   case BufMode::NONE:
@@ -162,6 +164,8 @@ FileIOResult FileImpl<Platform>::write_unlocked_impl(const void *data,
     return write_unlocked_fbf(bytes, len);
   case BufMode::LINE:
     return write_unlocked_lbf(bytes, len);
+  case BufMode::AUTO:
+    break;
   }
   __builtin_unreachable();
 }
@@ -376,6 +380,7 @@ FileIOResult FileImpl<Platform>::read_unlocked_impl(void *data, size_t len) {
     return read_unlocked_nbf(bytes, len);
   case BufMode::FULL:
   case BufMode::LINE:
+  case BufMode::AUTO:
     // There is no line buffered mode for read. Use fully buffered instead.
     return read_unlocked_fbf(bytes, len);
   }
