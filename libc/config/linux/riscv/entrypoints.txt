@@ -1739,6 +1739,13 @@ if(LLVM_LIBC_FULL_BUILD)
     # resolv.h entrypoints
     libc.src.resolv.dn_comp
     libc.src.resolv.dn_expand
+    libc.src.resolv.res_close
+    libc.src.resolv.res_init
+    libc.src.resolv.res_mkquery
+    libc.src.resolv.res_query
+    libc.src.resolv.res_search
+    libc.src.resolv.res_send
+    libc.src.resolv.__res_state
 
     # stdlib.h entrypoints
     libc.src.stdlib.drand48
