@@ -12,6 +12,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "include/llvm-libc-macros/netinet-ip-icmp-macros.h"
+#include "include/llvm-libc-types/n_time.h"
 #include "include/llvm-libc-types/struct_icmphdr.h"
 #include "test/UnitTest/Test.h"
 
@@ -52,4 +53,8 @@ TEST(LlvmLibcNetinetIpIcmpTest, TheExtendedEchoBitsAndLengths) {
   ASSERT_EQ(ICMP_EXT_ECHOREPLY_IPV6, 1);
   ASSERT_EQ(ICMP_MINLEN, 8);
   ASSERT_EQ(ICMP_MASKLEN, 12);
+}
+
+TEST(LlvmLibcNetinetIpIcmpTest, TheTimestampMessageHoldsThreeTimes) {
+  ASSERT_EQ(ICMP_TSLEN, size_t(20));
 }
