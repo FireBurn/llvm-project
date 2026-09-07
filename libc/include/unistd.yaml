@@ -546,6 +546,12 @@ functions:
       - type: int
       - type: __getoptargv_t
       - type: const char *
+  - name: getpass
+    standards:
+      - bsd
+    return_type: char *
+    arguments:
+      - type: const char *
   - name: getpgid
     standards:
       - posix
