@@ -1705,6 +1705,7 @@ if(LLVM_LIBC_FULL_BUILD)
     # netdb.h entrypoints
     libc.src.netdb.endnetent
     libc.src.netdb.endprotoent
+    libc.src.netdb.endservent
     libc.src.netdb.gethostbyaddr
     libc.src.netdb.gethostbyname
     libc.src.netdb.gethostbyname2
@@ -1716,10 +1717,13 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.netdb.getprotobynumber
     libc.src.netdb.getprotoent
     libc.src.netdb.getservbyname
+    libc.src.netdb.getservbyport
+    libc.src.netdb.getservent
     libc.src.netdb.herror
     libc.src.netdb.hstrerror
     libc.src.netdb.setnetent
     libc.src.netdb.setprotoent
+    libc.src.netdb.setservent
 
     # pty.h entrypoints
     libc.src.pty.forkpty
