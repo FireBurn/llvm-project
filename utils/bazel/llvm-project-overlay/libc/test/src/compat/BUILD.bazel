@@ -16,6 +16,8 @@ libc_test(
     deps = [
         "//libc/hdr:errno_macros",
         "//libc/src/compat:__xpg_strerror_r",
+        "//libc/src/compat:gnu_get_libc_release",
+        "//libc/src/compat:gnu_get_libc_version",
         "//libc/src/string:strlen",
     ],
 )
