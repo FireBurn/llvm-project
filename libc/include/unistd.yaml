@@ -439,6 +439,13 @@ functions:
     arguments:
       - type: char *
       - type: size_t
+  - name: getdomainname
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: char *
+      - type: size_t
   - name: getdtablesize
     standards:
       - bsd
