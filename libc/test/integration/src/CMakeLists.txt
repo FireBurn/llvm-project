@@ -1,4 +1,5 @@
 add_subdirectory(__support)
+add_subdirectory(netdb)
 add_subdirectory(pthread)
 add_subdirectory(spawn)
 add_subdirectory(stdio)
