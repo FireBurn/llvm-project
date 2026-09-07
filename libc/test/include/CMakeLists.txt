@@ -338,6 +338,13 @@ add_libc_test(
     netinet_in6_macros_test.cpp
   DEPENDS
     libc.include.netinet_in
+  netdb_address_classes_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netdb_address_classes_test.cpp
+  DEPENDS
+    libc.include.netdb
   alloca_test
   SUITE
     libc-include-tests
