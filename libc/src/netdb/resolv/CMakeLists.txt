@@ -134,7 +134,40 @@ add_object_library(
     libc.src.__support.ctype_utils
     libc.src.__support.macros.config
     libc.src.__support.str_to_integer
-    libc.src.arpa.inet.inet_pton
+    libc.src.net.if.linux.if_nametoindex_impl
+    libc.src.string.memory_utils.inline_memcpy
+    .numeric_address
+)
+
+add_object_library(
+  ask_server
+  SRCS
+    ask_server.cpp
+  HDRS
+    ask_server.h
+  DEPENDS
+    .resolv_conf
+    libc.hdr.errno_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_socket_macros
+    libc.hdr.time_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_pollfd
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
+    libc.hdr.types.struct_timespec
+    libc.hdr.types.time_t
+    libc.include.llvm-libc-macros.poll-macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.connect
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ppoll
+    libc.src.__support.OSUtil.linux.syscall_wrappers.recvfrom
+    libc.src.__support.OSUtil.linux.syscall_wrappers.sendto
+    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.__support.time.clock_gettime
     libc.src.string.memory_utils.inline_memcpy
 )
 
