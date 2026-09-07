@@ -1705,6 +1705,7 @@ if(LLVM_LIBC_FULL_BUILD)
     # netdb.h entrypoints
     libc.src.netdb.endnetent
     libc.src.netdb.endprotoent
+    libc.src.netdb.gethostbyaddr
     libc.src.netdb.gethostbyname
     libc.src.netdb.gethostbyname2
     libc.src.netdb.getnameinfo
