@@ -31,6 +31,7 @@ FileIOResult linux_file_write(File *, const void *, size_t);
 FileIOResult linux_file_read(File *, void *, size_t);
 ErrorOr<off_t> linux_file_seek(File *, off_t, int);
 int linux_file_close(File *);
+bool linux_file_isatty(File *);
 
 // Returns true iff |f| is actually a LinuxFile, as opposed to some other
 // File subclass (e.g. CookieFile, MemoryFile) that doesn't have a real
@@ -48,9 +49,11 @@ protected:
   LIBC_INLINE constexpr LinuxFile(int file_descriptor, uint8_t *buffer,
                                   size_t buffer_size, int buffer_mode,
                                   bool owned, FileMode mode,
-                                  CloseFunc *close_func, bool owned_file = true)
+                                  CloseFunc *close_func, bool owned_file = true,
+                                  bool settle_buffer_mode = false)
       : File(&linux_file_write, &linux_file_read, &linux_file_seek, close_func,
-             buffer, buffer_size, buffer_mode, owned, mode, owned_file),
+             buffer, buffer_size, buffer_mode, owned, mode, owned_file,
+             &linux_file_isatty, settle_buffer_mode),
         fd(file_descriptor) {}
 
   // Closes the underlying file descriptor and resets |fd| to -1. Returns 0 on
@@ -61,9 +64,10 @@ public:
   LIBC_INLINE constexpr LinuxFile(int file_descriptor, uint8_t *buffer,
                                   size_t buffer_size, int buffer_mode,
                                   bool owned, FileMode mode,
-                                  bool owned_file = true)
+                                  bool owned_file = true,
+                                  bool settle_buffer_mode = false)
       : LinuxFile(file_descriptor, buffer, buffer_size, buffer_mode, owned,
-                  mode, &linux_file_close, owned_file) {}
+                  mode, &linux_file_close, owned_file, settle_buffer_mode) {}
 
   // Allocates a FileT owning a new default-size buffer. FileT must be
   // LinuxFile or a subclass with LinuxFile's constructor signature.
