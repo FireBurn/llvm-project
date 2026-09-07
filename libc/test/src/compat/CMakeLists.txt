@@ -40,13 +40,3 @@ add_libc_test(
     libc.test.UnitTest.ErrnoCheckingTest
     libc.test.UnitTest.ErrnoSetterMatcher
 )
-
-add_libc_test(
-  res_init_test
-  SUITE
-    libc-compat-tests
-  SRCS
-    res_init_test.cpp
-  DEPENDS
-    libc.src.compat.res_init
-)

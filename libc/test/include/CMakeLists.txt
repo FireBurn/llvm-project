@@ -13,6 +13,17 @@ if(LIBC_TARGET_ARCHITECTURE_IS_AARCH64)
 endif()
 
 add_libc_test(
+  resolv_names_test
+  SUITE
+    libc-include-tests
+  SRCS
+    resolv_names_test.cpp
+  DEPENDS
+    libc.include.resolv
+    libc.src.__support.CPP.type_traits
+)
+
+add_libc_test(
   linux_sys_statvfs_macros_test
   SUITE
     libc-include-tests

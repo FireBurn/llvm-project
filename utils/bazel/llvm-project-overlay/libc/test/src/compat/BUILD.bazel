@@ -43,9 +43,3 @@ libc_test(
         "//libc/src/unistd:write",
     ],
 )
-
-libc_test(
-    name = "res_init_test",
-    srcs = ["res_init_test.cpp"],
-    deps = ["//libc/src/resolv:res_init"],
-)

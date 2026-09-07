@@ -6,17 +6,15 @@
 //
 //===----------------------------------------------------------------------===//
 ///
-///
 /// \file
 /// Tests for res_init.
 ///
 //===----------------------------------------------------------------------===//
 
-#include "src/compat/res_init.h"
+#include "src/resolv/res_init.h"
 #include "test/UnitTest/Test.h"
 
-// Nothing is held between lookups, so asking for the configuration to be read
-// again has nothing to do and succeeds, under both names.
+// It reads the configuration again, under either name.
 TEST(LlvmLibcResInitTest, SucceedsUnderBothNames) {
   ASSERT_EQ(LIBC_NAMESPACE::res_init(), 0);
   ASSERT_EQ(LIBC_NAMESPACE::__res_init(), 0);

@@ -235,7 +235,8 @@ static Status from_dns_one(const ResolvConf &conf, const char *name,
   Query query;
   query.id = id;
   query.type = type;
-  query.length = build_query(name, type, id, query.message, MAX_MESSAGE);
+  query.length =
+      build_query(name, type, CLASS_IN, id, query.message, MAX_MESSAGE);
   if (query.length == 0)
     return Status::Failed;
 
@@ -373,7 +374,8 @@ bool lookup_address(const unsigned char *bytes, int family, char *out,
   Query query;
   query.id = id;
   query.type = TYPE_PTR;
-  query.length = build_query(arpa, TYPE_PTR, id, query.message, MAX_MESSAGE);
+  query.length =
+      build_query(arpa, TYPE_PTR, CLASS_IN, id, query.message, MAX_MESSAGE);
   if (query.length == 0)
     return false;
 
