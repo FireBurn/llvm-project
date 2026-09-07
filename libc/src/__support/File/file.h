@@ -129,9 +129,16 @@ public:
     FileImpl *file;
 
   public:
-    LIBC_INLINE explicit FileLock(FileImpl *f) : file(f) { file->lock(); }
+    LIBC_INLINE explicit FileLock(FileImpl *f)
+        : file(f->caller_locking ? nullptr : f) {
+      if (file)
+        file->lock();
+    }
 
-    LIBC_INLINE ~FileLock() { file->unlock(); }
+    LIBC_INLINE ~FileLock() {
+      if (file)
+        file->unlock();
+    }
 
     LIBC_INLINE FileLock(const FileLock &) = delete;
     LIBC_INLINE FileLock(FileLock &&) = delete;
@@ -139,8 +146,9 @@ public:
 
 protected:
   // Compact 2-bit encoding of _IOFBF, _IOLBF, and _IONBF, independent of the
-  // integer values a host C library assigns to those macros.
-  enum class BufMode : uint8_t { FULL, LINE, NONE };
+  // integer values a host C library assigns to those macros. AUTO becomes LINE
+  // on the first write if the stream is interactive, and FULL if it is not.
+  enum class BufMode : uint8_t { FULL, LINE, NONE, AUTO };
 
 private:
   enum class FileOp : uint8_t { NONE, READ, WRITE, SEEK };
@@ -241,6 +249,15 @@ protected:
 
   LIBC_INLINE constexpr BufMode get_bufmode() const { return bufmode; }
 
+  // Leaves the choice of buffer mode to the first write.
+  LIBC_INLINE constexpr void set_auto_bufmode() { bufmode = BufMode::AUTO; }
+
+  // Makes AUTO the mode it stands for.
+  LIBC_INLINE void settle_bufmode() {
+    if (LIBC_UNLIKELY(bufmode == BufMode::AUTO))
+      bufmode = Platform::is_interactive(this) ? BufMode::LINE : BufMode::FULL;
+  }
+
   LIBC_INLINE static constexpr cpp::optional<BufMode>
   parse_bufmode(int buffer_mode) {
     switch (buffer_mode) {
@@ -295,6 +312,7 @@ public:
   LIBC_INLINE bool is_writable() const { return write_allowed(); }
   LIBC_INLINE bool is_line_buffered() {
     FileLock lock(this);
+    settle_bufmode();
     return bufmode == BufMode::LINE;
   }
 

@@ -15,6 +15,7 @@ add_object_library(
     libc.hdr.types.mode_t
     libc.hdr.types.off_t
     libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
     libc.src.__support.alloc_checker
     libc.src.__support.CPP.new
     libc.src.__support.CPP.type_traits
@@ -30,6 +31,7 @@ add_object_library(
     libc.src.__support.File.file_impl
     libc.src.__support.File.file_io_result
     libc.src.__support.macros.attributes
+    libc.src.termios.linux.kernel_termios
 )
 
 add_object_library(
