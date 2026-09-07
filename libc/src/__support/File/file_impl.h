@@ -41,6 +41,7 @@
 #include "src/__support/wchar/mbstate.h"
 #include "src/__support/wchar/wcrtomb.h"
 #include "src/string/memory_utils/inline_memcpy.h"
+#include "src/string/memory_utils/inline_memmove.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -166,12 +167,37 @@ FileIOResult FileImpl<Platform>::write_unlocked_impl(const void *data,
 }
 
 template <typename Platform>
+FileIOResult FileImpl<Platform>::write_all(const uint8_t *data, size_t len) {
+  size_t written = 0;
+  while (written < len) {
+    FileIOResult result = platform_write(this, data + written, len - written);
+    written += result.value;
+    if (result.has_error() || result.value == 0)
+      return {written, result.error};
+  }
+  return written;
+}
+
+template <typename Platform> int FileImpl<Platform>::write_buffer() {
+  FileIOResult result = write_all(buf, pos);
+  if (result.has_error() || result.value < pos) {
+    err = true;
+    // Keep only what was not written, so that a retry does not repeat the rest.
+    pos -= static_cast<uint32_t>(result.value);
+    inline_memmove(buf, buf + result.value, pos);
+    return result.has_error() ? result.error : EIO;
+  }
+  pos = 0;
+  return 0;
+}
+
+template <typename Platform>
 FileIOResult FileImpl<Platform>::write_unlocked_nbf(const uint8_t *data,
                                                     size_t len) {
   if (pos > 0) { // If the buffer is not empty
     // Flush the buffer
     const size_t write_size = pos;
-    FileIOResult write_result = platform_write(this, buf, write_size);
+    FileIOResult write_result = write_all(buf, write_size);
     pos = 0; // Buffer is now empty so reset pos to the beginning.
     // If an error occurred or fewer bytes were written than expected,
     // stop before writing data.
@@ -182,7 +208,7 @@ FileIOResult FileImpl<Platform>::write_unlocked_nbf(const uint8_t *data,
     }
   }
 
-  FileIOResult write_result = platform_write(this, data, len);
+  FileIOResult write_result = write_all(data, len);
   if (write_result.has_error() || write_result.value < len)
     err = true;
   return write_result;
@@ -229,7 +255,7 @@ FileIOResult FileImpl<Platform>::write_unlocked_fbf(const uint8_t *data,
   // is full.
   const size_t write_size = pos;
 
-  FileIOResult buf_result = platform_write(this, buf, write_size);
+  FileIOResult buf_result = write_all(buf, write_size);
   size_t bytes_written = buf_result.value;
 
   pos = 0; // Buffer is now empty so reset pos to the beginning.
@@ -248,8 +274,7 @@ FileIOResult FileImpl<Platform>::write_unlocked_fbf(const uint8_t *data,
     inline_memcpy(bufref.data(), remainder.data(), remainder.size());
     pos = static_cast<uint32_t>(remainder.size());
   } else {
-    FileIOResult result =
-        platform_write(this, remainder.data(), remainder.size());
+    FileIOResult result = write_all(remainder.data(), remainder.size());
     bytes_written = result.value;
 
     // If less bytes were written than expected, then an error occurred. Return
@@ -484,12 +509,9 @@ template <typename Platform> int FileImpl<Platform>::ungetc_unlocked(int c) {
 template <typename Platform>
 ErrorOr<int> FileImpl<Platform>::seek_unlocked(off_t offset, int whence) {
   if (prev_op == FileOp::WRITE && pos > 0) {
-    FileIOResult buf_result = platform_write(this, buf, pos);
-    if (buf_result.has_error() || buf_result.value < pos) {
-      err = true;
-      return Error(buf_result.error);
-    }
-    pos = 0;
+    int write_err = write_buffer();
+    if (write_err != 0)
+      return Error(write_err);
   } else if (prev_op == FileOp::READ && whence == SEEK_CUR) {
     // More data could have been read out from the platform file than was
     // required. So, we have to adjust the offset we pass to platform seek
@@ -563,12 +585,7 @@ ErrorOr<int> FileImpl<Platform>::set_pos_unlocked(const Position &fpos) {
 
 template <typename Platform> int FileImpl<Platform>::flush_unlocked() {
   if (prev_op == FileOp::WRITE && pos > 0) {
-    FileIOResult buf_result = platform_write(this, buf, pos);
-    if (buf_result.has_error() || buf_result.value < pos) {
-      err = true;
-      return buf_result.has_error() ? buf_result.error : EIO;
-    }
-    pos = 0;
+    return write_buffer();
   } else if (prev_op == FileOp::READ) {
     if (read_limit > pos) {
       if (!platform_seek(this, -static_cast<off_t>(read_limit - pos), SEEK_CUR)
@@ -591,13 +608,8 @@ template <typename Platform> int FileImpl<Platform>::close() {
   uint8_t *owned_buf = nullptr;
   {
     FileLock lock(this);
-    if (prev_op == FileOp::WRITE && pos > 0) {
-      FileIOResult buf_result = platform_write(this, buf, pos);
-      if (buf_result.has_error() || buf_result.value < pos) {
-        err = true;
-        flush_err = buf_result.has_error() ? buf_result.error : EIO;
-      }
-    }
+    if (prev_op == FileOp::WRITE && pos > 0)
+      flush_err = write_buffer();
     // Reset buffer state and detach any owned buffer under the lock so
     // non-owned static streams that survive close() cannot expose stale write
     // positions or a dangling buffer pointer.

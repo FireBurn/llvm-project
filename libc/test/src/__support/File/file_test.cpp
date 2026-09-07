@@ -911,17 +911,24 @@ TEST(LlvmLibcFileTest, UngetwcWEOF) {
 
 // A CustomFileImpl subclass with a write callback that simulates short writes.
 // This models the behavior of write(2) on pipes, sockets, or FIFOs where
-// the kernel may write fewer bytes than requested.
+// the kernel may write fewer bytes than requested. After |capacity| bytes
+// every write fails with |write_err|, or takes nothing if that is 0.
 class ShortWriteFile : public TestCustomFile {
   static constexpr size_t SIZE = 512;
   size_t pos;
   char str[SIZE] = {0};
   size_t max_write;
+  size_t capacity;
+  int write_err;
 
   static FileIOResult short_write(TestFile *f, const void *data, size_t len) {
     ShortWriteFile *sf = static_cast<ShortWriteFile *>(f);
+    if (sf->pos >= sf->capacity)
+      return {0, sf->write_err};
     // Simulate a short write: write at most max_write bytes per call.
     size_t to_write = len < sf->max_write ? len : sf->max_write;
+    if (to_write > sf->capacity - sf->pos)
+      to_write = sf->capacity - sf->pos;
     for (size_t i = 0; i < to_write && sf->pos < SIZE; ++i, ++sf->pos)
       sf->str[sf->pos] = reinterpret_cast<const char *>(data)[i];
     return to_write;
@@ -957,30 +964,70 @@ class ShortWriteFile : public TestCustomFile {
 
 public:
   explicit ShortWriteFile(char *buffer, size_t buflen, int bufmode, bool owned,
-                          FileMode mode, size_t max_write_bytes)
+                          FileMode mode, size_t max_write_bytes,
+                          size_t capacity_bytes = SIZE, int err_code = 0)
       : TestCustomFile(&SHORT_WRITE_OPS, reinterpret_cast<uint8_t *>(buffer),
                        buflen, bufmode, owned, mode),
-        pos(0), max_write(max_write_bytes) {}
+        pos(0), max_write(max_write_bytes), capacity(capacity_bytes),
+        write_err(err_code) {}
 
   void reset() { pos = 0; }
+  void set_capacity(size_t bytes) { capacity = bytes; }
   size_t get_pos() const { return pos; }
   char *get_str() { return str; }
 };
 
-// Verify that a short platform_write of a multi-byte UTF-8 character is
-// detected and reported as a failure. POSIX write(2) may perform short
-// writes on pipes, sockets, and FIFOs, so a 3-byte character could have
-// only 2 bytes accepted by the kernel.
+TEST(LlvmLibcFileTest, ShortWritesAreContinued) {
+  auto check_write = [](char *buf, size_t bufsize, int bufmode) {
+    LIBC_NAMESPACE::AllocChecker ac;
+    auto *f = new (ac) ShortWriteFile(buf, bufsize, bufmode, /*owned=*/false,
+                                      FileMode("w"), /*max_write_bytes=*/2);
+    ASSERT_NE(f, nullptr);
+    scope_exit close_f([&] { EXPECT_EQ(f->close(), 0); });
+    // Longer than the buffer, so that each mode writes more than two bytes.
+    FileIOResult res = f->write("abcdefg\nhi", 10);
+    EXPECT_FALSE(res.has_error());
+    EXPECT_EQ(res.value, size_t(10));
+    EXPECT_EQ(f->flush(), 0);
+    EXPECT_FALSE(f->error());
+    EXPECT_STREQ(f->get_str(), "abcdefg\nhi");
+  };
+
+  char buf[4];
+  check_write(nullptr, 0, _IONBF);
+  check_write(buf, sizeof(buf), _IOLBF);
+  check_write(buf, sizeof(buf), _IOFBF);
+}
+
+TEST(LlvmLibcFileTest, FlushRetryDoesNotRepeatWrittenBytes) {
+  char buf[16];
+  LIBC_NAMESPACE::AllocChecker ac;
+  auto *f = new (ac)
+      ShortWriteFile(buf, sizeof(buf), _IOFBF, /*owned=*/false, FileMode("w"),
+                     /*max_write_bytes=*/16, /*capacity_bytes=*/2, ENOSPC);
+  ASSERT_NE(f, nullptr);
+  scope_exit close_f([&] { EXPECT_EQ(f->close(), 0); });
+  ASSERT_EQ(f->write("abcd", 4).value, size_t(4));
+  EXPECT_EQ(f->flush(), ENOSPC);
+  EXPECT_TRUE(f->error());
+
+  f->set_capacity(16);
+  EXPECT_EQ(f->flush(), 0);
+  EXPECT_STREQ(f->get_str(), "abcd");
+}
+
+// A multi-byte character that is only partly written must be reported as a
+// failure.
 TEST(LlvmLibcFileTest, PartialWideCharWriteDetected) {
   LIBC_NAMESPACE::AllocChecker ac;
   // Unbuffered so writes go directly to platform_write, limited to 2 bytes.
   ShortWriteFile *f =
       new (ac) ShortWriteFile(nullptr, 0, _IONBF, true, FileMode("w"),
-                              /*max_write_bytes=*/2);
+                              /*max_write_bytes=*/2, /*capacity_bytes=*/2);
   ASSERT_FALSE(f == nullptr);
 
   // € (U+20AC) encodes to 3 UTF-8 bytes: 0xE2 0x82 0xAC.
-  // With max_write=2, only 2 of the 3 bytes will be accepted.
+  // With a capacity of 2, only 2 of the 3 bytes will be accepted.
   const wchar_t euro = L'€';
   auto result = f->write(&euro, 1);
 
@@ -1225,8 +1272,9 @@ TEST(LlvmLibcFileTest, CloseUnlinksAndCleansUpOnFlushFailure) {
   // Use an error distinct from the EIO fallback to verify buf_result.error is
   // preserved, and verify unlink happens before platform_close runs.
   run_case(buf, sizeof(buf), /*owned=*/false, ENOSPC, 0, 0, ENOSPC);
-  // Short write with error == 0 must also fail close() with EIO rather than 0.
-  run_case(buf, sizeof(buf), /*owned=*/false, 0, 2, 0, EIO);
+  // A write that takes nothing with error == 0 must also fail close() with EIO
+  // rather than 0.
+  run_case(buf, sizeof(buf), /*owned=*/false, 0, 0, 0, EIO);
   // When both flush and platform_close fail, flush_err takes precedence.
   run_case(buf, sizeof(buf), /*owned=*/false, ENOSPC, 0, EBADF, ENOSPC);
   // When flush succeeds and platform_close fails, close_err is returned.
@@ -2158,11 +2206,11 @@ TEST(LlvmLibcFileTest, ReadAfterWritePropagatesFlushError) {
     EXPECT_EQ(f.read_calls, size_t(0));
   }
 
-  // Short write with error == 0 must fail both flush() and WRITE -> READ with
-  // EIO rather than silently succeeding.
+  // A write that takes nothing and has error == 0 must fail both flush() and
+  // WRITE -> READ with EIO rather than silently succeeding.
   {
     uint8_t buf[16] = {};
-    ErrorWriteFile f(buf, sizeof(buf), _IOFBF, FileMode("w+"), /*partial=*/1,
+    ErrorWriteFile f(buf, sizeof(buf), _IOFBF, FileMode("w+"), /*partial=*/0,
                      0);
     scope_exit close_f([&] { EXPECT_EQ(f.close(), EIO); });
     ASSERT_EQ(f.write("abc", 3).value, size_t(3));
@@ -2440,11 +2488,12 @@ TEST(LlvmLibcFileTest, SetBufferFlushesPendingData) {
     EXPECT_EQ(ff.get_bufsize(), uint32_t(sizeof(fail_buf)));
   }
 
-  // Short write with error == 0 fails set_buffer with EIO and preserves state.
+  // A write that takes nothing and has error == 0 fails set_buffer with EIO and
+  // preserves state.
   {
     uint8_t fail_buf[16] = {};
     FailingWriteFile ff(fail_buf, sizeof(fail_buf), /*owned=*/false,
-                        /*err_code=*/0, /*partial=*/1, /*close_err=*/0,
+                        /*err_code=*/0, /*partial=*/0, /*close_err=*/0,
                         /*closes=*/nullptr, /*unlinked=*/nullptr,
                         /*owned_file=*/false);
     scope_exit close_ff([&] { EXPECT_EQ(ff.close(), EIO); });

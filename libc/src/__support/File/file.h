@@ -545,6 +545,14 @@ private:
   FileIOResult write_unlocked_impl(const void *data, size_t len);
   FileIOResult read_unlocked_impl(void *data, size_t len);
 
+  // Calls platform_write until all of |data| is written. A write to a pipe, a
+  // socket or a terminal can be short without having failed.
+  FileIOResult write_all(const uint8_t *data, size_t len);
+
+  // Writes out the pending bytes in |buf|. Returns 0 on success or an error
+  // number, keeping the bytes that were not written.
+  int write_buffer();
+
   FileIOResult write_unlocked_lbf(const uint8_t *data, size_t len);
   FileIOResult write_unlocked_fbf(const uint8_t *data, size_t len);
   FileIOResult write_unlocked_nbf(const uint8_t *data, size_t len);
