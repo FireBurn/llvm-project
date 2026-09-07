@@ -460,6 +460,9 @@ add_macro_header(
 add_macro_header(
   net_route_macros
     net-route-macros.h
+  netinet_ip_icmp_macros
+  HDR
+    netinet-ip-icmp-macros.h
   netdb_macros
   HDR
     netdb-macros.h
