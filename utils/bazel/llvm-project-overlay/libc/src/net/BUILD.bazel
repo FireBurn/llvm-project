@@ -61,6 +61,29 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "if_linux_if_indextoname_impl",
+    srcs = ["if/linux/if_indextoname_impl.cpp"],
+    hdrs = ["if/linux/if_indextoname_impl.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:net_if_macros",
+        "//libc/hdr:sys_ioctl_macros",
+        "//libc/hdr:sys_socket_macros",
+        "//libc/hdr/types:struct_ifreq",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:close",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:ioctl",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:socket",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+        "//libc/src/string:utils",
+        "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_support_library(
     name = "if_if_indextoname",
     srcs = ["if/linux/if_indextoname.cpp"],
     hdrs = ["if/if_indextoname.h"],

@@ -1,4 +1,27 @@
 add_object_library(
+  if_indextoname_impl
+  SRCS
+    if_indextoname_impl.cpp
+  HDRS
+    if_indextoname_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.net_if_macros
+    libc.hdr.sys_ioctl_macros
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.struct_ifreq
+    libc.src.__support.CPP.string_view
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.null_check
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.string_utils
+)
+
+add_object_library(
   if_nametoindex_impl
   SRCS
     if_nametoindex_impl.cpp
@@ -27,20 +50,12 @@ add_entrypoint_object(
   HDRS
     ../if_indextoname.h
   DEPENDS
-    libc.hdr.net_if_macros
-    libc.hdr.errno_macros
-    libc.hdr.sys_ioctl_macros
-    libc.hdr.sys_socket_macros
+    .if_indextoname_impl
     libc.hdr.types.struct_ifreq
-    libc.src.__support.CPP.string_view
     libc.src.__support.common
-    libc.src.__support.macros.null_check
-    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
-    libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
-    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
     libc.src.errno.errno
-    libc.src.string.memory_utils.inline_memcpy
-    libc.src.string.string_utils
 )
 
 add_entrypoint_object(
