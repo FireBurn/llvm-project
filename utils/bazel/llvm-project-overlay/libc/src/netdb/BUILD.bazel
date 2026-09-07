@@ -706,6 +706,18 @@ libc_function(
 )
 
 libc_support_library(
+    name = "resolv_exchange",
+    srcs = ["resolv/exchange.cpp"],
+    hdrs = ["resolv/exchange.h"],
+    deps = [
+        ":resolv_ask_server",
+        ":resolv_resolv_conf",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "numeric_address",
     hdrs = ["resolv/numeric_address.h"],
     deps = [
