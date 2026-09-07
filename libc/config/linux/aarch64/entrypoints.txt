@@ -2027,6 +2027,10 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.regex.regerror
       libc.src.regex.regfree
 
+    # resolv.h entrypoints
+    libc.src.resolv.dn_comp
+    libc.src.resolv.dn_expand
+
       # sys/ptrace.h entrypoints
       libc.src.sys.ptrace.ptrace
 
