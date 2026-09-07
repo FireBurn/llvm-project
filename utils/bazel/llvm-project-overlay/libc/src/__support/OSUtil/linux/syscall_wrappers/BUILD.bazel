@@ -2127,6 +2127,20 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "setdomainname",
+    hdrs = ["setdomainname.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/OSUtil:syscall",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "rt_sigsuspend",
     hdrs = ["rt_sigsuspend.h"],
     deps = [
