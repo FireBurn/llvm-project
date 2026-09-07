@@ -162,6 +162,18 @@ functions:
     return_type: int *
     arguments:
       - type: void
+  - name: herror
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: const char *
+  - name: hstrerror
+    standards:
+      - bsd
+    return_type: const char *
+    arguments:
+      - type: int
   - name: setprotoent
     standards:
       - posix
