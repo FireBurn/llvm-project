@@ -94,6 +94,12 @@ functions:
     return_type: void
     arguments:
       - type: void
+  - name: endservent
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: void
   - name: freeaddrinfo
     standards:
       - posix
@@ -192,6 +198,19 @@ functions:
     arguments:
       - type: const char *
       - type: const char *
+  - name: getservbyport
+    standards:
+      - posix
+    return_type: struct servent *
+    arguments:
+      - type: int
+      - type: const char *
+  - name: getservent
+    standards:
+      - posix
+    return_type: struct servent *
+    arguments:
+      - type: void
   - name: __h_errno_location
     standards:
       - gnu
@@ -217,6 +236,12 @@ functions:
     arguments:
       - type: int
   - name: setprotoent
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: int
+  - name: setservent
     standards:
       - posix
     return_type: void
