@@ -1,0 +1,27 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header resolv.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_RESOLV_H
+#define _LLVM_LIBC_RESOLV_H
+
+#include "__llvm-libc-common.h"
+
+#ifndef __ANDROID__
+// glibc exports this under the reserved name, which configure scripts look for.
+// bionic has it under the plain name only.
+#define res_init __res_init
+#endif
+
+%%public_api()
+
+#endif // _LLVM_LIBC_RESOLV_H
