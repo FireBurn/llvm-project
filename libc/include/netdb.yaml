@@ -82,6 +82,12 @@ types:
 enums: []
 objects: []
 functions:
+  - name: endhostent
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: void
   - name: endnetent
     standards:
       - posix
@@ -142,6 +148,12 @@ functions:
     arguments:
       - type: const char *
       - type: int
+  - name: gethostent
+    standards:
+      - posix
+    return_type: struct hostent *
+    arguments:
+      - type: void
   - name: getnameinfo
     standards:
       - posix
@@ -227,6 +239,12 @@ functions:
     standards:
       - bsd
     return_type: const char *
+    arguments:
+      - type: int
+  - name: sethostent
+    standards:
+      - posix
+    return_type: void
     arguments:
       - type: int
   - name: setnetent
