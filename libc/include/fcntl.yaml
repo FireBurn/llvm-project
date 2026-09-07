@@ -125,6 +125,7 @@ macros:
   - macro_name: SPLICE_F_GIFT
     macro_header: fcntl-macros.h
 types:
+  - type_name: struct_iovec
   - type_name: struct_file_handle
   - type_name: mode_t
   - type_name: off_t
@@ -248,5 +249,14 @@ functions:
     arguments:
       - type: int
       - type: int
+      - type: size_t
+      - type: unsigned int
+  - name: vmsplice
+    standards:
+      - gnu
+    return_type: ssize_t
+    arguments:
+      - type: int
+      - type: const struct iovec *
       - type: size_t
       - type: unsigned int
