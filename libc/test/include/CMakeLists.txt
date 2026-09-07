@@ -423,6 +423,16 @@ add_libc_test(
 )
 
 add_libc_test(
+  netinet_in_systm_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netinet_in_systm_test.cpp
+  DEPENDS
+    libc.include.netinet_in_systm
+)
+
+add_libc_test(
   alloca_test
   SUITE
     libc-include-tests
@@ -485,6 +495,7 @@ add_libc_test(
     netinet_ip_icmp_test.cpp
   DEPENDS
     libc.include.llvm-libc-macros.netinet_ip_icmp_macros
+    libc.include.llvm-libc-types.n_time
     libc.include.llvm-libc-types.struct_icmphdr
 )
 
