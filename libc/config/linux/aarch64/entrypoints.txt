@@ -2011,6 +2011,7 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.libintl.textdomain
 
       # netdb.h entrypoints
+    libc.src.netdb.endhostent
     libc.src.netdb.endnetent
     libc.src.netdb.endprotoent
     libc.src.netdb.endservent
@@ -2020,6 +2021,7 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
     libc.src.netdb.gethostbyaddr
       libc.src.netdb.gethostbyname
       libc.src.netdb.gethostbyname2
+    libc.src.netdb.gethostent
     libc.src.netdb.getnameinfo
     libc.src.netdb.getnetbyaddr
     libc.src.netdb.getnetbyname
@@ -2032,6 +2034,7 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.netdb.getservent
       libc.src.netdb.herror
       libc.src.netdb.hstrerror
+      libc.src.netdb.sethostent
       libc.src.netdb.setnetent
       libc.src.netdb.setprotoent
       libc.src.netdb.setservent

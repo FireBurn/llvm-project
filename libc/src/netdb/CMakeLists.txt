@@ -329,6 +329,59 @@ add_entrypoint_object(
     libc.src.netdb.resolv.networks
 )
 
+add_object_library(
+  hosts_storage
+  SRCS
+    hosts_storage.cpp
+  HDRS
+    hosts_storage.h
+  DEPENDS
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.netdb.entry_storage
+    libc.src.netdb.resolv.hosts
+)
+
+add_entrypoint_object(
+  sethostent
+  SRCS
+    sethostent.cpp
+  HDRS
+    sethostent.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.netdb.hosts_storage
+    libc.src.netdb.resolv.hosts
+)
+
+add_entrypoint_object(
+  endhostent
+  SRCS
+    endhostent.cpp
+  HDRS
+    endhostent.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.netdb.hosts_storage
+    libc.src.netdb.resolv.hosts
+)
+
+add_entrypoint_object(
+  gethostent
+  SRCS
+    gethostent.cpp
+  HDRS
+    gethostent.h
+  DEPENDS
+    .hosts_storage
+    libc.hdr.types.struct_hostent
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.netdb.resolv.hosts
+)
+
 add_header_library(
   entry_storage
   HDRS
