@@ -1567,6 +1567,10 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.unistd.getopt_long
     libc.src.unistd.getopt_long_only
 
+    # gnu/libc-version.h entrypoints
+    libc.src.compat.gnu_get_libc_release
+    libc.src.compat.gnu_get_libc_version
+
     # net/if.h entrypoints
     libc.src.net.if.if_freenameindex
     libc.src.net.if.if_indextoname
