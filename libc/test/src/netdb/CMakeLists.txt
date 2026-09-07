@@ -105,6 +105,30 @@ add_libc_test(
 )
 
 add_libc_test(
+  gethostent_test
+  SUITE
+    libc-netdb-tests
+  SRCS
+    gethostent_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.hdr.sys_socket_macros
+    libc.hdr.sys_stat_macros
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_hostent
+    libc.src.__support.CPP.string_view
+    libc.src.fcntl.open
+    libc.src.netdb.endhostent
+    libc.src.netdb.gethostent
+    libc.src.netdb.resolv.hosts
+    libc.src.netdb.sethostent
+    libc.src.stdio.remove
+    libc.src.unistd.close
+    libc.src.unistd.write
+    libc.test.UnitTest.ErrnoCheckingTest
+)
+
+add_libc_test(
   getnetent_test
   SUITE
     libc-netdb-tests
