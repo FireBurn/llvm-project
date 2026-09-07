@@ -507,6 +507,14 @@ endif()
   DEPENDS
     libc.include.syslog
 )
+  fcntl_access_modes_test
+  SUITE
+    libc-include-tests
+  SRCS
+    fcntl_access_modes_test.cpp
+  DEPENDS
+    libc.include.fcntl
+)
   alloca_test
   SUITE
     libc-include-tests
