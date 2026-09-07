@@ -156,7 +156,6 @@ libc_support_library(
         "//libc/src/__support:error_or",
         "//libc/src/__support/time:clock_gettime",
         "//libc/src/string/memory_utils:memory_utils",
-        "//libc/src/unistd:close",
     ],
 )
 
