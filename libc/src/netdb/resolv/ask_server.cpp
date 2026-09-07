@@ -50,6 +50,7 @@ static ErrorOr<int> connect_to(int fd, const Nameserver &server) {
   struct sockaddr_in6 to = {};
   to.sin6_family = AF_INET6;
   to.sin6_port = server.port;
+  to.sin6_scope_id = server.scope;
   inline_memcpy(&to.sin6_addr, server.bytes, 16);
   return linux_syscalls::connect(fd, reinterpret_cast<struct sockaddr *>(&to),
                                  sizeof(to));
