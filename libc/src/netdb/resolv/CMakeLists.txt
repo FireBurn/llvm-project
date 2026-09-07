@@ -81,6 +81,19 @@ add_object_library(
 )
 
 add_object_library(
+  exchange
+  SRCS
+    exchange.cpp
+  HDRS
+    exchange.h
+  DEPENDS
+    .ask_server
+    .resolv_conf
+    libc.hdr.types.size_t
+    libc.src.__support.macros.config
+)
+
+add_object_library(
   hosts
   SRCS
     hosts.cpp
