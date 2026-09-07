@@ -108,6 +108,7 @@ add_header_library(
     libc.src.__support.wchar.mbstate
     libc.src.__support.wchar.wcrtomb
     libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.memory_utils.inline_memmove
 )
 
 add_header_library(
