@@ -262,6 +262,13 @@ add_libc_test(
     stdbit_stdint_test.cpp
   DEPENDS
     libc.include.stdbit
+  sys_quota_uapi_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_quota_uapi_test.cpp
+  DEPENDS
+    libc.include.sys_quota
   alloca_test
   SUITE
     libc-include-tests
