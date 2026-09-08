@@ -29,11 +29,15 @@ LIBC_INLINE int ferror_unlocked(FILE *f) {
 }
 
 LIBC_INLINE void flockfile(FILE *f) {
-  reinterpret_cast<LIBC_NAMESPACE::File *>(f)->lock();
+  auto *file = reinterpret_cast<LIBC_NAMESPACE::File *>(f);
+  if (!file->has_caller_locking())
+    file->lock();
 }
 
 LIBC_INLINE void funlockfile(FILE *f) {
-  reinterpret_cast<LIBC_NAMESPACE::File *>(f)->unlock();
+  auto *file = reinterpret_cast<LIBC_NAMESPACE::File *>(f);
+  if (!file->has_caller_locking())
+    file->unlock();
 }
 
 LIBC_INLINE FileIOResult fwrite_unlocked(const void *ptr, size_t size,
