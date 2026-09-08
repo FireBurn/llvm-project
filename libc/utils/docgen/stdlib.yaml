@@ -78,6 +78,8 @@ functions:
     c-definition: 7.24.3.2
     c-reference: memory/calloc
     in-latest-posix: ''
+  clearenv:
+    c-definition: 'TODO: glibc extension'
   div:
     c-definition: 7.24.6.2
     c-reference: numeric/math/div
@@ -98,6 +100,12 @@ functions:
   getenv:
     c-definition: 7.24.4.6
     in-latest-posix: ''
+  initstate:
+    in-latest-posix: ''
+  grantpt:
+    in-latest-posix: ''
+  getloadavg:
+    c-definition: 'TODO: BSD extension'
   labs:
     c-definition: 7.24.6.1
     c-reference: numeric/math/abs
@@ -118,6 +126,8 @@ functions:
     c-definition: 7.24.3.6
     c-reference: memory/malloc
     in-latest-posix: ''
+  mb_cur_max:
+    c-definition: 'TODO: glibc extension'
   mblen:
     c-definition: 7.24.7.1
     c-reference: string/multibyte/mblen
@@ -130,9 +140,29 @@ functions:
     c-definition: 7.24.7.2
     c-reference: string/multibyte/mbtowc
     in-latest-posix: ''
+  memalign:
+    c-definition: 'TODO: glibc extension'
   memalignment:
     c-definition: 7.24.9.1
     c-reference: memory/memalignment
+  pvalloc:
+    c-definition: 'TODO: glibc extension'
+  ptsname_r:
+    c-definition: 'TODO: glibc extension'
+  ptsname:
+    in-latest-posix: ''
+  posix_openpt:
+    in-latest-posix: ''
+  mktemp:
+    in-latest-posix: ''
+  mkstemps:
+    c-definition: 'TODO: BSD extension'
+  mkostemps:
+    c-definition: 'TODO: BSD extension'
+  mkostemp:
+    c-definition: 'TODO: glibc extension'
+  mkdtemp:
+    in-latest-posix: ''
   qsort:
     c-definition: 7.24.5.2
     c-reference: algorithm/qsort
@@ -144,15 +174,23 @@ functions:
     c-definition: 7.24.2.1
     c-reference: numeric/random/rand
     in-latest-posix: ''
+  random:
+    in-latest-posix: ''
   realloc:
     c-definition: 7.24.3.7
     c-reference: memory/realloc
     in-latest-posix: ''
   reallocarray:
     in-latest-posix: ''
+  setstate:
+    in-latest-posix: ''
+  secure_getenv:
+    c-definition: 'TODO: glibc extension'
   srand:
     c-definition: 7.24.2.2
     c-reference: numeric/random/srand
+    in-latest-posix: ''
+  srandom:
     in-latest-posix: ''
   strfromd:
     c-definition: 7.24.1.3
@@ -212,6 +250,10 @@ functions:
   system:
     c-definition: 7.24.4.8
     in-latest-posix: ''
+  valloc:
+    c-definition: 'TODO: glibc extension'
+  unlockpt:
+    in-latest-posix: ''
   wcstombs:
     c-definition: 7.24.8.2
     c-reference: string/multibyte/wcstombs
@@ -222,69 +264,21 @@ functions:
     in-latest-posix: ''
   a64l:
     in-latest-posix: ''
-  clearenv:
-    extension: gnu
-  drand48:
-    in-latest-posix: ''
-  erand48:
-    in-latest-posix: ''
-  getloadavg:
-    extension: bsd
-  getsubopt:
-    in-latest-posix: ''
-  grantpt:
-    in-latest-posix: ''
-  initstate:
-    in-latest-posix: ''
-  jrand48:
-    in-latest-posix: ''
   l64a:
-    in-latest-posix: ''
-  lcong48:
-    in-latest-posix: ''
-  lrand48:
-    in-latest-posix: ''
-  mkdtemp:
-    in-latest-posix: ''
-  mkostemp:
     in-latest-posix: ''
   mkstemp:
     in-latest-posix: ''
-  mrand48:
-    in-latest-posix: ''
-  nrand48:
-    in-latest-posix: ''
   posix_memalign:
-    in-latest-posix: ''
-  posix_openpt:
-    in-latest-posix: ''
-  ptsname:
-    in-latest-posix: ''
-  ptsname_r:
     in-latest-posix: ''
   putenv:
     in-latest-posix: ''
   qsort_r:
     in-latest-posix: ''
-  rand_r:
-    removed-in-posix-2024: ''
-  random:
-    in-latest-posix: ''
   realpath:
-    in-latest-posix: ''
-  secure_getenv:
-    in-latest-posix: ''
-  seed48:
     in-latest-posix: ''
   setenv:
     in-latest-posix: ''
   setkey:
-    in-latest-posix: ''
-  setstate:
-    in-latest-posix: ''
-  srand48:
-    in-latest-posix: ''
-  srandom:
     in-latest-posix: ''
   strfromf128:
     c-definition: 7.24.1.3
@@ -306,8 +300,6 @@ functions:
     extension: bsd
   strtoull_l:
     extension: bsd
-  unlockpt:
-    in-latest-posix: ''
   unsetenv:
     in-latest-posix: ''
 macros:
