@@ -185,6 +185,10 @@ private:
   // be deleted when close() runs. Static streams (stdin/stdout/stderr) set
   // this to false.
   bool own_file : 1;
+  // Whether the caller has said it will take the lock itself, which is what
+  // __fsetlocking asks for. A stream in that state does not lock on every
+  // call, which is the whole point of asking.
+  bool caller_locking : 1;
   bool eof : 1;
   bool err : 1;
   DispatchKind kind : 2;
@@ -206,8 +210,8 @@ private:
         read_limit(0), ungetc_buf{}, prev(nullptr), next(nullptr), mbstate(),
         mutex(), mode(mode), bufmode(init_bufmode(buffer_mode)),
         prev_op(FileOp::NONE), orientation(Orientation::UNORIENTED),
-        own_buf(owned), own_file(owned_file), eof(false), err(false),
-        kind(dispatch_kind) {
+        own_buf(owned), own_file(owned_file), caller_locking(false), eof(false),
+        err(false), kind(dispatch_kind) {
     adjust_buf();
   }
 
@@ -427,8 +431,19 @@ public:
   // bytes), leaving the existing buffer and buffered data intact.
   int set_buffer(void *buffer, size_t size, int buffer_mode);
 
-  LIBC_INLINE void lock() { mutex.lock(); }
-  LIBC_INLINE void unlock() { mutex.unlock(); }
+  LIBC_INLINE void lock() {
+    if (!caller_locking)
+      mutex.lock();
+  }
+  LIBC_INLINE void unlock() {
+    if (!caller_locking)
+      mutex.unlock();
+  }
+
+  // What __fsetlocking reads and writes. These are only called with the
+  // stream not otherwise in use.
+  LIBC_INLINE bool has_caller_locking() const { return caller_locking; }
+  LIBC_INLINE void set_caller_locking(bool value) { caller_locking = value; }
 
   LIBC_INLINE bool error_unlocked() const { return err; }
 
