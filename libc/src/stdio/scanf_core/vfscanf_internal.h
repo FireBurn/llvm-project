@@ -45,11 +45,15 @@ LIBC_INLINE void ungetc(int c, ::FILE *f) { LIBC_NAMESPACE::ungetc(c, f); }
 #elif !defined(LIBC_COPT_STDIO_USE_SYSTEM_FILE)
 
 LIBC_INLINE void flockfile(FILE *f) {
-  reinterpret_cast<LIBC_NAMESPACE::File *>(f)->lock();
+  auto *file = reinterpret_cast<LIBC_NAMESPACE::File *>(f);
+  if (!file->has_caller_locking())
+    file->lock();
 }
 
 LIBC_INLINE void funlockfile(FILE *f) {
-  reinterpret_cast<LIBC_NAMESPACE::File *>(f)->unlock();
+  auto *file = reinterpret_cast<LIBC_NAMESPACE::File *>(f);
+  if (!file->has_caller_locking())
+    file->unlock();
 }
 
 LIBC_INLINE int getc(FILE *f) {
