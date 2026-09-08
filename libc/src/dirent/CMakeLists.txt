@@ -151,3 +151,18 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.string.version_compare
 )
+
+add_entrypoint_object(
+  getdents64
+  SRCS
+    getdents64.cpp
+  HDRS
+    getdents64.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getdents64
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
