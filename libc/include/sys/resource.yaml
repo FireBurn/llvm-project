@@ -25,6 +25,7 @@ macros:
   - macro_name: PRIO_USER
     macro_header: sys-resource-macros.h
 types:
+  - type_name: pid_t
   - type_name: struct_rlimit
   - type_name: rlim_t
   - type_name: struct_rusage
@@ -52,6 +53,15 @@ functions:
     arguments:
       - type: int
       - type: struct rusage *
+  - name: prlimit
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: pid_t
+      - type: int
+      - type: const struct rlimit *
+      - type: struct rlimit *
   - name: setpriority
     standards:
       - posix
