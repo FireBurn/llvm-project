@@ -63,3 +63,18 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.prlimit
     libc.src.errno.errno
 )
+
+add_entrypoint_object(
+  prlimit
+  SRCS
+    prlimit.cpp
+  HDRS
+    ../prlimit.h
+  DEPENDS
+    libc.hdr.types.pid_t
+    libc.hdr.types.struct_rlimit
+    libc.src.__support.OSUtil.linux.syscall_wrappers.prlimit
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
