@@ -14,24 +14,14 @@
 #ifndef LLVM_LIBC_MACROS_NET_ETHERNET_MACROS_H
 #define LLVM_LIBC_MACROS_NET_ETHERNET_MACROS_H
 
-// The shape of an Ethernet frame.
-#define ETH_ALEN 6         // Octets in one address.
-#define ETH_TLEN 2         // Octets in the type field.
-#define ETH_HLEN 14        // Octets in the header.
-#define ETH_ZLEN 60        // Least octets in a frame, the checksum aside.
-#define ETH_DATA_LEN 1500  // Most octets a frame may carry.
-#define ETH_FRAME_LEN 1514 // Most octets in a frame, the checksum aside.
-#define ETH_FCS_LEN 4      // Octets in the checksum.
-#define ETH_MIN_MTU 68
-#define ETH_MAX_MTU 0xFFFFU
-
-// The BSD spellings of the same, which is what the structures here use.
-#define ETHER_ADDR_LEN ETH_ALEN
-#define ETHER_TYPE_LEN ETH_TLEN
-#define ETHER_CRC_LEN ETH_FCS_LEN
-#define ETHER_HDR_LEN ETH_HLEN
-#define ETHER_MIN_LEN (ETH_ZLEN + ETHER_CRC_LEN)
-#define ETHER_MAX_LEN (ETH_FRAME_LEN + ETHER_CRC_LEN)
+// The BSD names for the shape of a frame. The ETH_ names and values are in
+// <linux/if_ether.h>.
+#define ETHER_ADDR_LEN 6
+#define ETHER_TYPE_LEN 2
+#define ETHER_CRC_LEN 4
+#define ETHER_HDR_LEN 14
+#define ETHER_MIN_LEN 64
+#define ETHER_MAX_LEN 1518
 #define ETHER_MAX_LEN_JUMBO 9018
 #define ETHER_IS_VALID_LEN(len)                                                \
   ((len) >= ETHER_MIN_LEN && (len) <= ETHER_MAX_LEN)
