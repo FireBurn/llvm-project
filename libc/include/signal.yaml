@@ -64,6 +64,13 @@ functions:
     arguments:
       - type: pid_t
       - type: int
+  - name: psignal
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: int
+      - type: const char *
   - name: raise
     standards:
       - stdc
