@@ -33,6 +33,8 @@ macros:
     standards:
       - bsd
     macro_header: dirent-macros.h
+  - macro_name: DT_WHT
+    macro_header: dirent-macros.h
 types:
   - type_name: struct_dirent
   - type_name: struct_posix_dent
