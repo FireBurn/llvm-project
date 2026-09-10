@@ -146,6 +146,12 @@ functions:
     return_type: int
     arguments:
       - type: FILE *
+  - name: fflush_unlocked
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: FILE *
   - name: fgetc
     standards:
       - stdc
