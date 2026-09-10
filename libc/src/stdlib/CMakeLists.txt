@@ -582,6 +582,20 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  rand_r
+  SRCS
+    rand_r.cpp
+  HDRS
+    rand_r.h
+  DEPENDS
+    .rand_util
+    libc.hdr.stdint_proxy
+    libc.hdr.stdlib_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
   srand
   SRCS
     srand.cpp
