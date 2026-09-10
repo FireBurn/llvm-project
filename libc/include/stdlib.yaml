@@ -114,6 +114,18 @@ functions:
     arguments:
       - type: int
       - type: int
+  - name: drand48
+    standards:
+      - posix
+    return_type: double
+    arguments:
+      - type: void
+  - name: erand48
+    standards:
+      - posix
+    return_type: double
+    arguments:
+      - type: unsigned short *
   - name: exit
     standards:
       - stdc
@@ -155,12 +167,24 @@ functions:
       - type: unsigned int
       - type: char *
       - type: size_t
+  - name: jrand48
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: unsigned short *
   - name: labs
     standards:
       - stdc
     return_type: long
     arguments:
       - type: long
+  - name: lcong48
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: unsigned short *
   - name: ldiv
     standards:
       - stdc
@@ -181,6 +205,12 @@ functions:
     arguments:
       - type: long long
       - type: long long
+  - name: lrand48
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: void
   - name: mbstowcs
     standards:
       - stdc
@@ -250,6 +280,18 @@ functions:
     return_type: char *
     arguments:
       - type: char *
+  - name: mrand48
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: void
+  - name: nrand48
+    standards:
+      - posix
+    return_type: long
+    arguments:
+      - type: unsigned short *
   - name: posix_memalign
     standards:
       - posix
@@ -328,6 +370,12 @@ functions:
     arguments:
       - type: const char *__restrict
       - type: char *__restrict
+  - name: seed48
+    standards:
+      - posix
+    return_type: unsigned short *
+    arguments:
+      - type: unsigned short *
   - name: srand
     standards:
       - stdc
@@ -354,6 +402,12 @@ functions:
     return_type: char *
     arguments:
       - type: char *
+  - name: srand48
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: long
   - name: srandom
     standards:
       - posix
