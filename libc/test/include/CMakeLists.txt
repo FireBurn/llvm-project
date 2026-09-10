@@ -515,6 +515,14 @@ endif()
   DEPENDS
     libc.include.fcntl
 )
+  dirent_fileno_test
+  SUITE
+    libc-include-tests
+  SRCS
+    dirent_fileno_test.cpp
+  DEPENDS
+    libc.include.dirent
+)
   alloca_test
   SUITE
     libc-include-tests
