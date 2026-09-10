@@ -2162,6 +2162,20 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "vfork",
+    hdrs = ["vfork.h"],
+    deps = [
+        "//libc/hdr:sched_macros",
+        "//libc/hdr:signal_macros",
+        "//libc/hdr/types:pid_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil:syscall",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "rt_sigsuspend",
     hdrs = ["rt_sigsuspend.h"],
     deps = [
