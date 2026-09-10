@@ -523,6 +523,14 @@ endif()
   DEPENDS
     libc.include.dirent
 )
+  sys_dir_dirent_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_dir_dirent_test.cpp
+  DEPENDS
+    libc.include.sys_dir
+)
   alloca_test
   SUITE
     libc-include-tests
