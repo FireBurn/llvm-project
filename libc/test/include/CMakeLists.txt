@@ -11,6 +11,16 @@ add_libc_test(
 )
 
 add_libc_test(
+  struct_f_owner_ex_test
+  SUITE
+    libc-include-tests
+  SRCS
+    struct_f_owner_ex_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.struct_f_owner_ex
+)
+
+add_libc_test(
   assert_test
   SUITE
     libc-include-tests
