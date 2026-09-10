@@ -59,6 +59,66 @@ libc_function(
 )
 
 libc_function(
+    name = "tryjoin_np",
+    srcs = ["pthread_tryjoin_np.cpp"],
+    hdrs = ["pthread_tryjoin_np.h"],
+    deps = [
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:thread",
+        "//libc/src/__support/threads:thread_headers",
+    ],
+)
+
+libc_function(
+    name = "attr_destroy",
+    srcs = ["pthread_attr_destroy.cpp"],
+    hdrs = ["pthread_attr_destroy.h"],
+    deps = [
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "attr_init",
+    srcs = ["pthread_attr_init.cpp"],
+    hdrs = ["pthread_attr_init.h"],
+    deps = [
+        ":pthread_attr",
+        "//libc/hdr/types:pthread_attr_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+    ],
+)
+
+libc_function(
+    name = "attr_setstack",
+    srcs = ["pthread_attr_setstack.cpp"],
+    hdrs = ["pthread_attr_setstack.h"],
+    deps = [
+        ":attr_setstacksize",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:thread_headers",
+    ],
+)
+
+libc_function(
+    name = "attr_setstacksize",
+    srcs = ["pthread_attr_setstacksize.cpp"],
+    hdrs = ["pthread_attr_setstacksize.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
     name = "cancel",
     srcs = ["pthread_cancel.cpp"],
     hdrs = ["pthread_cancel.h"],
