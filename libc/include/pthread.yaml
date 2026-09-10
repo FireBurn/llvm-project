@@ -609,3 +609,10 @@ functions:
     return_type: void
     arguments:
       - type: void
+  - name: pthread_tryjoin_np
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: pthread_t
+      - type: void **
