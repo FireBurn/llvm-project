@@ -450,6 +450,13 @@ add_libc_test(
     lastlog_utmp_test.cpp
   DEPENDS
     libc.include.lastlog
+  values_test
+  SUITE
+    libc-include-tests
+  SRCS
+    values_test.cpp
+  DEPENDS
+    libc.include.values
   alloca_test
   SUITE
     libc-include-tests
