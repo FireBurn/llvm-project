@@ -995,6 +995,21 @@ add_header_library(
 )
 
 add_header_library(
+  vfork
+  HDRS
+    vfork.h
+  DEPENDS
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.hdr.signal_macros
+    libc.hdr.types.pid_t
+    libc.hdr.sched_macros
+    libc.include.sys_syscall
+)
+
+add_header_library(
   fanotify_init
   HDRS
     fanotify_init.h
