@@ -39,6 +39,7 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
     libc.src.errno.errno
+    libc.src.locale.locale
 )
 
 add_entrypoint_object(
