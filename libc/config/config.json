@@ -187,6 +187,10 @@
     "LIBC_COPT_PROVIDE_GNU_ALIASES": {
       "value": false,
       "doc": "Provide GNU/glibc compatibility symbol aliases (such as __errno_location)."
+    },
+    "LIBC_CONF_BIONIC_TLS_SLOTS": {
+      "value": false,
+      "doc": "Keep the thread-local words that bionic reserves free, for Android binaries."
     }
   },
   "wctype": {
@@ -225,6 +229,12 @@
     "LIBC_CONF_ENABLE_RUNTIME_LOCALE": {
       "value": true,
       "doc": "Enable runtime locale switching. Disable to bypass runtime locale objects and use hardcoded lookups for embedded builds."
+    }
+  },
+  "iconv": {
+    "LIBC_CONF_ICONV_DISABLE_CJK": {
+      "value": false,
+      "doc": "Leave the Chinese, Japanese and Korean character sets out of iconv. Their tables are most of its size."
     }
   }
 }
