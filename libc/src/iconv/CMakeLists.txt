@@ -3,6 +3,7 @@ add_header_library(
   HDRS
     charsets.h
     combining.h
+    sequences.h
     single_byte_tables.h
   DEPENDS
     libc.hdr.stdint_proxy
@@ -54,6 +55,7 @@ add_entrypoint_object(
   DEPENDS
     .conversion
     libc.hdr.errno_macros
+    libc.hdr.stdint_proxy
     libc.hdr.types.char32_t
     libc.hdr.types.iconv_t
     libc.hdr.types.size_t
