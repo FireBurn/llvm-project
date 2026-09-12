@@ -50,6 +50,22 @@ libc_support_library(
 )
 
 libc_function(
+    name = "futimes",
+    srcs = ["linux/futimes.cpp"],
+    hdrs = ["futimes.h"],
+    deps = [
+        ":file_times",
+        ":sys_time_futimes",
+        "//libc/hdr/types:struct_timespec",
+        "//libc/hdr/types:struct_timeval",
+        "//libc/src/__support:common",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:utimensat",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:libc_errno",
+    ],
+)
+
+libc_function(
     name = "lutimes",
     srcs = ["linux/lutimes.cpp"],
     hdrs = ["lutimes.h"],
@@ -69,6 +85,15 @@ libc_function(
 libc_support_library(
     name = "sys_time_lutimes",
     hdrs = ["lutimes.h"],
+    deps = [
+        "//libc/hdr/types:struct_timeval",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "sys_time_futimes",
+    hdrs = ["futimes.h"],
     deps = [
         "//libc/hdr/types:struct_timeval",
         "//libc/src/__support/macros:config",
