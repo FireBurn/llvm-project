@@ -13,6 +13,20 @@ add_header_library(
 )
 
 add_entrypoint_object(
+  futimes
+  SRCS
+    futimes.cpp
+  HDRS
+    ../futimes.h
+  DEPENDS
+    libc.hdr.types.struct_timeval
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    .file_times
+)
+
+add_entrypoint_object(
   lutimes
   SRCS
     lutimes.cpp
