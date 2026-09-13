@@ -196,6 +196,23 @@ template <typename Platform> int FileImpl<Platform>::write_buffer() {
 }
 
 template <typename Platform>
+FileIOResult
+FileImpl<Platform>::write_through_buffer(cpp::span<const uint8_t> data) {
+  const size_t init_pos = pos;
+  inline_memcpy(buf + pos, data.data(), data.size());
+  const size_t write_size = init_pos + data.size();
+  FileIOResult result = write_all(buf, write_size);
+  pos = 0;
+  if (result.has_error() || result.value < write_size) {
+    err = true;
+    // Count only the bytes that came from |data|.
+    return {result.value <= init_pos ? 0 : result.value - init_pos,
+            result.error};
+  }
+  return data.size();
+}
+
+template <typename Platform>
 FileIOResult FileImpl<Platform>::write_unlocked_nbf(const uint8_t *data,
                                                     size_t len) {
   if (pos > 0) { // If the buffer is not empty
@@ -314,7 +331,7 @@ FileIOResult FileImpl<Platform>::write_unlocked_lbf(const uint8_t *data,
   const size_t split_point = last_newline + 1;
 
   // The primary piece is everything in |data| up to the newline. It's written
-  // unbuffered to the output.
+  // to the output straight away.
   cpp::span<const uint8_t> primary(data, split_point);
 
   // The second piece is the remainder of |data|. It is written fully buffered,
@@ -322,8 +339,12 @@ FileIOResult FileImpl<Platform>::write_unlocked_lbf(const uint8_t *data,
   cpp::span<const uint8_t> remainder(
       static_cast<const uint8_t *>(data) + split_point, len - split_point);
 
+  // Send a line that fits in the buffer in one write, along with what is
+  // already there, so that lines from several writers to a pipe stay whole.
   FileIOResult primary_result =
-      write_unlocked_nbf(primary.data(), primary.size());
+      primary.size() <= bufsize - pos
+          ? write_through_buffer(primary)
+          : write_unlocked_nbf(primary.data(), primary.size());
   if (primary_result.has_error() || primary_result.value < primary.size()) {
     err = true;
     return primary_result;
