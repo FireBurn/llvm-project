@@ -23,6 +23,7 @@
 #include "hdr/types/wint_t.h"
 #include "src/__support/CPP/limits.h"
 #include "src/__support/CPP/optional.h"
+#include "src/__support/CPP/span.h"
 #include "src/__support/CPP/type_traits.h"
 #include "src/__support/CPP/utility.h"
 #include "src/__support/File/file_io_result.h"
@@ -570,6 +571,10 @@ private:
   // Writes out the pending bytes in |buf|. Returns 0 on success or an error
   // number, keeping the bytes that were not written.
   int write_buffer();
+
+  // Appends |data| to the buffer, which must have room for it, and writes all
+  // of the buffer out.
+  FileIOResult write_through_buffer(cpp::span<const uint8_t> data);
 
   FileIOResult write_unlocked_lbf(const uint8_t *data, size_t len);
   FileIOResult write_unlocked_fbf(const uint8_t *data, size_t len);
