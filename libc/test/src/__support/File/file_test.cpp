@@ -1081,6 +1081,27 @@ TEST(LlvmLibcFileTest, AutoBufModeIsChosenOnFirstWrite) {
             size_t(2));
 }
 
+TEST(LlvmLibcFileTest, LineBufferedLineGoesOutInOneWrite) {
+  char buf[8];
+  size_t writes = 0;
+  LIBC_NAMESPACE::AllocChecker ac;
+  auto *f = new (ac) StaticBufferFile(buf, sizeof(buf), _IOLBF,
+                                      /*owned=*/false, FileMode("w"), &writes);
+  ASSERT_NE(f, nullptr);
+  scope_exit close_f([&] { EXPECT_EQ(f->close(), 0); });
+
+  ASSERT_EQ(f->write("1234 0", 6).value, size_t(6));
+  EXPECT_EQ(writes, size_t(0));
+  ASSERT_EQ(f->write("\n", 1).value, size_t(1));
+  EXPECT_EQ(writes, size_t(1));
+  EXPECT_STREQ(f->get_str(), "1234 0\n");
+
+  // A line that does not fit is still written.
+  ASSERT_EQ(f->write("ab", 2).value, size_t(2));
+  ASSERT_EQ(f->write("cdefghi\n", 8).value, size_t(8));
+  EXPECT_STREQ(f->get_str(), "1234 0\nabcdefghi\n");
+}
+
 TEST(LlvmLibcFileTest, FileLockRAII) {
   StringFile *f = new_string_file(nullptr, 0, _IONBF, false, "w+");
   ASSERT_FALSE(f == nullptr);
