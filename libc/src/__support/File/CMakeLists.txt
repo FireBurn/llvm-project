@@ -66,6 +66,7 @@ add_header_library(
     libc.hdr.types.wint_t
     libc.src.__support.CPP.limits
     libc.src.__support.CPP.optional
+    libc.src.__support.CPP.span
     libc.src.__support.CPP.type_traits
     libc.src.__support.CPP.utility
     libc.src.__support.error_or
