@@ -668,6 +668,8 @@ functions:
     c-definition: 'TODO: BSD extension'
   isatty:
     in-latest-posix: ""
+  issetugid:
+    c-definition: 'TODO: BSD extension'
   lchown:
     in-latest-posix: ""
   link:
