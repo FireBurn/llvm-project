@@ -165,6 +165,10 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.tls.__tls_get_addr
     libc.src.sched.unshare
 
+    # stdlib-malloc.h entrypoints
+    libc.src.stdlib.free_aligned_sized
+    libc.src.stdlib.free_sized
+
     # string.h entrypoints
     libc.src.string.explicit_bzero
     libc.src.string.memccpy
