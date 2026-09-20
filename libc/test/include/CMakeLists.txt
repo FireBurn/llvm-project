@@ -11,6 +11,16 @@ add_libc_test(
 )
 
 add_libc_test(
+  struct_epoll_event_test
+  SUITE
+    libc-include-tests
+  SRCS
+    struct_epoll_event_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.struct_epoll_event
+)
+
+add_libc_test(
   assert_test
   SUITE
     libc-include-tests
