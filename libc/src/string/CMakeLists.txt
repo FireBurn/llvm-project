@@ -242,6 +242,18 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  strerror_l
+  SRCS
+    strerror_l.cpp
+  HDRS
+    strerror_l.h
+  DEPENDS
+    libc.src.__support.StringUtil.error_to_string
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
   strerror_r
   SRCS
     strerror_r.cpp
