@@ -853,3 +853,18 @@ add_libc_test(
     libc.hdr.func.mallopt
     libc.src.stdlib.malloc_trim
 )
+
+add_libc_test(
+  free_sized_test
+  SUITE
+    libc-stdlib-tests
+  SRCS
+    free_sized_test.cpp
+  DEPENDS
+    libc.hdr.func.aligned_alloc
+    libc.hdr.func.malloc
+    libc.src.stdlib.aligned_alloc
+    libc.src.stdlib.free_aligned_sized
+    libc.src.stdlib.free_sized
+    libc.src.stdlib.malloc
+)
