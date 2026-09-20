@@ -469,6 +469,14 @@ if(LIBC_TARGET_ARCHITECTURE_IS_X86_64)
       libc.include.sys_user
   )
 endif()
+  sys_soundcard_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_soundcard_test.cpp
+  DEPENDS
+    libc.include.sys_soundcard
+)
   alloca_test
   SUITE
     libc-include-tests
