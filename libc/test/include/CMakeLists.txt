@@ -297,6 +297,13 @@ add_libc_test(
     sys_types_bsd_integer_test.cpp
   DEPENDS
     libc.include.sys_types
+  common_iso_10646_test
+  SUITE
+    libc-include-tests
+  SRCS
+    common_iso_10646_test.cpp
+  DEPENDS
+    libc.include.wchar
   alloca_test
   SUITE
     libc-include-tests
