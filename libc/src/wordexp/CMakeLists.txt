@@ -1,0 +1,41 @@
+add_entrypoint_object(
+  wordexp
+  SRCS
+    wordexp.cpp
+  HDRS
+    wordexp.h
+  DEPENDS
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.func.realloc
+    libc.hdr.glob_macros
+    libc.hdr.types.glob_t
+    libc.hdr.types.size_t
+    libc.hdr.types.wordexp_t
+    libc.hdr.wordexp_macros
+    libc.src.__support.CPP.string_view
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.glob.glob
+    libc.src.glob.globfree
+    libc.src.pwd.home_directory
+    libc.src.pwd.pwd_utils
+    libc.src.stdlib.environ_internal
+    libc.src.__support.dynamic_buffer
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.string_length
+    libc.src.__support.error_or
+)
+
+add_entrypoint_object(
+  wordfree
+  SRCS
+    wordfree.cpp
+  HDRS
+    wordfree.h
+  DEPENDS
+    libc.hdr.func.free
+    libc.hdr.types.wordexp_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)

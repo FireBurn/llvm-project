@@ -140,6 +140,21 @@ add_entrypoint_object(
     libc.src.stdio.generic.stream_printf
 )
 
+add_header_library(
+  home_directory
+  HDRS
+    home_directory.h
+  DEPENDS
+    .pwd_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_passwd
+    libc.src.__support.common
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.stdlib.environ_internal
+)
+
 add_object_library(
   pwd_utils
   HDRS
