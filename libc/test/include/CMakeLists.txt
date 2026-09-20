@@ -11,6 +11,17 @@ add_libc_test(
 )
 
 add_libc_test(
+  char16_char32_test
+  SUITE
+    libc-include-tests
+  SRCS
+    char16_char32_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.char16_t
+    libc.include.llvm-libc-types.char32_t
+)
+
+add_libc_test(
   assert_test
   SUITE
     libc-include-tests
