@@ -16,6 +16,21 @@ package(
 licenses(["notice"])
 
 libc_support_library(
+    name = "home_directory",
+    hdrs = ["home_directory.h"],
+    deps = [
+        ":pwd_utils",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:struct_passwd",
+        "//libc/src/__support:common",
+        "//libc/src/__support:dynamic_buffer",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdlib:environ_internal",
+    ],
+)
+
+libc_support_library(
     name = "pwd_utils",
     srcs = ["pwd_utils.cpp"],
     hdrs = ["pwd_utils.h"],
