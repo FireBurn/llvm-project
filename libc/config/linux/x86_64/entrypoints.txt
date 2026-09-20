@@ -2377,6 +2377,9 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.unistd.setresuid
       libc.src.unistd.setreuid
       libc.src.unistd.setuid
+      # wordexp.h entrypoints
+      libc.src.wordexp.wordexp
+      libc.src.wordexp.wordfree
     )
   endif()
 endif()
