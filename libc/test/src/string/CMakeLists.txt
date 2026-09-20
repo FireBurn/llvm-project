@@ -422,3 +422,18 @@ add_libc_multi_impl_test(memcmp libc-string-tests SRCS memcmp_test.cpp)
 add_libc_multi_impl_test(memcpy libc-string-tests SRCS memcpy_test.cpp)
 add_libc_multi_impl_test(memmove libc-string-tests SRCS memmove_test.cpp)
 add_libc_multi_impl_test(memset libc-string-tests SRCS memset_test.cpp)
+
+add_libc_test(
+  strerror_l_test
+  SUITE
+    libc-string-tests
+  SRCS
+    strerror_l_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.locale_macros
+    libc.src.string.strerror
+    libc.src.string.strerror_l
+    libc.src.string.strcmp
+)
+
