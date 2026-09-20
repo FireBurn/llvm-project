@@ -255,6 +255,9 @@ add_libc_test(
   syslog_name_tables_test
     syslog_name_tables_test.cpp
     libc.include.syslog
+)
+
+add_libc_test(
   stdbit_stdint_test
   SUITE
     libc-include-tests
@@ -262,6 +265,9 @@ add_libc_test(
     stdbit_stdint_test.cpp
   DEPENDS
     libc.include.stdbit
+)
+
+add_libc_test(
   sys_quota_uapi_test
   SUITE
     libc-include-tests
@@ -269,6 +275,9 @@ add_libc_test(
     sys_quota_uapi_test.cpp
   DEPENDS
     libc.include.sys_quota
+)
+
+add_libc_test(
   stdlib_wait_macros_test
   SUITE
     libc-include-tests
@@ -276,6 +285,9 @@ add_libc_test(
     stdlib_wait_macros_test.cpp
   DEPENDS
     libc.include.stdlib
+)
+
+add_libc_test(
   common_cxx98_spellings_test
   SUITE
     libc-include-tests
@@ -283,6 +295,9 @@ add_libc_test(
     common_cxx98_spellings_test.cpp
   DEPENDS
     libc.include.stdlib
+)
+
+add_libc_test(
   sys_types_fd_set_test
   SUITE
     libc-include-tests
@@ -290,6 +305,9 @@ add_libc_test(
     sys_types_fd_set_test.cpp
   DEPENDS
     libc.include.sys_types
+)
+
+add_libc_test(
   sys_types_bsd_integer_test
   SUITE
     libc-include-tests
@@ -297,6 +315,9 @@ add_libc_test(
     sys_types_bsd_integer_test.cpp
   DEPENDS
     libc.include.sys_types
+)
+
+add_libc_test(
   common_iso_10646_test
   SUITE
     libc-include-tests
@@ -304,12 +325,18 @@ add_libc_test(
     common_iso_10646_test.cpp
   DEPENDS
     libc.include.wchar
+)
+
+add_libc_test(
   sys_cdefs_test
   SUITE
     libc-include-tests
   SRCS
     sys_cdefs_test.cpp
   DEPENDS
+)
+
+add_libc_test(
   dirent_lfs64_test
   SUITE
     libc-include-tests
@@ -317,6 +344,9 @@ add_libc_test(
     dirent_lfs64_test.cpp
   DEPENDS
     libc.include.dirent
+)
+
+add_libc_test(
   wait_sys_wait_test
   SUITE
     libc-include-tests
@@ -324,6 +354,9 @@ add_libc_test(
     wait_sys_wait_test.cpp
   DEPENDS
     libc.include.wait
+)
+
+add_libc_test(
   netpacket_packet_test
   SUITE
     libc-include-tests
@@ -331,6 +364,9 @@ add_libc_test(
     netpacket_packet_test.cpp
   DEPENDS
     libc.include.netpacket_packet
+)
+
+add_libc_test(
   netinet_in6_macros_test
   SUITE
     libc-include-tests
@@ -338,6 +374,9 @@ add_libc_test(
     netinet_in6_macros_test.cpp
   DEPENDS
     libc.include.netinet_in
+)
+
+add_libc_test(
   netdb_address_classes_test
   SUITE
     libc-include-tests
@@ -345,6 +384,9 @@ add_libc_test(
     netdb_address_classes_test.cpp
   DEPENDS
     libc.include.netdb
+)
+
+add_libc_test(
   netinet_in_systm_test
   SUITE
     libc-include-tests
@@ -352,6 +394,9 @@ add_libc_test(
     netinet_in_systm_test.cpp
   DEPENDS
     libc.include.netinet_in_systm
+)
+
+add_libc_test(
   netinet_in_ports_test
   SUITE
     libc-include-tests
@@ -359,6 +404,9 @@ add_libc_test(
     netinet_in_ports_test.cpp
   DEPENDS
     libc.include.netinet_in
+)
+
+add_libc_test(
   netinet_in_multicast_source_test
   SUITE
     libc-include-tests
@@ -366,6 +414,9 @@ add_libc_test(
     netinet_in_multicast_source_test.cpp
   DEPENDS
     libc.include.netinet_in
+)
+
+add_libc_test(
   netinet_in6_parts_test
   SUITE
     libc-include-tests
@@ -373,6 +424,9 @@ add_libc_test(
     netinet_in6_parts_test.cpp
   DEPENDS
     libc.include.netinet_in
+)
+
+add_libc_test(
   netinet_tcp_info_test
   SUITE
     libc-include-tests
@@ -380,6 +434,9 @@ add_libc_test(
     netinet_tcp_info_test.cpp
   DEPENDS
     libc.include.netinet_tcp
+)
+
+add_libc_test(
   arpa_nameser_accessors_test
   SUITE
     libc-include-tests
@@ -387,6 +444,9 @@ add_libc_test(
     arpa_nameser_accessors_test.cpp
   DEPENDS
     libc.include.arpa_nameser
+)
+
+add_libc_test(
   netinet_tcp_socket_test
   SUITE
     libc-include-tests
@@ -394,6 +454,9 @@ add_libc_test(
     netinet_tcp_socket_test.cpp
   DEPENDS
     libc.include.netinet_tcp
+)
+
+add_libc_test(
   netinet_ip_icmp_struct_test
   SUITE
     libc-include-tests
@@ -401,6 +464,9 @@ add_libc_test(
     netinet_ip_icmp_struct_test.cpp
   DEPENDS
     libc.include.netinet_ip_icmp
+)
+
+add_libc_test(
   netinet_ip6_extension_test
   SUITE
     libc-include-tests
@@ -408,6 +474,9 @@ add_libc_test(
     netinet_ip6_extension_test.cpp
   DEPENDS
     libc.include.netinet_ip6
+)
+
+add_libc_test(
   netinet_igmp_test
   SUITE
     libc-include-tests
@@ -415,6 +484,9 @@ add_libc_test(
     netinet_igmp_test.cpp
   DEPENDS
     libc.include.netinet_igmp
+)
+
+add_libc_test(
   net_if_socket_test
   SUITE
     libc-include-tests
@@ -422,6 +494,9 @@ add_libc_test(
     net_if_socket_test.cpp
   DEPENDS
     libc.include.net_if
+)
+
+add_libc_test(
   arpa_nameser_compat_test
   SUITE
     libc-include-tests
@@ -429,6 +504,9 @@ add_libc_test(
     arpa_nameser_compat_test.cpp
   DEPENDS
     libc.include.arpa_nameser_compat
+)
+
+add_libc_test(
   sys_wait_signal_test
   SUITE
     libc-include-tests
@@ -436,6 +514,9 @@ add_libc_test(
     sys_wait_signal_test.cpp
   DEPENDS
     libc.include.sys_wait
+)
+
+add_libc_test(
   gshadow_shadow_files_test
   SUITE
     libc-include-tests
@@ -443,6 +524,9 @@ add_libc_test(
     gshadow_shadow_files_test.cpp
   DEPENDS
     libc.include.gshadow
+)
+
+add_libc_test(
   lastlog_utmp_test
   SUITE
     libc-include-tests
@@ -450,6 +534,9 @@ add_libc_test(
     lastlog_utmp_test.cpp
   DEPENDS
     libc.include.lastlog
+)
+
+add_libc_test(
   values_test
   SUITE
     libc-include-tests
@@ -469,6 +556,19 @@ if(LIBC_TARGET_ARCHITECTURE_IS_X86_64)
       libc.include.sys_user
   )
 endif()
+)
+
+add_libc_test(
+  sys_soundcard_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_soundcard_test.cpp
+  DEPENDS
+    libc.include.sys_soundcard
+)
+
+add_libc_test(
   alloca_test
   SUITE
     libc-include-tests
@@ -638,6 +738,7 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.unistd_macros
 )
+
 add_libc_test(
   sys_queue_test
   SUITE
@@ -705,6 +806,7 @@ add_libc_test(
   # of the underlying functions which the type generic macros may dispatch
   # to.
 )
+
 add_libc_test(
   stdbit_c_test
   C_TEST
