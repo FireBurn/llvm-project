@@ -111,6 +111,18 @@ libc_test(
 )
 
 libc_test(
+    name = "strerror_l_test",
+    srcs = ["strerror_l_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:locale_macros",
+        "//libc/src/string:strcmp",
+        "//libc/src/string:strerror",
+        "//libc/src/string:strerror_l",
+    ],
+)
+
+libc_test(
     name = "strpbrk_test",
     srcs = ["strpbrk_test.cpp"],
     deps = [
