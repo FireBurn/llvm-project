@@ -132,6 +132,15 @@ functions:
       - type: const wchar_t *
       - type: const wchar_t *
       - type: locale_t
+  - name: wcsftime
+    standards:
+      - stdc
+    return_type: size_t
+    arguments:
+      - type: wchar_t *__restrict
+      - type: size_t
+      - type: const wchar_t *__restrict
+      - type: const struct tm *
   - name: wcsncasecmp
     standards:
       - posix
