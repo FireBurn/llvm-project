@@ -1063,6 +1063,8 @@ alias(
         "atanh",
         "erf",
         "erfc",
+        "log2l",
+        "powl",
     ]
 ]
 
