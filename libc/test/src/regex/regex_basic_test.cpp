@@ -597,7 +597,7 @@ TEST(LlvmLibcRegexTest, PlusAndQuestionQuantifiers) {
   check_err("a{2}{2}", REG_BADRPT);
   check_err("a{1,2", REG_EBRACE);
   check_err("a{5,2}", REG_BADBR);
-  check_err("a{256}", REG_BADBR);
+  check_err("a{32768}", REG_BADBR);
   check_err("(a{255}){255}", REG_ESPACE);
 }
 

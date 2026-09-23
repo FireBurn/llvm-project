@@ -181,7 +181,7 @@ TEST(LlvmLibcRegexBreTest, BoundedRepetitionsAndBadRpt) {
   }
 
   const char *const badbr_pats[] = {R"(a\{1a\})", R"(a\{,2\})", R"(a\{,\})",
-                                    R"(a\{1,x\})", R"(a\{300\})",
+                                    R"(a\{1,x\})", R"(a\{32768\})",
                                     R"(a\{1,0\})"};
   for (const char *pat : badbr_pats) {
     regex_t preg{};

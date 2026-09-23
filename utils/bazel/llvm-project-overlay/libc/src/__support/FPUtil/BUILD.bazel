@@ -281,6 +281,7 @@ libc_support_library(
         "//libc/hdr:errno_macros",
         "//libc/hdr:fenv_macros",
         "//libc/hdr:math_macros",
+        "//libc/hdr/types:size_t",
         "//libc/src/__support:sign",
         "//libc/src/__support/CPP:bit",
         "//libc/src/__support/CPP:limits",
