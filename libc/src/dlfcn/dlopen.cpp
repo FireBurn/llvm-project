@@ -169,17 +169,6 @@ private:
 
 } // namespace
 
-static void run_init_array(const elf::Module &module) {
-  auto array = module.dynamic().address(DT_INIT_ARRAY);
-  auto size = module.dynamic().value(DT_INIT_ARRAYSZ);
-  if (!array || !size)
-    return;
-  auto **functions = reinterpret_cast<void (**)()>(*array);
-  for (size_t i = 0; i < *size / sizeof(void *); ++i)
-    if (functions[i] != nullptr)
-      functions[i]();
-}
-
 namespace internal {
 
 void *dlopen_impl(const char *path, int mode) {
@@ -334,7 +323,7 @@ void *dlopen_impl(const char *path, int mode) {
   // Dependencies are initialised before what needs them, so the new modules
   // are run backwards.
   for (size_t i = set.count; i > first; --i)
-    run_init_array(set.modules[i - 1]);
+    elf::run_initialisers(set.modules[i - 1]);
   // Whatever an initialiser tried and failed at is not this call's failure.
   dl::clear_error();
   return dl::handle_for(first);
