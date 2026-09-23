@@ -13,7 +13,6 @@ add_entrypoint_object(
     libc.hdr.types.size_t
     libc.src.__support.ctype_utils
     libc.hdr.types.regex_t
-    libc.src.__support.checked_ptr
     libc.hdr.regex_macros
     libc.src.__support.common
     libc.src.__support.macros.null_check
@@ -28,6 +27,7 @@ add_entrypoint_object(
     regex_engine.h
     regex_matcher.h
   DEPENDS
+    libc.hdr.limits_macros
     libc.hdr.stdint_proxy
     libc.hdr.types.size_t
     libc.src.__support.ctype_utils
