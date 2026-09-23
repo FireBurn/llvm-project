@@ -162,11 +162,9 @@ private:
   }
 
   LIBC_INLINE bool already_loaded(const char *name) const {
-    for (size_t i = 0; i < count_; ++i) {
-      const char *soname = modules_[i].soname();
-      if (same_name(soname, name))
+    for (size_t i = 0; i < count_; ++i)
+      if (modules_[i].goes_by(name))
         return true;
-    }
     return false;
   }
 
@@ -261,13 +259,16 @@ private:
     return true;
   }
 
-  // Dependencies are initialised before the objects that need them, so the
-  // list is walked backwards. The executable is index zero and is skipped:
-  // its own startup code runs its initialisers, and running them here as well
-  // would run them twice.
+  // Dependencies are initialised before the objects that need them. The
+  // executable is index zero and is skipped: its own startup code runs its
+  // initialisers, and running them here as well would run them twice.
   LIBC_INLINE void run_initialisers() {
-    for (size_t i = count_; i > 1; --i)
-      elf::run_initialisers(modules_[i - 1]);
+    size_t order[MAX_STARTUP_MODULES];
+    bool visited[MAX_STARTUP_MODULES];
+    init_order(modules_, 0, count_, order, visited);
+    for (size_t i = 0; i < count_; ++i)
+      if (order[i] != 0)
+        elf::run_initialisers(modules_[order[i]]);
   }
 
   LIBC_INLINE static void report(const char *message) {
