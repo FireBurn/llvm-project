@@ -33,6 +33,7 @@ LIBC_INLINE pthread_attr_t default_pthread_attr() {
       nullptr,                   // Let the thread manage its stack
       default_stacksize(),       // Default stack size
       Thread::DEFAULT_GUARDSIZE, // Default page size for the guard size
+      {},                        // Reserved.
   };
 }
 
