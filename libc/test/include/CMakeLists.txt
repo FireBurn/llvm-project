@@ -555,6 +555,14 @@ endif()
   DEPENDS
     libc.include.link
 )
+  signal_handler_values_test
+  SUITE
+    libc-include-tests
+  SRCS
+    signal_handler_values_test.cpp
+  DEPENDS
+    libc.include.signal
+)
   alloca_test
   SUITE
     libc-include-tests
