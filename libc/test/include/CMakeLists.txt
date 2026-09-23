@@ -581,6 +581,14 @@ endif()
   DEPENDS
     libc.include.pty
 )
+  signal_sigevent_layout_test
+  SUITE
+    libc-include-tests
+  SRCS
+    signal_sigevent_layout_test.cpp
+  DEPENDS
+    libc.include.signal
+)
   alloca_test
   SUITE
     libc-include-tests
