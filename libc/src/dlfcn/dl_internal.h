@@ -16,6 +16,7 @@
 
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/size_t.h"
+#include "src/__support/elf/module.h"
 #include "src/__support/elf/passive_abi.h"
 #include "src/__support/elf/thread_pointer.h"
 #include "src/__support/macros/attributes.h"
@@ -74,6 +75,9 @@ LIBC_INLINE void clear_error() {
 // file". The parts come from the caller, so they are copied, and cut short if
 // they do not fit.
 void set_error(const char *subject, const char *message);
+
+// Runs a module's initialisers with the program's arguments.
+void run_initialisers(const elf::Module &module);
 
 } // namespace dl
 } // namespace LIBC_NAMESPACE_DECL

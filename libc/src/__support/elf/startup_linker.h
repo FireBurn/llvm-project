@@ -120,7 +120,7 @@ public:
     if (!install_thread_pointer())
       return false;
 
-    run_initialisers();
+    run_initialisers(stack);
 
     publish(order);
     return true;
@@ -252,20 +252,10 @@ private:
   // list is walked backwards. The executable is index zero and is skipped:
   // its own startup code runs its initialisers, and running them here as well
   // would run them twice.
-  LIBC_INLINE void run_initialisers() {
+  LIBC_INLINE void run_initialisers(const StartupStack &stack) {
     for (size_t i = count_; i > 1; --i)
-      run_init_array(modules_[i - 1]);
-  }
-
-  LIBC_INLINE static void run_init_array(const Module &module) {
-    auto array = module.dynamic().address(DT_INIT_ARRAY);
-    auto size = module.dynamic().value(DT_INIT_ARRAYSZ);
-    if (!array || !size)
-      return;
-    auto **functions = reinterpret_cast<void (**)()>(*array);
-    for (size_t i = 0; i < *size / sizeof(void *); ++i)
-      if (functions[i] != nullptr)
-        functions[i]();
+      elf::run_initialisers(modules_[i - 1], static_cast<int>(stack.argc()),
+                            stack.argv(), stack.envp());
   }
 
   LIBC_INLINE static void report(const char *message) {
