@@ -44,6 +44,10 @@ extern uintptr_t __init_array_start[];
 extern uintptr_t __init_array_end[];
 extern uintptr_t __fini_array_start[];
 extern uintptr_t __fini_array_end[];
+// The executable's DT_INIT and DT_FINI, from crti.o and crtn.o. Weak, since
+// an executable linked without them has neither.
+[[gnu::weak, gnu::visibility("hidden")]] void _init(void);
+[[gnu::weak, gnu::visibility("hidden")]] void _fini(void);
 // https://refspecs.linuxbase.org/elf/gabi4+/ch5.dynamic.html#dynamic_section
 // This symbol is provided by the dynamic linker. It can be undefined depending
 // on how the program is loaded exactly.
@@ -63,10 +67,25 @@ static struct link_map main_map;
 using InitCallback = void(int, char **, char **);
 using FiniCallback = void(void);
 
+static intptr_t load_bias;
+
+// Finds what the executable's DT_INIT or DT_FINI names. That is _init or _fini
+// unless the linker was told otherwise. A static executable has only those.
+static uintptr_t dynamic_entry(intptr_t tag, FiniCallback *symbol) {
+  if (_DYNAMIC != nullptr)
+    for (const ElfW(Dyn) *dyn = _DYNAMIC; dyn->d_tag != DT_NULL; ++dyn)
+      if (dyn->d_tag == tag)
+        return static_cast<uintptr_t>(load_bias) + dyn->d_un.d_ptr;
+  return reinterpret_cast<uintptr_t>(symbol);
+}
+
 static void call_init_array_callbacks(int argc, char **argv, char **env) {
   size_t preinit_array_size = __preinit_array_end - __preinit_array_start;
   for (size_t i = 0; i < preinit_array_size; ++i)
     reinterpret_cast<InitCallback *>(__preinit_array_start[i])(argc, argv, env);
+  // Between the two arrays.
+  if (uintptr_t init = dynamic_entry(DT_INIT, _init))
+    reinterpret_cast<InitCallback *>(init)(argc, argv, env);
   size_t init_array_size = __init_array_end - __init_array_start;
   for (size_t i = 0; i < init_array_size; ++i)
     reinterpret_cast<InitCallback *>(__init_array_start[i])(argc, argv, env);
@@ -76,6 +95,8 @@ static void call_fini_array_callbacks() {
   size_t fini_array_size = __fini_array_end - __fini_array_start;
   for (size_t i = fini_array_size; i > 0; --i)
     reinterpret_cast<FiniCallback *>(__fini_array_start[i - 1])();
+  if (uintptr_t fini = dynamic_entry(DT_FINI, _fini))
+    reinterpret_cast<FiniCallback *>(fini)();
 }
 
 static ThreadAttributes main_thread_attrib;
@@ -178,6 +199,7 @@ static TLSDescriptor tls;
       gnu_property_phdr = &phdr;
     // TODO: adjust PT_GNU_STACK
   }
+  load_bias = base;
 
   main_map.l_addr = base;
   main_map.l_name = const_cast<char *>("");

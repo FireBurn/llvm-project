@@ -5,13 +5,16 @@ add_object_library(
   HDRS
     dl_internal.h
   DEPENDS
+    libc.config.app_h
     libc.hdr.stdint_proxy
     libc.hdr.types.size_t
+    libc.src.__support.elf.module
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.thread_pointer
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.threads.mutex
+    libc.src.unistd.environ
 )
 
 add_entrypoint_object(

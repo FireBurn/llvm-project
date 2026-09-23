@@ -20,13 +20,16 @@ libc_support_library(
     srcs = ["dl_internal.cpp"],
     hdrs = ["dl_internal.h"],
     deps = [
+        "//libc/config:app_h",
         "//libc/hdr:stdint_proxy",
         "//libc/hdr/types:size_t",
         "//libc/src/__support:elf_thread_pointer",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/threads:mutex",
+        "//libc/src/__support:elf_module",
         "//libc/src/__support:elf_passive_abi",
+        "//libc/src/unistd:environ",
     ],
 )
 

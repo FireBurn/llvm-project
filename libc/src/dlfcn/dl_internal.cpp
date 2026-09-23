@@ -13,7 +13,9 @@
 
 #include "src/dlfcn/dl_internal.h"
 
+#include "config/app.h"
 #include "src/__support/macros/config.h"
+#include "src/unistd/environ.h"
 
 namespace LIBC_NAMESPACE_DECL {
 namespace dl {
@@ -40,6 +42,15 @@ void set_error(const char *subject, const char *message) {
   append(message);
   dl_error_text[used] = '\0';
   set_error(dl_error_text);
+}
+
+// An initialiser may open a library before the program's own startup code has
+// recorded the arguments. There are none to give then.
+void run_initialisers(const elf::Module &module) {
+  const bool known = app.args != nullptr;
+  elf::run_initialisers(
+      module, known ? static_cast<int>(app.args->argc) : 0,
+      known ? reinterpret_cast<char **>(app.args->argv) : nullptr, environ);
 }
 
 } // namespace dl
