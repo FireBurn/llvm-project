@@ -27,11 +27,11 @@ namespace linux_syscalls {
 LIBC_INLINE ErrorOr<int> rt_sigaction(int signum, const void *act,
                                       void *oldact) {
   LIBC_SANITIZER_SYSCALL_PRE(rt_sigaction, signum, act, oldact,
-                             sizeof(sigset_t));
+                             __KERNEL_SIGSET_BYTES);
   auto syscall_ret = syscall_checked<int>(SYS_rt_sigaction, signum, act, oldact,
-                                          sizeof(sigset_t));
+                                          __KERNEL_SIGSET_BYTES);
   LIBC_SANITIZER_SYSCALL_POST(rt_sigaction, syscall_result_to_long(syscall_ret),
-                              signum, act, oldact, sizeof(sigset_t));
+                              signum, act, oldact, __KERNEL_SIGSET_BYTES);
   return syscall_ret;
 }
 
