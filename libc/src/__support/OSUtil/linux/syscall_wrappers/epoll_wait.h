@@ -37,12 +37,13 @@ LIBC_INLINE ErrorOr<int> epoll_wait(int epfd, struct epoll_event *events,
   return syscall_ret;
 #elif defined(SYS_epoll_pwait)
   LIBC_SANITIZER_SYSCALL_PRE(epoll_pwait, epfd, events, maxevents, timeout,
-                             nullptr, NSIG / 8);
-  auto syscall_ret = syscall_checked<int>(
-      SYS_epoll_pwait, epfd, events, maxevents, timeout, nullptr, NSIG / 8);
+                             nullptr, __KERNEL_SIGSET_BYTES);
+  auto syscall_ret =
+      syscall_checked<int>(SYS_epoll_pwait, epfd, events, maxevents, timeout,
+                           nullptr, __KERNEL_SIGSET_BYTES);
   LIBC_SANITIZER_SYSCALL_POST(epoll_pwait, syscall_result_to_long(syscall_ret),
                               epfd, events, maxevents, timeout, nullptr,
-                              NSIG / 8);
+                              __KERNEL_SIGSET_BYTES);
   return syscall_ret;
 #else
 #error "epoll_wait and epoll_pwait are unavailable. Unable to build epoll_wait."
