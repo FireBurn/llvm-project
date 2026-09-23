@@ -196,6 +196,8 @@ libc_support_library(
     }),
     deps = [
         ":linux_stat_kernel_statx_types",
+        ":syscall",
+        "//libc/hdr:errno_macros",
         "//libc/hdr:stdint_proxy",
         "//libc/hdr/types:struct_stat",
         "//libc/src/__support:common",
