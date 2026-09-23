@@ -156,17 +156,42 @@ private:
   DynamicTable dynamic_;
 };
 
-// Runs a module's DT_FINI_ARRAY, in reverse of the order it was built, which
-// is what the ABI requires.
-LIBC_INLINE void run_finalisers(const Module &module) {
-  auto array = module.dynamic().address(DT_FINI_ARRAY);
-  auto size = module.dynamic().value(DT_FINI_ARRAYSZ);
+// Whether an entry of an initialiser or finaliser array is a function. Zero
+// and all ones are markers: toolchains which delimit the arrays with them, as
+// Android's does, rely on both being passed over.
+LIBC_INLINE bool is_structor(const void *entry) {
+  return entry != nullptr &&
+         reinterpret_cast<uintptr_t>(entry) != ~uintptr_t(0);
+}
+
+// Runs a module's DT_INIT, the single initialiser that came before
+// DT_INIT_ARRAY, and then the array.
+LIBC_INLINE void run_initialisers(const Module &module) {
+  if (auto init = module.dynamic().address(DT_INIT))
+    reinterpret_cast<void (*)()>(*init)();
+  auto array = module.dynamic().address(DT_INIT_ARRAY);
+  auto size = module.dynamic().value(DT_INIT_ARRAYSZ);
   if (!array || !size)
     return;
   auto **functions = reinterpret_cast<void (**)()>(*array);
-  for (size_t i = *size / sizeof(void *); i > 0; --i)
-    if (functions[i - 1] != nullptr)
-      functions[i - 1]();
+  for (size_t i = 0; i < *size / sizeof(void *); ++i)
+    if (is_structor(reinterpret_cast<void *>(functions[i])))
+      functions[i]();
+}
+
+// Runs a module's DT_FINI_ARRAY, in reverse of the order it was built, which
+// is what the ABI requires, and then its DT_FINI.
+LIBC_INLINE void run_finalisers(const Module &module) {
+  auto array = module.dynamic().address(DT_FINI_ARRAY);
+  auto size = module.dynamic().value(DT_FINI_ARRAYSZ);
+  if (array && size) {
+    auto **functions = reinterpret_cast<void (**)()>(*array);
+    for (size_t i = *size / sizeof(void *); i > 0; --i)
+      if (is_structor(reinterpret_cast<void *>(functions[i - 1])))
+        functions[i - 1]();
+  }
+  if (auto fini = module.dynamic().address(DT_FINI))
+    reinterpret_cast<void (*)()>(*fini)();
 }
 
 } // namespace elf
