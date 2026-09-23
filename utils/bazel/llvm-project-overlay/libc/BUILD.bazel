@@ -1062,6 +1062,8 @@ alias(
         "atanh",
         "erf",
         "erfc",
+        "lgamma",
+        "lgamma_r",
         "log2l",
         "powl",
     ]
