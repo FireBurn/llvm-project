@@ -108,6 +108,19 @@ public:
     return strings + *offset;
   }
 
+  // Records that a search for `wanted` found the module, so that it goes by
+  // the file name in its path as well.
+  LIBC_INLINE void found_as(const char *wanted) {
+    searched_ = same_name(file_name(), wanted);
+  }
+
+  // Whether a DT_NEEDED entry of `wanted` means this module. One without a
+  // SONAME, or reached through a link, is known by what it was searched for.
+  LIBC_INLINE bool goes_by(const char *wanted) const {
+    return same_name(soname(), wanted) || same_name(name_, wanted) ||
+           (searched_ && same_name(file_name(), wanted));
+  }
+
   LIBC_INLINE GnuSymbolTable symbols() const {
     auto hash = dynamic_.address(DT_GNU_HASH);
     if (!hash)
@@ -148,13 +161,60 @@ public:
   }
 
 private:
+  // The last component of the path.
+  LIBC_INLINE const char *file_name() const {
+    const char *file = name_;
+    for (const char *p = name_; p != nullptr && *p != '\0'; ++p)
+      if (*p == '/')
+        file = p + 1;
+    return file;
+  }
+
   const ElfW(Phdr) *phdrs_ = nullptr;
   ElfW(Half) phnum_ = 0;
+  bool searched_ = false;
   ElfW(Addr) load_bias_ = 0;
   const char *name_ = nullptr;
   const ElfW(Phdr) *tls_ = nullptr;
   DynamicTable dynamic_;
 };
+
+namespace init_order_internal {
+
+LIBC_INLINE void visit(const Module *modules, size_t first, size_t count,
+                       size_t index, size_t *order, bool *visited,
+                       size_t &emitted) {
+  visited[index - first] = true;
+  modules[index].for_each_needed([&](const char *needed) {
+    for (size_t i = first; i < count; ++i) {
+      if (!modules[i].goes_by(needed))
+        continue;
+      if (!visited[i - first])
+        visit(modules, first, count, i, order, visited, emitted);
+      return;
+    }
+  });
+  order[emitted++] = index;
+}
+
+} // namespace init_order_internal
+
+// The order to initialise modules[first, count) in: each after every module in
+// that range it names in DT_NEEDED, found by walking the dependencies depth
+// first from each module in turn and emitting a module once all it needs has
+// been. A cycle is broken where the walk meets it. Finalisers run in the
+// reverse of the same order. order and visited need room for count - first
+// entries each.
+LIBC_INLINE void init_order(const Module *modules, size_t first, size_t count,
+                            size_t *order, bool *visited) {
+  for (size_t i = first; i < count; ++i)
+    visited[i - first] = false;
+  size_t emitted = 0;
+  for (size_t i = first; i < count; ++i)
+    if (!visited[i - first])
+      init_order_internal::visit(modules, first, count, i, order, visited,
+                                 emitted);
+}
 
 // Whether an entry of an initialiser or finaliser array is a function. Zero
 // and all ones are markers: toolchains which delimit the arrays with them, as

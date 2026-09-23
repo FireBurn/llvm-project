@@ -320,10 +320,21 @@ void *dlopen_impl(const char *path, int mode) {
   for (size_t i = first; i < set.count; ++i)
     set.mappings[i].generation = set.generation;
 
-  // Dependencies are initialised before what needs them, so the new modules
-  // are run backwards.
-  for (size_t i = set.count; i > first; --i)
-    elf::run_initialisers(set.modules[i - 1]);
+  // Dependencies are initialised before what needs them. More new modules than
+  // the order can hold at once, which nothing opens, are run backwards, which
+  // puts each after those loaded on its behalf.
+  constexpr size_t MAX_ORDERED = elf::MAX_PROCESS_MODULES;
+  const size_t added = set.count - first;
+  if (added <= MAX_ORDERED) {
+    size_t order[MAX_ORDERED];
+    bool visited[MAX_ORDERED];
+    elf::init_order(set.modules, first, set.count, order, visited);
+    for (size_t i = 0; i < added; ++i)
+      elf::run_initialisers(set.modules[order[i]]);
+  } else {
+    for (size_t i = set.count; i > first; --i)
+      elf::run_initialisers(set.modules[i - 1]);
+  }
   // Whatever an initialiser tried and failed at is not this call's failure.
   dl::clear_error();
   return dl::handle_for(first);
