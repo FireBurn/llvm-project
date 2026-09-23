@@ -31,12 +31,13 @@ LIBC_INLINE ErrorOr<int> epoll_pwait(int epfd, struct epoll_event *events,
                                      int maxevents, int timeout,
                                      const sigset_t *sigmask) {
   LIBC_SANITIZER_SYSCALL_PRE(epoll_pwait, epfd, events, maxevents, timeout,
-                             sigmask, NSIG / 8);
-  auto syscall_ret = syscall_checked<int>(
-      SYS_epoll_pwait, epfd, events, maxevents, timeout, sigmask, NSIG / 8);
+                             sigmask, __KERNEL_SIGSET_BYTES);
+  auto syscall_ret =
+      syscall_checked<int>(SYS_epoll_pwait, epfd, events, maxevents, timeout,
+                           sigmask, __KERNEL_SIGSET_BYTES);
   LIBC_SANITIZER_SYSCALL_POST(epoll_pwait, syscall_result_to_long(syscall_ret),
                               epfd, events, maxevents, timeout, sigmask,
-                              NSIG / 8);
+                              __KERNEL_SIGSET_BYTES);
   return syscall_ret;
 }
 
