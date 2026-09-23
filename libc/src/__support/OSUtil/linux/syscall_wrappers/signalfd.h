@@ -27,20 +27,20 @@ namespace linux_syscalls {
 
 LIBC_INLINE ErrorOr<int> signalfd(int fd, const sigset_t *mask, int flags) {
 #ifdef SYS_signalfd4
-  LIBC_SANITIZER_SYSCALL_PRE(signalfd4, fd, mask, sizeof(sigset_t), flags);
+  LIBC_SANITIZER_SYSCALL_PRE(signalfd4, fd, mask, __KERNEL_SIGSET_BYTES, flags);
   auto syscall_ret = syscall_checked<int>(SYS_signalfd4, fd, mask,
-                                          sizeof(sigset_t), flags);
+                                          __KERNEL_SIGSET_BYTES, flags);
   LIBC_SANITIZER_SYSCALL_POST(signalfd4, syscall_result_to_long(syscall_ret),
-                              fd, mask, sizeof(sigset_t), flags);
+                              fd, mask, __KERNEL_SIGSET_BYTES, flags);
   return syscall_ret;
 #elif defined(SYS_signalfd)
   if (flags != 0)
     return Error(EINVAL);
-  LIBC_SANITIZER_SYSCALL_PRE(signalfd, fd, mask, sizeof(sigset_t));
+  LIBC_SANITIZER_SYSCALL_PRE(signalfd, fd, mask, __KERNEL_SIGSET_BYTES);
   auto syscall_ret =
-      syscall_checked<int>(SYS_signalfd, fd, mask, sizeof(sigset_t));
+      syscall_checked<int>(SYS_signalfd, fd, mask, __KERNEL_SIGSET_BYTES);
   LIBC_SANITIZER_SYSCALL_POST(signalfd, syscall_result_to_long(syscall_ret), fd,
-                              mask, sizeof(sigset_t));
+                              mask, __KERNEL_SIGSET_BYTES);
   return syscall_ret;
 #else
 #error "signalfd and signalfd4 syscalls not available."

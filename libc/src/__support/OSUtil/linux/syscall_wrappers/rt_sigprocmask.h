@@ -27,12 +27,12 @@ namespace linux_syscalls {
 LIBC_INLINE ErrorOr<int> rt_sigprocmask(int how, const sigset_t *set,
                                         sigset_t *oldset) {
   LIBC_SANITIZER_SYSCALL_PRE(rt_sigprocmask, how, set, oldset,
-                             sizeof(sigset_t));
+                             __KERNEL_SIGSET_BYTES);
   auto syscall_ret = syscall_checked<int>(SYS_rt_sigprocmask, how, set, oldset,
-                                          sizeof(sigset_t));
+                                          __KERNEL_SIGSET_BYTES);
   LIBC_SANITIZER_SYSCALL_POST(rt_sigprocmask,
                               syscall_result_to_long(syscall_ret), how, set,
-                              oldset, sizeof(sigset_t));
+                              oldset, __KERNEL_SIGSET_BYTES);
   return syscall_ret;
 }
 
