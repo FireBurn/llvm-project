@@ -13,6 +13,7 @@
 
 #include "src/regex/regexec.h"
 
+#include "hdr/limits_macros.h"
 #include "hdr/regex_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
@@ -35,6 +36,9 @@ LLVM_LIBC_FUNCTION(int, regexec,
 
   const auto *compiled = static_cast<const regex::Compiled *>(preg->__internal);
   const size_t length = internal::string_length(string);
+  // The matcher counts in int.
+  if (length > static_cast<size_t>(INT_MAX))
+    return REG_ESPACE;
 
   regex::Matcher matcher(*compiled, string, length, eflags);
   const int result = matcher.search();
@@ -49,8 +53,8 @@ LLVM_LIBC_FUNCTION(int, regexec,
   for (size_t i = 0; i < nmatch; ++i) {
     if (i < matcher.group_count()) {
       const regex::Matcher::Span group = matcher.group(i);
-      pmatch[i].rm_so = group.start;
-      pmatch[i].rm_eo = group.end;
+      pmatch[i].rm_so = static_cast<regoff_t>(group.start);
+      pmatch[i].rm_eo = static_cast<regoff_t>(group.end);
     } else {
       pmatch[i].rm_so = -1;
       pmatch[i].rm_eo = -1;
