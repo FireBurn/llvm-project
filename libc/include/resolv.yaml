@@ -65,6 +65,65 @@ functions:
       - type: const unsigned char *
       - type: unsigned char *
       - type: int
+  - name: res_nclose
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: res_state
+  - name: res_ninit
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: res_state
+  - name: res_nmkquery
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: res_state
+      - type: int
+      - type: const char *
+      - type: int
+      - type: int
+      - type: const unsigned char *
+      - type: int
+      - type: const unsigned char *
+      - type: unsigned char *
+      - type: int
+  - name: res_nquery
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: res_state
+      - type: const char *
+      - type: int
+      - type: int
+      - type: unsigned char *
+      - type: int
+  - name: res_nsearch
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: res_state
+      - type: const char *
+      - type: int
+      - type: int
+      - type: unsigned char *
+      - type: int
+  - name: res_nsend
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: res_state
+      - type: const unsigned char *
+      - type: int
+      - type: unsigned char *
+      - type: int
   - name: res_query
     standards:
       - bsd
