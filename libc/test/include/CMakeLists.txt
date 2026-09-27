@@ -304,6 +304,12 @@ add_libc_test(
     common_iso_10646_test.cpp
   DEPENDS
     libc.include.wchar
+  sys_cdefs_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_cdefs_test.cpp
+  DEPENDS
   alloca_test
   SUITE
     libc-include-tests
