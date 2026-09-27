@@ -269,6 +269,13 @@ add_libc_test(
     sys_quota_uapi_test.cpp
   DEPENDS
     libc.include.sys_quota
+  stdlib_wait_macros_test
+  SUITE
+    libc-include-tests
+  SRCS
+    stdlib_wait_macros_test.cpp
+  DEPENDS
+    libc.include.stdlib
   alloca_test
   SUITE
     libc-include-tests
