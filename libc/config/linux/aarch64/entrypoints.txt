@@ -367,6 +367,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # sys/sem.h entrypoints
     libc.src.sys.sem.semtimedop
 
+    # sys/timeb.h entrypoints
+    libc.src.sys.timeb.ftime
+
     # sys/timex.h entrypoints
     libc.src.sys.timex.adjtimex
     libc.src.sys.timex.clock_adjtime
