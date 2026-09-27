@@ -391,6 +391,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # sys/reboot.h entrypoints
     libc.src.sys.reboot.reboot
 
+    # sys/timeb.h entrypoints
+    libc.src.sys.timeb.ftime
+
     # sys/times.h entrypoints
     libc.src.sys.times.times
 

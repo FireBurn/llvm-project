@@ -36,6 +36,7 @@ add_subdirectory(xattr)
 
 add_subdirectory(signalfd)
 add_subdirectory(timex)
+add_subdirectory(timeb)
 add_subdirectory(io)
 add_subdirectory(module)
 add_subdirectory(quota)
