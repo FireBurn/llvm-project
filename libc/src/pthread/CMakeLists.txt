@@ -710,6 +710,7 @@ add_entrypoint_object(
   HDRS
     pthread_detach.h
   DEPENDS
+    libc.hdr.errno_macros
     libc.include.pthread
     libc.src.__support.threads.thread
 )
