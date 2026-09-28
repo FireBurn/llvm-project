@@ -17,6 +17,30 @@ add_object_library(
     libc.src.unistd.environ
 )
 
+add_object_library(
+  lazy_bind
+  SRCS
+    lazy_bind.cpp
+  HDRS
+    lazy_bind.h
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.elf_proxy
+    libc.hdr.link_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.mutex
+    libc.src.__support.CPP.string_view
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.elf.bind
+    libc.src.__support.elf.module
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.architectures
+    libc.src.dlfcn.dl_internal
+    libc.src.unistd.environ
+)
+
 add_entrypoint_object(
   dlclose
   SRCS
@@ -56,10 +80,11 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.types.struct_stat
     libc.hdr.fcntl_macros
-    libc.src.__support.OSUtil.linux.syscall_wrappers.newfstatat
-    libc.src.__support.elf.search
-    libc.src.link._r_debug
-    libc.src.unistd.environ
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.stdint_proxy
+    libc.hdr.types.struct_stat
+    libc.include.dlfcn
     libc.src.__support.CPP.mutex
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.search
@@ -68,6 +93,7 @@ add_entrypoint_object(
     libc.src.__support.elf.bind
     libc.src.__support.elf.load_module
     libc.include.dlfcn
+    libc.src.dlfcn.lazy_bind
 )
 
 add_entrypoint_object(
