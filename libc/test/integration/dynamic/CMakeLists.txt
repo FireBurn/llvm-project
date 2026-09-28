@@ -100,6 +100,25 @@ target_compile_options(libc-test-dl-clearenv PRIVATE
 target_link_options(libc-test-dl-clearenv PRIVATE -nostdlib -Wl,-z,undefs)
 add_dependencies(libc-test-dl-clearenv libc-headers)
 
+add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
+target_compile_options(libc-test-dl-weak-tls PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-weak-tls PRIVATE -nostdlib -Wl,-z,undefs)
+
+# Reaches its thread local through a TLS descriptor, which only x86_64 has
+# support for here.
+if(LIBC_TARGET_ARCHITECTURE_IS_X86_64)
+  add_library(libc-test-dl-tlsdesc-object SHARED dl_tlsdesc_object.cpp)
+  target_compile_options(libc-test-dl-tlsdesc-object PRIVATE
+    -fPIC -fno-exceptions -fno-rtti -mtls-dialect=gnu2)
+  target_link_options(libc-test-dl-tlsdesc-object PRIVATE -nostdlib)
+  add_library(libc-test-dl-weak-tlsdesc SHARED dl_weak_tls_object.cpp)
+  target_compile_options(libc-test-dl-weak-tlsdesc PRIVATE
+    -fPIC -fno-exceptions -fno-rtti ${tlsdesc_flags})
+  target_link_options(libc-test-dl-weak-tlsdesc PRIVATE
+    -nostdlib -Wl,-z,undefs)
+endif()
+
 # Builds one such program from a single source and adds it to the integration
 # tests.
 function(add_libc_dynamic_test name)
@@ -269,6 +288,16 @@ add_libc_dynamic_test(
 )
 
 add_libc_dynamic_test(
+  weak_tls_test
+  SRCS
+    weak_tls_test.cpp
+  LINK_LIBRARIES
+    libc-test-dl-weak-tls
+  DEPENDS
+    libc-test-dl-weak-tls
+)
+
+add_libc_dynamic_test(
   init_order_dlopen_test
   SRCS
     init_order_test.cpp
@@ -280,6 +309,41 @@ add_libc_dynamic_test(
   DEPENDS
     libc-test-dl-order-x
 )
+
+if(LIBC_TARGET_ARCHITECTURE_IS_X86_64)
+  add_libc_dynamic_test(
+    tlsdesc_test
+    SRCS
+      tlsdesc_test.cpp
+    LINK_LIBRARIES
+      libc-test-dl-tlsdesc-object
+    DEPENDS
+      libc-test-dl-tlsdesc-object
+  )
+
+  add_libc_dynamic_test(
+    weak_tlsdesc_test
+    SRCS
+      weak_tls_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DESCRIPTOR
+    LINK_LIBRARIES
+      libc-test-dl-weak-tlsdesc
+    DEPENDS
+      libc-test-dl-weak-tlsdesc
+  )
+
+  add_libc_dynamic_test(
+    tlsdesc_dlopen_test
+    SRCS
+      tlsdesc_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DLOPEN
+      -DLIBC_TEST_DL_TLSDESC_OBJECT="$<TARGET_FILE:libc-test-dl-tlsdesc-object>"
+    DEPENDS
+      libc-test-dl-tlsdesc-object
+  )
+endif()
 
 add_libc_dynamic_test(
   init_environ_test
