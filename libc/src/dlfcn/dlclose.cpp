@@ -16,6 +16,7 @@
 #include "src/dlfcn/dl_internal.h"
 #include "src/link/_r_debug.h"
 #include "src/link/link_maps.h"
+#include "src/stdlib/exit_handler.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -51,6 +52,8 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
   // opening it again hands back the same module without initializing it.
   if (index + 1 == set.count) {
     elf::run_finalisers(set.modules[index]);
+    call_exit_callbacks_in(set.mappings[index].reservation,
+                           set.mappings[index].reservation_size);
     link::announce_link_maps(RT_DELETE);
     // Whatever walks the modules without the load lock has to be out of this
     // one before it is unmapped, and cannot get in again once it is gone.
