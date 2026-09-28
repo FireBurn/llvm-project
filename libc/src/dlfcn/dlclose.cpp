@@ -14,6 +14,8 @@
 #include "src/__support/elf/passive_abi.h"
 #include "src/__support/macros/config.h"
 #include "src/dlfcn/dl_internal.h"
+#include "src/link/_r_debug.h"
+#include "src/link/link_maps.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -50,10 +52,17 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
   // opening it again hands back the same module without initializing it.
   if (index + 1 == set.count) {
     elf::run_finalisers(set.modules[index]);
+    link::announce_link_maps(RT_DELETE);
+    // Whatever walks the modules without the load lock has to be out of this
+    // one before it is unmapped, and cannot get in again once it is gone.
+    cpp::lock_guard write(dl::dl_write_lock);
+    link::remove_link_map(set, index, _r_debug);
+    elf::set_module_count(set, index);
     elf::unmap_module(set.mappings[index]);
     // The index goes back to the next dlopen, which stamps what it puts there
     // with a later generation than any block a thread made for this one.
     ++set.generation;
+    link::announce_link_maps(RT_CONSISTENT);
   }
   return 0;
 }
