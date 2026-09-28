@@ -8,6 +8,7 @@
 
 #include "dlopen.h"
 
+#include "hdr/dlfcn_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/func/free.h"
 #include "hdr/func/malloc.h"
@@ -23,6 +24,7 @@
 #include "src/__support/elf/symbol.h"
 #include "src/__support/macros/config.h"
 #include "src/dlfcn/dl_internal.h"
+#include "src/dlfcn/lazy_bind.h"
 #include "src/unistd/environ.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -288,6 +290,14 @@ void *dlopen_impl(const char *path, int mode) {
 
   // Bind against everything now loaded, the new objects included, so they can
   // refer to themselves and to each other as well as to what was there.
+  // Under RTLD_LAZY a call nothing loaded defines yet is bound when first
+  // made, by which time something opened since may define it.
+#ifdef __ANDROID__
+  // Android binds everything at once whatever the mode says.
+  const bool lazy = false;
+#else
+  const bool lazy = (mode & (RTLD_LAZY | RTLD_NOW)) == RTLD_LAZY;
+#endif
   elf::BindResult result;
   if (!failed) {
     elf::SearchOrder order(set.modules, set.count);
@@ -295,7 +305,11 @@ void *dlopen_impl(const char *path, int mode) {
     // Dependencies come after what needs them, and are bound first because a
     // resolver runs their code.
     for (size_t i = set.count; i-- > first;) {
-      const elf::BindResult one = elf::bind_module(set.modules[i], i, order);
+      const bool defer = lazy && dl::can_bind_lazily(set.modules[i]);
+      const elf::BindResult one =
+          elf::bind_module(set.modules[i], i, order, defer);
+      if (one.deferred != 0)
+        dl::enable_lazy_binding(set.modules[i]);
       result.bound += one.bound;
       result.unresolved += one.unresolved;
     }
