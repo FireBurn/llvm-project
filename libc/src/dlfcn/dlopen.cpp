@@ -302,6 +302,7 @@ void *dlopen_impl(const char *path, int mode) {
   if (!failed) {
     elf::SearchOrder order(set.modules, set.count);
     order.set_tls_offsets(set.tls_offsets);
+    order.set_static_tls(set.static_count, dl::dynamic_tls_descriptor());
     // Dependencies come after what needs them, and are bound first because a
     // resolver runs their code.
     for (size_t i = set.count; i-- > first;) {
