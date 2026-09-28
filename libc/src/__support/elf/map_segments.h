@@ -198,11 +198,20 @@ LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
   }
 
   MappedModule module;
-  module.reservation = reservation.value();
+  module.reservation = reinterpret_cast<void *>(base);
   module.reservation_size = total;
   module.load_bias = bias;
   module.name = stored;
   return module;
+}
+
+// Where the module's link_map goes, which lasts as long as the module does.
+// Only for a module that map_segments mapped.
+LIBC_INLINE struct link_map *link_map_in(const MappedModule &module,
+                                         size_t page_size) {
+  return reinterpret_cast<struct link_map *>(
+      static_cast<char *>(module.reservation) + module.reservation_size -
+      page_size);
 }
 
 LIBC_INLINE void unmap_module(const MappedModule &module) {
