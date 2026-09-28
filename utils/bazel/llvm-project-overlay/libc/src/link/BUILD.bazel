@@ -2,8 +2,6 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-load("//libc:libc_build_rules.bzl", "libc_function")
-
 package(
     default_visibility = ["//visibility:public"],
     features = [
@@ -26,6 +24,23 @@ libc_function(
     ],
 )
 
+libc_support_library(
+    name = "link_maps",
+    srcs = ["link_maps.cpp"],
+    hdrs = ["link_maps.h"],
+    deps = [
+        ":_r_debug",
+        "//libc/hdr:link_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:struct_link_map",
+        "//libc/hdr/types:struct_r_debug",
+        "//libc/src/__support:elf_link_map_chain",
+        "//libc/src/__support:elf_passive_abi",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_function(
     name = "dl_iterate_phdr",
     srcs = ["dl_iterate_phdr.cpp"],
@@ -41,3 +56,5 @@ libc_function(
         "//libc/src/dlfcn:dl_internal",
     ],
 )
+
+load("//libc:libc_build_rules.bzl", "libc_function", "libc_support_library")
