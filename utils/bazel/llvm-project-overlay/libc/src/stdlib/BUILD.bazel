@@ -21,6 +21,8 @@ libc_support_library(
     # Full-build only, as overlay mode must use the host libc's cleanup.
     full_build_only = True,
     deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
         "//libc/src/__support:blockstore",
         "//libc/src/__support:common",
         "//libc/src/__support:fixedvector",
