@@ -8,6 +8,7 @@
 
 #include "pthread_detach.h"
 
+#include "hdr/errno_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/thread.h"
@@ -21,8 +22,7 @@ static_assert(sizeof(pthread_t) == sizeof(LIBC_NAMESPACE::Thread),
 
 LLVM_LIBC_FUNCTION(int, pthread_detach, (pthread_t th)) {
   auto *thread = reinterpret_cast<Thread *>(&th);
-  thread->detach();
-  return 0;
+  return thread->detach() == EINVAL ? EINVAL : 0;
 }
 
 } // namespace LIBC_NAMESPACE_DECL
