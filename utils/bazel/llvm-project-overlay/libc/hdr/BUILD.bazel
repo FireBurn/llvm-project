@@ -370,6 +370,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "dlfcn_macros",
+    hdrs = ["dlfcn_macros.h"],
+)
+
+libc_support_library(
     name = "stdio_ext_macros",
     hdrs = ["stdio_ext_macros.h"],
     deps = [

@@ -250,8 +250,6 @@ add_proxy_header_library(
 )
 
 add_header_library(dirent_overlay HDRS dirent_overlay.h)
-add_header_library(stdio_overlay HDRS stdio_overlay.h)
-
 add_proxy_header_library(
   dlfcn_macros
   HDRS
@@ -259,6 +257,8 @@ add_proxy_header_library(
   FULL_BUILD_DEPENDS
     libc.include.dlfcn
 )
+
+add_header_library(stdio_overlay HDRS stdio_overlay.h)
 
 add_proxy_header_library(
   stdio_ext_macros
