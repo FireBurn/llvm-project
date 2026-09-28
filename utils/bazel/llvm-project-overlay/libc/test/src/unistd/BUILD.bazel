@@ -306,7 +306,11 @@ libc_test(
     deps = [
         "//libc/hdr:errno_macros",
         "//libc/hdr:limits_macros",
+        "//libc/hdr:signal_macros",
+        "//libc/hdr:sys_resource_macros",
         "//libc/hdr:unistd_macros",
+        "//libc/hdr/types:struct_rlimit",
+        "//libc/src/sys/resource:getrlimit",
         "//libc/src/unistd:sysconf",
     ],
 )
@@ -319,6 +323,18 @@ libc_test(
         "//libc/src/stdio:fflush",
         "//libc/src/stdio:fopencookie",
         "//libc/src/unistd:getopt",
+    ],
+)
+
+libc_test(
+    name = "syscall_test",
+    srcs = ["syscall_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:fcntl_macros",
+        "//libc/hdr:sys_stat_macros",
+        "//libc/src/unistd:__llvm_libc_syscall",
+        "//libc/src/unistd:getpid",
     ],
 )
 
