@@ -224,6 +224,7 @@ add_header_library(
   bind
   HDRS
     bind.h
+    tlsdesc.h
   DEPENDS
     libc.hdr.elf_macros
     libc.hdr.elf_proxy
