@@ -20,6 +20,14 @@ types:
 enums: []
 objects: []
 functions:
+  - name: fwprintf
+    standards:
+      - stdc
+    return_type: int
+    arguments:
+      - type: FILE *__restrict
+      - type: const wchar_t *__restrict
+      - type: '...'
   - name: wcslen
     standards:
       - stdc
@@ -87,6 +95,21 @@ functions:
       - type: const char *__restrict
       - type: size_t
       - type: mbstate_t *__restrict
+  - name: vfwprintf
+    standards:
+      - stdc
+    return_type: int
+    arguments:
+      - type: FILE *__restrict
+      - type: const wchar_t *__restrict
+      - type: va_list
+  - name: vwprintf
+    standards:
+      - stdc
+    return_type: int
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: va_list
   - name: wmemset
     standards:
       - stdc
@@ -501,3 +524,10 @@ functions:
     return_type: int
     arguments:
       - type: wchar_t
+  - name: wprintf
+    standards:
+      - stdc
+    return_type: int
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: '...'
