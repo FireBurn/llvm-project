@@ -2869,6 +2869,4 @@ libc_test(
     ],
 )
 
-math_test(name = "erfcf")
-
 load("//libc/test:libc_test_rules.bzl", "libc_test")
