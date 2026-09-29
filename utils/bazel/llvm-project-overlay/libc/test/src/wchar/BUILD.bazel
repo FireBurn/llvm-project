@@ -20,6 +20,20 @@ libc_test(
 )
 
 libc_test(
+    name = "fwprintf_test",
+    srcs = ["fwprintf_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/src/locale:locale_data",
+        "//libc/src/stdio:fclose",
+        "//libc/src/stdio:fopen",
+        "//libc/src/stdio:fread",
+        "//libc/src/wchar:fwide",
+        "//libc/src/wchar:fwprintf",
+    ],
+)
+
+libc_test(
     name = "wcpcpy_test",
     srcs = ["wcpcpy_test.cpp"],
     deps = [
@@ -271,5 +285,22 @@ libc_test(
         "//libc/hdr/types:size_t",
         "//libc/hdr/types:wchar_t",
         "//libc/src/wchar:wmemset",
+    ],
+)
+
+libc_test(
+    name = "swprintf_test",
+    srcs = ["swprintf_test.cpp"],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/hdr/types:wint_t",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:wchar_macros",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/FPUtil:fp_bits",
+        "//libc/src/__support/printf_core:printf_config",
+        "//libc/src/wchar:swprintf",
+        "//libc/test/UnitTest:fp_test_helpers",
     ],
 )
