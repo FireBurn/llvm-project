@@ -362,6 +362,70 @@ libc_function(
 )
 
 libc_function(
+    name = "fwprintf",
+    srcs = ["fwprintf.cpp"],
+    hdrs = ["fwprintf.h"],
+    deps = [
+        ":vfwprintf",
+        ":vfwprintf_impl",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "vfwprintf_impl",
+    srcs = ["vfwprintf_impl.cpp"],
+    hdrs = ["vfwprintf_impl.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:arg_list",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/File:file",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/printf_core:printf_core_structs",
+        "//libc/src/__support/printf_core:printf_error_mapper",
+        "//libc/src/__support/printf_core:printf_main",
+        "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
+libc_function(
+    name = "vfwprintf",
+    srcs = ["vfwprintf.cpp"],
+    hdrs = ["vfwprintf.h"],
+    deps = [
+        ":vfwprintf_impl",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:arg_list",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/File:file",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/printf_core:printf_core_structs",
+        "//libc/src/__support/printf_core:printf_error_mapper",
+        "//libc/src/__support/printf_core:printf_main",
+        "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
+libc_function(
     name = "vswprintf",
     srcs = ["vswprintf.cpp"],
     hdrs = ["vswprintf.h"],
@@ -379,6 +443,22 @@ libc_function(
         "//libc/src/__support/printf_core:printf_error_mapper",
         "//libc/src/__support/printf_core:printf_main",
         "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
+libc_function(
+    name = "vwprintf",
+    srcs = ["vwprintf.cpp"],
+    hdrs = ["vwprintf.h"],
+    deps = [
+        ":vfwprintf",
+        ":vfwprintf_impl",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdio:stdout",
     ],
 )
 
@@ -463,6 +543,22 @@ libc_function(
         "//libc/hdr/types:wchar_t",
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "wprintf",
+    srcs = ["wprintf.cpp"],
+    hdrs = ["wprintf.h"],
+    deps = [
+        ":vfwprintf_impl",
+        ":vwprintf",
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdio:stdout",
     ],
 )
 

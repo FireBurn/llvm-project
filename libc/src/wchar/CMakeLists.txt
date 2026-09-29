@@ -805,6 +805,25 @@ add_entrypoint_object(
     libc.src.stdio.stdout
 )
 
+add_object_library(
+  wide_format
+  SRCS
+    wide_format.cpp
+  HDRS
+    wide_format.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.types.size_t
+    libc.hdr.types.wchar_t
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.__support.wchar.mbrtowc
+    libc.src.__support.wchar.mbstate
+    libc.src.stdio.vsnprintf
+)
+
 add_entrypoint_object(
   swprintf
   SRCS
@@ -826,6 +845,31 @@ add_entrypoint_object(
     libc.src.errno.errno
 )
 
+add_object_library(
+  vfwprintf_impl
+  SRCS
+    vfwprintf_impl.cpp
+  HDRS
+    vfwprintf_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.hdr.types.wchar_t
+    libc.src.__support.CPP.limits
+    libc.src.__support.File.file
+    libc.src.__support.arg_list
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.__support.printf_core.core_structs
+    libc.src.__support.printf_core.error_mapper
+    libc.src.__support.printf_core.printf_main
+    libc.src.__support.printf_core.writer
+)
+
 add_entrypoint_object(
   vswprintf
   SRCS
@@ -845,6 +889,72 @@ add_entrypoint_object(
     libc.src.__support.printf_core.printf_main
     libc.src.__support.printf_core.writer
     libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  vfwprintf
+  SRCS
+    vfwprintf.cpp
+  HDRS
+    vfwprintf.h
+  DEPENDS
+    .vfwprintf_impl
+    libc.hdr.types.FILE
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  fwprintf
+  SRCS
+    fwprintf.cpp
+  HDRS
+    fwprintf.h
+  DEPENDS
+    libc.hdr.types.FILE
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    .vfwprintf_impl
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  vwprintf
+  SRCS
+    vwprintf.cpp
+  HDRS
+    vwprintf.h
+  DEPENDS
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.stdout
+    .vfwprintf_impl
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+    libc.hdr.types.FILE
+)
+
+add_entrypoint_object(
+  wprintf
+  SRCS
+    wprintf.cpp
+  HDRS
+    wprintf.h
+  DEPENDS
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    .vfwprintf_impl
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+    libc.src.stdio.stdout
+    libc.hdr.types.FILE
 )
 
 add_header_library(
