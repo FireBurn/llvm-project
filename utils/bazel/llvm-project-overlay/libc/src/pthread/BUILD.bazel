@@ -30,6 +30,23 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "pthread_cond_utils",
+    hdrs = ["pthread_cond_utils.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:time_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:optional",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+        "//libc/src/__support/macros:optimization",
+        "//libc/src/__support/threads:cndvar",
+        "//libc/src/__support/threads:mutex",
+        "//libc/src/__support/time:abs_timeout",
+    ],
+)
+
+libc_support_library(
     name = "pthread_mutexattr",
     hdrs = ["pthread_mutexattr.h"],
     deps = [
