@@ -1480,6 +1480,16 @@ endif()
 
 if(LLVM_LIBC_FULL_BUILD)
   list(APPEND TARGET_LIBC_ENTRYPOINTS
+    # arpa/nameser.h entrypoints
+    libc.src.arpa.nameser.ns_get16
+    libc.src.arpa.nameser.ns_get32
+    libc.src.arpa.nameser.ns_initparse
+    libc.src.arpa.nameser.ns_name_uncompress
+    libc.src.arpa.nameser.ns_parserr
+    libc.src.arpa.nameser.ns_put16
+    libc.src.arpa.nameser.ns_put32
+    libc.src.arpa.nameser.ns_skiprr
+
     # assert.h entrypoints
     libc.src.assert.__assert_fail
 
