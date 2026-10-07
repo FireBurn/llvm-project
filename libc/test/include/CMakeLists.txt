@@ -387,6 +387,13 @@ add_libc_test(
     arpa_nameser_accessors_test.cpp
   DEPENDS
     libc.include.arpa_nameser
+  netinet_tcp_socket_test
+  SUITE
+    libc-include-tests
+  SRCS
+    netinet_tcp_socket_test.cpp
+  DEPENDS
+    libc.include.netinet_tcp
   alloca_test
   SUITE
     libc-include-tests
