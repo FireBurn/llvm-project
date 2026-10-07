@@ -173,6 +173,12 @@ add_header(
 )
 
 add_header(
+  syslog_macros
+  HDR
+    syslog-macros.h
+)
+
+add_header(
   sys_swap_macros
   HDR
     sys-swap-macros.h
