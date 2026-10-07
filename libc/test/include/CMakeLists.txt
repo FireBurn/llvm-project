@@ -489,6 +489,14 @@ if(LIBC_TARGET_ARCHITECTURE_IS_X86_64)
       libc.include.sys_procfs
   )
 endif()
+  syslog_path_log_test
+  SUITE
+    libc-include-tests
+  SRCS
+    syslog_path_log_test.cpp
+  DEPENDS
+    libc.include.syslog
+)
   alloca_test
   SUITE
     libc-include-tests
