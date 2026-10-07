@@ -475,6 +475,9 @@ add_macro_header(
   netinet_ip_icmp_macros
   HDR
     netinet-ip-icmp-macros.h
+  netinet_igmp_macros
+  HDR
+    netinet-igmp-macros.h
   netdb_macros
   HDR
     netdb-macros.h
