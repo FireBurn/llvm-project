@@ -531,6 +531,14 @@ endif()
   DEPENDS
     libc.include.sys_dir
 )
+  sys_socket_loff_t_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_socket_loff_t_test.cpp
+  DEPENDS
+    libc.include.sys_socket
+)
   alloca_test
   SUITE
     libc-include-tests
