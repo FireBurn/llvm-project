@@ -54,6 +54,14 @@ libc_test(
 )
 
 libc_test(
+    name = "relr_test",
+    srcs = ["relr_test.cpp"],
+    deps = [
+        "//libc/src/__support:elf_relocation",
+    ],
+)
+
+libc_test(
     name = "self_relocate_test",
     srcs = ["self_relocate_test.cpp"],
     deps = [
