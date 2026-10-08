@@ -28,7 +28,7 @@ LLVM_LIBC_FUNCTION(char *, setlocale, (int category, const char *locale_name)) {
   // A null name is a question rather than a request to change anything, which
   // is how callers ask what the locale is. It must not be read as a name.
   if (locale_name == nullptr)
-    return const_cast<char *>(internal::current_locale_name());
+    return const_cast<char *>(internal::current_locale_name(category));
 
   return const_cast<char *>(
       internal::set_locale_name(category, cpp::string_view(locale_name)));
