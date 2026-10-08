@@ -539,6 +539,14 @@ endif()
   DEPENDS
     libc.include.sys_socket
 )
+  link_em_machine_numbers_test
+  SUITE
+    libc-include-tests
+  SRCS
+    link_em_machine_numbers_test.cpp
+  DEPENDS
+    libc.include.link
+)
   alloca_test
   SUITE
     libc-include-tests
