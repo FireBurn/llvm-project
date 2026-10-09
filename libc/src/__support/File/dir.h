@@ -87,12 +87,19 @@ class Dir {
               /*pshared=*/false) {}
   LIBC_INLINE ~Dir() = default;
 
+  // For a caller which holds the lock.
+  ErrorOr<struct dirent *> read_unlocked();
+
   LIBC_INLINE Dir &operator=(const Dir &) = delete;
 
 public:
   static ErrorOr<Dir *> open(const char *path);
   static ErrorOr<Dir *> fdopen(int fd);
   ErrorOr<struct dirent *> read();
+
+  // Copies the next entry into |entry|, which is safe when other threads read
+  // the same directory. Returns false at the end.
+  ErrorOr<bool> read_into(struct dirent *entry);
   static ErrorOr<DirScanResult> scan(
       const char *name, int (*filter)(const struct dirent *) = nullptr,
       int (*compare)(const struct dirent **, const struct dirent **) = nullptr);

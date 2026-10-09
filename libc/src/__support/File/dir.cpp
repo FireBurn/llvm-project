@@ -20,6 +20,7 @@
 #include "src/__support/alloc-checker.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/string/memory_utils/inline_memcpy.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -41,6 +42,24 @@ ErrorOr<Dir *> Dir::open(const char *path) {
 
 ErrorOr<struct dirent *> Dir::read() {
   cpp::lock_guard lock(mutex);
+  return read_unlocked();
+}
+
+ErrorOr<bool> Dir::read_into(struct dirent *entry) {
+  cpp::lock_guard lock(mutex);
+  const ErrorOr<struct dirent *> found = read_unlocked();
+  if (!found)
+    return Error(found.error());
+  if (*found == nullptr)
+    return false;
+  const size_t length = platform_dir_reclen(*found);
+  inline_memcpy(entry, *found,
+                length < sizeof(struct dirent) ? length
+                                               : sizeof(struct dirent));
+  return true;
+}
+
+ErrorOr<struct dirent *> Dir::read_unlocked() {
   if (readptr >= fillsize) {
     auto readsize = platform_fetch_dirents(fd, buffer);
     if (!readsize) {

@@ -178,6 +178,7 @@ add_object_library(
     libc.hdr.types.off_t
     libc.hdr.errno_macros
     libc.hdr.types.struct_dirent
+    libc.src.string.memory_utils.inline_memcpy
 )
 
 if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${LIBC_TARGET_OS})
