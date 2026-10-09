@@ -99,6 +99,23 @@ add_entrypoint_object(
     libc.src.__support.macros.config
 )
 
+add_object_library(
+  init_main_thread
+  SRCS
+    init_main_thread.cpp
+  HDRS
+    init_main_thread.h
+  DEPENDS
+    libc.hdr.pthread_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_auxv_macros
+    libc.src.__support.OSUtil.linux.auxv
+    libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
+    libc.src.__support.macros.config
+    libc.src.__support.threads.robust_list
+    libc.src.__support.threads.thread
+)
+
 add_entrypoint_object(
   __llvm_libc_init_main_thread
   SRCS
@@ -106,13 +123,9 @@ add_entrypoint_object(
   HDRS
     __llvm_libc_init_main_thread.h
   DEPENDS
-    libc.hdr.pthread_macros
-    libc.hdr.sys_auxv_macros
-    libc.src.__support.OSUtil.linux.auxv
-    libc.src.__support.OSUtil.linux.auxv
-    libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
+    .init_main_thread
+    libc.src.__support.common
     libc.src.__support.macros.config
-    libc.src.__support.threads.thread
 )
 
 add_entrypoint_object(

@@ -22,7 +22,14 @@ LLVM_LIBC_FUNCTION(int, pthread_mutex_trylock, (pthread_mutex_t * mutex)) {
     return EDEADLK;
   if (err == MutexError::BUSY)
     return EBUSY;
-  return 0;
+  if (err == MutexError::OWNER_DEAD)
+    return EOWNERDEAD;
+  if (err == MutexError::NOT_RECOVERABLE)
+    return ENOTRECOVERABLE;
+  if (err == MutexError::OVERFLOW)
+    return EAGAIN;
+  // Anything else means that the lock was not taken.
+  return err == MutexError::NONE ? 0 : EINVAL;
 }
 
 } // namespace LIBC_NAMESPACE_DECL
