@@ -66,11 +66,13 @@ libc_function(
     srcs = ["__llvm_libc_init_main_thread.cpp"],
     hdrs = ["__llvm_libc_init_main_thread.h"],
     deps = [
+        ":init_main_thread",
         "//libc/hdr:pthread_macros",
         "//libc/hdr:sys_auxv_macros",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:gettid",
         "//libc/src/__support/OSUtil:linux_auxv",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:robust_list",
         "//libc/src/__support/threads:tcb",
         "//libc/src/__support/threads:thread",
         "//libc/src/__support/threads:thread_headers",
@@ -196,4 +198,21 @@ libc_function(
 libc_support_library(
     name = "lfs64_undef",
     hdrs = ["lfs64_undef.h"],
+)
+
+libc_support_library(
+    name = "init_main_thread",
+    srcs = ["init_main_thread.cpp"],
+    hdrs = ["init_main_thread.h"],
+    deps = [
+        "//libc/hdr:pthread_macros",
+        "//libc/hdr:sys_auxv_macros",
+        "//libc/src/__support/OSUtil:linux_auxv",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:gettid",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:robust_list",
+        "//libc/src/__support/threads:stack_size",
+        "//libc/src/__support/threads:tcb",
+        "//libc/src/__support/threads:thread_headers",
+    ],
 )
