@@ -70,6 +70,10 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.grp.getgrnam_r
     libc.src.grp.setgrent
 
+    # monetary.h entrypoints
+    libc.src.monetary.strfmon
+    libc.src.monetary.strfmon_l
+
     # net/if.h entrypoints
     libc.src.net.if.if_indextoname
     libc.src.net.if.if_nametoindex

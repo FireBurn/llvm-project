@@ -27,6 +27,20 @@ add_object_library(
     .locale_data
 )
 
+add_object_library(
+  localeconv_impl
+  SRCS
+    localeconv_impl.cpp
+  HDRS
+    localeconv_impl.h
+  CXX_STANDARD
+    20 # For designated initializers
+  DEPENDS
+    libc.include.locale
+    libc.src.__support.CPP.limits
+    libc.src.__support.common
+)
+
 add_entrypoint_object(
   localeconv
   SRCS
@@ -34,6 +48,7 @@ add_entrypoint_object(
   HDRS
     localeconv.h
   DEPENDS
+    .localeconv_impl
     libc.include.locale
   CXX_STANDARD
     20 # For designated initializers
