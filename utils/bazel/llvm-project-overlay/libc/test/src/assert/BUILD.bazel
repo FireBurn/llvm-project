@@ -1,0 +1,25 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+# Tests for LLVM libc assert.
+
+load("//libc/test:libc_test_rules.bzl", "libc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])
+
+libc_test(
+    name = "assert_perror_test",
+    srcs = ["assert_perror_test.cpp"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:signal_macros",
+        "//libc/src/assert:__assert_perror_fail",
+        "//libc/src/signal:raise",
+        "//libc/src/stdlib:_Exit",
+        "//libc/src/stdlib:abort",
+        "//libc/src/unistd:close",
+    ],
+)
