@@ -1220,3 +1220,20 @@ libc_function(
         "//libc/src/__support/macros:config",
     ],
 )
+libc_support_library(
+    name = "buffer_printf",
+    srcs = ["buffer_printf.cpp"],
+    hdrs = ["buffer_printf.h"],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:arg_list",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/printf_core:printf_core_structs",
+        "//libc/src/__support/printf_core:printf_error_mapper",
+        "//libc/src/__support/printf_core:printf_main",
+        "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
