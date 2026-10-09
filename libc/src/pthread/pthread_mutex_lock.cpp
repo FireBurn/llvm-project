@@ -21,9 +21,14 @@ LLVM_LIBC_FUNCTION(int, pthread_mutex_lock, (pthread_mutex_t * mutex)) {
   MutexError err = reinterpret_cast<Mutex *>(mutex)->lock();
   if (err == MutexError::DEADLOCK)
     return EDEADLK;
-  // TODO: When the Mutex class supports all the possible error conditions
-  // return the appropriate error value here.
-  return 0;
+  if (err == MutexError::OWNER_DEAD)
+    return EOWNERDEAD;
+  if (err == MutexError::NOT_RECOVERABLE)
+    return ENOTRECOVERABLE;
+  if (err == MutexError::OVERFLOW)
+    return EAGAIN;
+  // Anything else means that the lock was not taken.
+  return err == MutexError::NONE ? 0 : EINVAL;
 }
 
 } // namespace LIBC_NAMESPACE_DECL
