@@ -313,6 +313,24 @@ if(LIBC_CONF_PRINTF_MODULAR)
   list(APPEND vsnprintf_srcs vsnprintf_modular.cpp)
 endif()
 
+add_object_library(
+  buffer_printf
+  SRCS
+    buffer_printf.cpp
+  HDRS
+    buffer_printf.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.limits
+    libc.src.__support.arg_list
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.__support.printf_core.core_structs
+    libc.src.__support.printf_core.error_mapper
+    libc.src.__support.printf_core.printf_main
+    libc.src.__support.printf_core.writer
+)
+
 add_entrypoint_object(
   vsnprintf
   SRCS
