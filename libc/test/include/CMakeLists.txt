@@ -422,6 +422,13 @@ add_libc_test(
     net_if_socket_test.cpp
   DEPENDS
     libc.include.net_if
+  arpa_nameser_compat_test
+  SUITE
+    libc-include-tests
+  SRCS
+    arpa_nameser_compat_test.cpp
+  DEPENDS
+    libc.include.arpa_nameser_compat
   alloca_test
   SUITE
     libc-include-tests
