@@ -22,6 +22,7 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/thread.h"
 #include "src/pthread/pthread_attr.h"
+#include "src/pthread/pthread_default_attr.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -32,10 +33,10 @@ LLVM_LIBC_FUNCTION(int, pthread_create,
                    (pthread_t *__restrict th,
                     const pthread_attr_t *__restrict attr,
                     __pthread_start_t func, void *arg)) {
-  pthread_attr_t default_attr;
+  pthread_attr_t process_default;
   if (attr == nullptr) {
-    default_attr = default_pthread_attr();
-    attr = &default_attr;
+    process_default = default_thread_attr();
+    attr = &process_default;
   }
 
   void *stack = attr->__stack;

@@ -16,6 +16,7 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/null_check.h"
 #include "src/pthread/pthread_attr.h"
+#include "src/pthread/pthread_default_attr.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -26,6 +27,10 @@ LLVM_LIBC_FUNCTION(int, pthread_attr_init, (pthread_attr_t * attr)) {
   LIBC_CRASH_ON_NULLPTR(attr);
 
   *attr = default_pthread_attr();
+  // As in glibc, pthread_setattr_default_np changes the stack size here, and
+  // nothing else.
+  if (const size_t stacksize = default_thread_attr().__stacksize)
+    attr->__stacksize = stacksize;
   return 0;
 }
 
