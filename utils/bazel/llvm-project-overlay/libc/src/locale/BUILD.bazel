@@ -33,6 +33,29 @@ libc_support_library(
     ],
 )
 
+libc_support_library(
+    name = "localeconv_impl",
+    srcs = ["localeconv_impl.cpp"],
+    hdrs = ["localeconv_impl.h"],
+    deps = [
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "localeconv",
+    srcs = ["localeconv.cpp"],
+    hdrs = ["localeconv.h"],
+    deps = [
+        ":localeconv_impl",
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_function(
     name = "newlocale",
     srcs = ["newlocale.cpp"],

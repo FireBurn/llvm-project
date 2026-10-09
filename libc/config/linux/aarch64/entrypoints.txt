@@ -58,6 +58,13 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.grp.getgrnam_r
     libc.src.grp.setgrent
 
+    # locale.h entrypoints
+    libc.src.locale.localeconv
+
+    # monetary.h entrypoints
+    libc.src.monetary.strfmon
+    libc.src.monetary.strfmon_l
+
     # poll.h entrypoints
     libc.src.poll.poll
     libc.src.poll.ppoll
