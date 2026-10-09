@@ -1,6 +1,35 @@
 add_libc_testsuite(libc-pthread-integration-tests PARENT libc-integration-tests)
 
 add_integration_test(
+  pthread_mutex_robust_test
+  SUITE
+    libc-pthread-integration-tests
+  SRCS
+    pthread_mutex_robust_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.include.pthread
+    libc.src.pthread.pthread_create
+    libc.src.pthread.pthread_join
+    libc.src.pthread.pthread_mutex_consistent
+    libc.src.pthread.pthread_mutex_destroy
+    libc.src.pthread.pthread_mutex_init
+    libc.src.pthread.pthread_mutex_lock
+    libc.src.pthread.pthread_mutex_unlock
+    libc.src.pthread.pthread_mutexattr_destroy
+    libc.src.pthread.pthread_mutexattr_init
+    libc.src.pthread.pthread_mutexattr_setrobust
+    libc.src.time.nanosleep
+    libc.hdr.sys_mman_macros
+    libc.hdr.types.pid_t
+    libc.src.pthread.pthread_mutexattr_setpshared
+    libc.src.sys.mman.mmap
+    libc.src.sys.mman.munmap
+    libc.src.sys.wait.waitpid
+    libc.src.unistd.fork
+)
+
+add_integration_test(
   pthread_mutex_timedlock_test
   SUITE
     libc-pthread-integration-tests
