@@ -366,3 +366,15 @@ add_libc_dynamic_test(
   DEPENDS
     libc-test-dl-lock-object
 )
+
+add_libc_dynamic_test(
+  dlinfo_test
+  SRCS
+    dlinfo_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_NEXT="$<TARGET_FILE:libc-test-dl-next>"
+    -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+  DEPENDS
+    libc-test-dl-next
+    libc-test-dl-object
+)
