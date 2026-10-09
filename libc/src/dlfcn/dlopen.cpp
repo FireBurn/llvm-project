@@ -220,7 +220,7 @@ void *dlopen_impl(const char *path, int mode) {
     return nullptr;
   }
 
-  link::announce_link_maps(RT_ADD);
+  link::announce_link_maps(r_debug::RT_ADD);
 
   const char *library_path =
       elf::library_path_from(reinterpret_cast<char **>(environ));
@@ -247,7 +247,7 @@ void *dlopen_impl(const char *path, int mode) {
   auto loaded = elf::find_and_load(path, caller_module, caller_origin,
                                    library_path, &system_paths, set.page_size);
   if (!loaded.has_value()) {
-    link::announce_link_maps(RT_CONSISTENT);
+    link::announce_link_maps(r_debug::RT_CONSISTENT);
     dl::set_error(path, "cannot open shared object file");
     return nullptr;
   }
@@ -327,7 +327,7 @@ void *dlopen_impl(const char *path, int mode) {
       elf::unmap_module(set.mappings[i - 1]);
     elf::set_module_count(set, first);
     ++set.generation;
-    link::announce_link_maps(RT_CONSISTENT);
+    link::announce_link_maps(r_debug::RT_CONSISTENT);
     dl::set_error(failed ? "cannot open a shared object it was linked against"
                          : "shared object has undefined symbols");
     (void)missing;
@@ -345,7 +345,7 @@ void *dlopen_impl(const char *path, int mode) {
   // constructors run.
   for (size_t i = first; i < set.count; ++i)
     link::add_link_map(set, i, _r_debug);
-  link::announce_link_maps(RT_CONSISTENT);
+  link::announce_link_maps(r_debug::RT_CONSISTENT);
   write.release();
 
   // Dependencies are initialised before what needs them. More new modules than
