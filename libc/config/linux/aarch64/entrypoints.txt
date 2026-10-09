@@ -516,6 +516,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.uchar.mbrtoc32
 
     # unistd.h entrypoints
+    libc.src.unistd.acct
     libc.src.unistd.alarm
     libc.src.unistd.access
     libc.src.unistd.brk
