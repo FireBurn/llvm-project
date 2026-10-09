@@ -195,6 +195,12 @@ objects:
   - object_name: optopt
     object_type: int
 functions:
+  - name: acct
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char *
   - name: _exit
     standards:
       - posix
