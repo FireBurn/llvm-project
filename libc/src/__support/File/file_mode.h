@@ -71,6 +71,10 @@ public:
         // translation, so programs written for it pass "rt".
         file_mode_ |= static_cast<Mode>(Extension::TEXT);
         break;
+      case 't':
+        // Text mode is the default on Linux. On Windows it asks for newline
+        // translation, so programs written for it pass "rt".
+        break;
       default:
         unknown_character = true;
         break;
