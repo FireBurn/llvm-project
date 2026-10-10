@@ -66,7 +66,9 @@ public:
         file_mode_ |= static_cast<Mode>(Extension::CLOSE_ON_EXEC);
         break;
       default:
-        file_mode_ = 0;
+        // C leaves a mode string with other characters undefined. glibc and
+        // musl ignore them, and programs rely on that for the 't' in "rt".
+        break;
       }
     }
 
