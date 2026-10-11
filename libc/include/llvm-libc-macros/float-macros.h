@@ -179,6 +179,61 @@
 #define LDBL_HAS_SUBNORM __LDBL_HAS_DENORM__
 #endif // LDBL_HAS_SUBNORM
 
+#ifndef FLT_NORM_MAX
+#define FLT_NORM_MAX __FLT_NORM_MAX__
+#endif // FLT_NORM_MAX
+
+#ifndef DBL_NORM_MAX
+#define DBL_NORM_MAX __DBL_NORM_MAX__
+#endif // DBL_NORM_MAX
+
+#ifndef LDBL_NORM_MAX
+#define LDBL_NORM_MAX __LDBL_NORM_MAX__
+#endif // LDBL_NORM_MAX
+
+// Whether the type has an IEC 60559 format: 1 if so and 0 if not. Where the
+// compiler does not say, the precision and the exponent range tell.
+#ifndef FLT_IS_IEC_60559
+#ifdef __FLT_IS_IEC_60559__
+#define FLT_IS_IEC_60559 __FLT_IS_IEC_60559__
+#else
+#define FLT_IS_IEC_60559 (__FLT_MANT_DIG__ == 24 && __FLT_MAX_EXP__ == 128)
+#endif // __FLT_IS_IEC_60559__
+#endif // FLT_IS_IEC_60559
+
+#ifndef DBL_IS_IEC_60559
+#ifdef __DBL_IS_IEC_60559__
+#define DBL_IS_IEC_60559 __DBL_IS_IEC_60559__
+#else
+#define DBL_IS_IEC_60559 (__DBL_MANT_DIG__ == 53 && __DBL_MAX_EXP__ == 1024)
+#endif // __DBL_IS_IEC_60559__
+#endif // DBL_IS_IEC_60559
+
+// A long double is a double, the 80 bit extended format, or binary128. The pair
+// of doubles some targets use is none of them.
+#ifndef LDBL_IS_IEC_60559
+#ifdef __LDBL_IS_IEC_60559__
+#define LDBL_IS_IEC_60559 __LDBL_IS_IEC_60559__
+#else
+#define LDBL_IS_IEC_60559                                                      \
+  ((__LDBL_MANT_DIG__ == 53 && __LDBL_MAX_EXP__ == 1024) ||                    \
+   ((__LDBL_MANT_DIG__ == 64 || __LDBL_MANT_DIG__ == 113) &&                   \
+    __LDBL_MAX_EXP__ == 16384))
+#endif // __LDBL_IS_IEC_60559__
+#endif // LDBL_IS_IEC_60559
+
+#ifndef FLT_SNAN
+#define FLT_SNAN __builtin_nansf("")
+#endif // FLT_SNAN
+
+#ifndef DBL_SNAN
+#define DBL_SNAN __builtin_nans("")
+#endif // DBL_SNAN
+
+#ifndef LDBL_SNAN
+#define LDBL_SNAN __builtin_nansl("")
+#endif // LDBL_SNAN
+
 // TODO: Add FLT16 and FLT128 constants.
 
 #endif // LLVM_LIBC_MACROS_FLOAT_MACROS_H
