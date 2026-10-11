@@ -220,6 +220,11 @@ LIBC_INLINE int CharacterConverter::push(char32_t utf32) {
   if (!isEmpty())
     return -1;
 
+  // A surrogate is half of a UTF-16 pair and is not a character on its own,
+  // so UTF-8 has no encoding for it.
+  if (utf32 >= 0xd800 && utf32 <= 0xdfff)
+    return EILSEQ;
+
   state->partial = utf32;
   state->conversion_state = MBConversionState::FULL;
 
