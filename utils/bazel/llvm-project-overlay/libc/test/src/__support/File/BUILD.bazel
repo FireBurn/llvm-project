@@ -37,6 +37,7 @@ libc_test(
         "//libc/src/__support/File:file_impl",
         "//libc/src/__support/File:file_io_result",
         "//libc/src/locale:locale_data",
+        "//libc/test/UnitTest:Utf8Locale",
         "//libc/test/UnitTest:memory_matcher",
     ],
 )
