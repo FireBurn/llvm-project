@@ -102,6 +102,7 @@ libc_support_library(
         "//libc/hdr/types:size_t",
         "//libc/hdr/types:wchar_t",
         "//libc/hdr/types:wint_t",
+        "//libc/include:llvm_libc_macros_stdfix_macros",
         "//libc/src/__support:big_int",
         "//libc/src/__support:common",
         "//libc/src/__support:ctype_utils",
@@ -118,11 +119,15 @@ libc_support_library(
         "//libc/src/__support/FPUtil:fp_bits",
         "//libc/src/__support/FPUtil:rounding_mode",
         "//libc/src/__support/StringUtil",
+        "//libc/src/__support/fixed_point:fixed_point",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/wchar:mbstate",
         "//libc/src/__support/wchar:string_converter",
         "//libc/src/__support/wchar:wcrtomb",
         "//libc/src/string:utils",
+    ],
+    textual_hdrs = [
+        "fixed_converter.h",
     ],
 )
 
