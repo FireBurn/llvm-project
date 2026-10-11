@@ -377,6 +377,7 @@ libc_support_library(
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/time:linux_cpu_clock",
+        "//libc/src/sys/single_threaded:__libc_single_threaded",
     ],
 )
 
