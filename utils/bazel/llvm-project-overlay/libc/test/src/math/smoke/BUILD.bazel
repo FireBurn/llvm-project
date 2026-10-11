@@ -2876,4 +2876,10 @@ math_test(
     ],
 )
 
+math_test(name = "tanl")
+
+math_test(name = "sinl")
+
+math_test(name = "cosl")
+
 load("//libc/test:libc_test_rules.bzl", "libc_test")
