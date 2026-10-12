@@ -99,6 +99,10 @@ public:
   }
 
   static bool canAllocate(uptr Size) { return Size <= SizeClassMap::MaxSize; }
+  // False when the address space for the regions could not be reserved, which
+  // is what a limit on it (RLIMIT_AS) does. Every request is then served by
+  // the secondary, one mapping each, rather than the process being aborted.
+  bool isUsable() const { return !Unavailable; }
   static constexpr bool conditionVariableEnabled() {
     return Config::hasConditionVariableT();
   }
@@ -174,6 +178,7 @@ public:
   AtomicOptions Options;
 
 private:
+  bool Unavailable = false;
   static const uptr RegionSize = 1UL << RegionSizeLog;
   static const uptr NumClasses = SizeClassMap::NumClasses;
   static const uptr MapSizeIncrement = Config::getMapSizeIncrement();
@@ -672,28 +677,34 @@ void SizeClassAllocator64<Config>::init(s32 ReleaseToOsInterval)
     // Reserve the space required for the Primary.
     const char *PrimaryReserveName =
         SCUDO_FUCHSIA ? "scudo:primary" : "scudo:primary_reserve";
+    bool Reserved;
     if constexpr (DisablePtrCompaction) {
       // Block grouping requires the base address of a Region to be aligned
       // with GroupSize. A pointer is compacted according to the offset to the
       // base of a region so that it always meets the requirement. As a result
       // when compaction is disabled, it relies on the base address to be
       // aligned.
-      CHECK(ReservedMemory.createAligned(/*Addr=*/0U, RegionSize * NumClasses,
-                                         GroupSize, PrimaryReserveName));
+      Reserved = ReservedMemory.createAligned(
+          /*Addr=*/0U, RegionSize * NumClasses, GroupSize, PrimaryReserveName,
+          MAP_ALLOWNOMEM);
     } else {
-      CHECK(ReservedMemory.create(/*Addr=*/0U, RegionSize * NumClasses,
-                                  PrimaryReserveName));
+      Reserved = ReservedMemory.create(/*Addr=*/0U, RegionSize * NumClasses,
+                                       PrimaryReserveName, MAP_ALLOWNOMEM);
     }
-    const uptr PrimaryBase = ReservedMemory.getBase();
+    if (UNLIKELY(!Reserved)) {
+      Unavailable = true;
+    } else {
+      const uptr PrimaryBase = ReservedMemory.getBase();
 
-    for (uptr I = 0; I < NumClasses; I++) {
-      MemMapT RegionMemMap = ReservedMemory.dispatch(
-          PrimaryBase + (I << RegionSizeLog), RegionSize);
-      RegionInfo *Region = RegionInfoManager.getCurRegionInfo(I);
+      for (uptr I = 0; I < NumClasses; I++) {
+        MemMapT RegionMemMap = ReservedMemory.dispatch(
+            PrimaryBase + (I << RegionSizeLog), RegionSize);
+        RegionInfo *Region = RegionInfoManager.getCurRegionInfo(I);
 
-      initRegion<Config::getEnableRandomOffset()>(Region, I, RegionMemMap);
+        initRegion<Config::getEnableRandomOffset()>(Region, I, RegionMemMap);
+      }
+      RegionInfoManager.shuffle(&Seed);
     }
-    RegionInfoManager.shuffle(&Seed);
   }
 
   if constexpr (SCUDO_DEBUG && conditionVariableEnabled()) {
