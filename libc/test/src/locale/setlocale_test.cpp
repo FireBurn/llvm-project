@@ -82,6 +82,20 @@ TEST_F(LlvmLibcSetlocale, TheCharacterSetIsReadEitherWayItIsWritten) {
   ASSERT_STREQ(LIBC_NAMESPACE::nl_langinfo(CODESET), "UTF-8");
 }
 
+TEST_F(LlvmLibcSetlocale, RefusesANameNoLocaleHas) {
+  // A program may ask setlocale whether the locale in the environment exists.
+  ASSERT_EQ(LIBC_NAMESPACE::setlocale(LC_ALL, "invalid.ascii"),
+            static_cast<char *>(nullptr));
+  ASSERT_EQ(LIBC_NAMESPACE::setlocale(LC_CTYPE, "nonsense"),
+            static_cast<char *>(nullptr));
+  ASSERT_EQ(LIBC_NAMESPACE::setlocale(LC_CTYPE, "en_us"),
+            static_cast<char *>(nullptr));
+  ASSERT_STREQ(LIBC_NAMESPACE::setlocale(LC_ALL, nullptr), "C");
+  ASSERT_STREQ(LIBC_NAMESPACE::setlocale(LC_CTYPE, "de_DE"), "de_DE");
+  // POSIX is reported as the C locale it is.
+  ASSERT_STREQ(LIBC_NAMESPACE::setlocale(LC_CTYPE, "POSIX"), "C");
+}
+
 TEST_F(LlvmLibcSetlocale, RefusesACharacterSetItCannotHonour) {
   ASSERT_EQ(LIBC_NAMESPACE::setlocale(LC_ALL, "ja_JP.EUC-JP"),
             static_cast<char *>(nullptr));
