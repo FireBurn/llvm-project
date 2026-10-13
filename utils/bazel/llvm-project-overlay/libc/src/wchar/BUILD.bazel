@@ -391,6 +391,18 @@ libc_function(
 )
 
 libc_function(
+    name = "swscanf",
+    srcs = ["swscanf.cpp"],
+    hdrs = ["swscanf.h"],
+    deps = [
+        ":vswscanf",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
     name = "vfwprintf",
     srcs = ["vfwprintf.cpp"],
     hdrs = ["vfwprintf.h"],
@@ -426,6 +438,23 @@ libc_function(
         "//libc/src/__support/printf_core:printf_error_mapper",
         "//libc/src/__support/printf_core:printf_main",
         "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
+libc_function(
+    name = "vswscanf",
+    srcs = ["vswscanf.cpp"],
+    hdrs = ["vswscanf.h"],
+    deps = [
+        ":wide_format",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdio_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdio:vsscanf",
     ],
 )
 
