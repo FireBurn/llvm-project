@@ -476,6 +476,7 @@ libc_support_library(
         "//libc/hdr:elf_proxy",
         "//libc/hdr:link_macros",
         "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
     ],
