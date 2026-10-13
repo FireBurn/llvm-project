@@ -18,6 +18,7 @@
 #include "hdr/types/wchar_t.h"
 #include "src/locale/setlocale.h"
 #include "src/wchar/mbrtowc.h"
+#include "src/wchar/swscanf.h"
 #include "src/wchar/wcrtomb.h"
 #include "test/UnitTest/ErrnoCheckingTest.h"
 #include "test/UnitTest/Test.h"
@@ -59,4 +60,17 @@ TEST_F(LlvmLibcCLocaleTest, AUtf8LocaleConvertsTheRest) {
   state = mbstate_t{};
   ASSERT_EQ(LIBC_NAMESPACE::wcrtomb(out, wchar_t(0xe9), &state), size_t(2));
   LIBC_NAMESPACE::setlocale(LC_CTYPE, "C");
+}
+
+// The input is wide already, so storing it needs no conversion. Making
+// multibyte characters of it does.
+TEST_F(LlvmLibcCLocaleTest, SwscanfOnlyConvertsForNarrowOutput) {
+  ASSERT_TRUE(LIBC_NAMESPACE::setlocale(LC_ALL, "C") != nullptr);
+  wchar_t wc = 0;
+  ASSERT_EQ(LIBC_NAMESPACE::swscanf(L"\u00e9", L"%lc", &wc), 1);
+  EXPECT_EQ(wc, wchar_t(0xe9));
+
+  char narrow[8];
+  EXPECT_EQ(LIBC_NAMESPACE::swscanf(L"\u00e9", L"%s", narrow), EOF);
+  ASSERT_ERRNO_EQ(EILSEQ);
 }
