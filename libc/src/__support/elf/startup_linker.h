@@ -174,6 +174,8 @@ private:
   }
 
   LIBC_INLINE bool already_loaded(const char *name) const {
+    if (is_glibc_interpreter(name))
+      return true;
     for (size_t i = 0; i < count_; ++i)
       if (modules_[i].goes_by(name))
         return true;
