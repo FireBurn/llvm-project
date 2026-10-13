@@ -631,7 +631,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # wchar.h entrypoints
     libc.src.wchar.btowc
     libc.src.wchar.swprintf
+    libc.src.wchar.swscanf
     libc.src.wchar.vswprintf
+    libc.src.wchar.vswscanf
     libc.src.wchar.wcscasecmp
     libc.src.wchar.wcscoll_l
     libc.src.wchar.wcsftime
