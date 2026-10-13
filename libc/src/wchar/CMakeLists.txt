@@ -904,25 +904,6 @@ add_entrypoint_object(
     libc.src.stdio.stdout
 )
 
-add_object_library(
-  wide_format
-  SRCS
-    wide_format.cpp
-  HDRS
-    wide_format.h
-  DEPENDS
-    libc.hdr.errno_macros
-    libc.hdr.func.free
-    libc.hdr.func.malloc
-    libc.hdr.types.size_t
-    libc.hdr.types.wchar_t
-    libc.src.__support.libc_errno
-    libc.src.__support.macros.config
-    libc.src.__support.wchar.mbrtowc
-    libc.src.__support.wchar.mbstate
-    libc.src.stdio.vsnprintf
-)
-
 add_entrypoint_object(
   swprintf
   SRCS
@@ -987,6 +968,61 @@ add_entrypoint_object(
     libc.src.__support.printf_core.error_mapper
     libc.src.__support.printf_core.printf_main
     libc.src.__support.printf_core.writer
+    libc.src.errno.errno
+)
+
+add_object_library(
+  vswscanf_impl
+  SRCS
+    vswscanf_impl.cpp
+  HDRS
+    vswscanf_impl.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.types.size_t
+    libc.hdr.types.wchar_t
+    libc.src.__support.arg_list
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.__support.wchar.character_converter
+    libc.src.__support.wchar.mbstate
+    libc.src.stdio.scanf_core.scanf_main
+    libc.src.stdio.scanf_core.wide_string_reader
+    libc.src.string.string_length
+)
+
+add_entrypoint_object(
+  vswscanf
+  SRCS
+    vswscanf.cpp
+  HDRS
+    vswscanf.h
+  DEPENDS
+    .vswscanf_impl
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.hdr.stdio_macros
+)
+
+add_entrypoint_object(
+  swscanf
+  SRCS
+    swscanf.cpp
+  HDRS
+    swscanf.h
+  DEPENDS
+    libc.hdr.types.wchar_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    .vswscanf_impl
+    libc.hdr.stdio_macros
+    libc.src.__support.libc_errno
     libc.src.errno.errno
 )
 
