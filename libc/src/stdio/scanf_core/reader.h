@@ -24,6 +24,10 @@ template <typename Derived> class Reader {
   bool read_non_space = false;
 
 public:
+  // Whether the input is wide characters, which a derived reader says by
+  // declaring its own.
+  static constexpr bool READS_WIDE = false;
+
   // This returns the next character from the input and advances it by one
   // character. When it hits the end of the string or file it returns '\0' and
   // the reader says so through at_end(), since a NUL byte in a file is data
