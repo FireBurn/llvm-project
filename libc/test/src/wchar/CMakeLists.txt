@@ -72,6 +72,7 @@ add_libc_test(
     libc.hdr.types.wchar_t
     libc.src.locale.setlocale
     libc.src.wchar.mbrtowc
+    libc.src.wchar.swscanf
     libc.src.wchar.wcrtomb
     libc.test.UnitTest.ErrnoCheckingTest
 )
@@ -862,6 +863,22 @@ add_libc_test(
     libc.src.__support.CPP.limits
     libc.src.wchar.vswprintf
     libc.test.UnitTest.ErrnoCheckingTest
+)
+
+add_libc_test(
+  swscanf_test
+  SUITE
+    libc-wchar-tests
+  SRCS
+    swscanf_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.free
+    libc.hdr.stdio_macros
+    libc.hdr.types.wchar_t
+    libc.src.wchar.swscanf
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.Utf8Locale
 )
 
 add_libc_test(
