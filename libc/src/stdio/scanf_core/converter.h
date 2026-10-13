@@ -22,6 +22,7 @@
 #include "src/stdio/scanf_core/int_converter.h"
 #include "src/stdio/scanf_core/ptr_converter.h"
 #include "src/stdio/scanf_core/string_converter.h"
+#include "src/stdio/scanf_core/wide_string_reader.h"
 
 #include <stddef.h>
 
@@ -86,6 +87,22 @@ int convert(Reader<T> *reader, const FormatSection &to_conv) {
 // the reader.
 template <typename T>
 int raw_match(Reader<T> *reader, cpp::string_view raw_string) {
+  if constexpr (T::READS_WIDE) {
+    while (!raw_string.empty()) {
+      const wchar_t wanted = next_of_format(raw_string);
+      char c = reader->getc();
+      if (wanted < 0x80 && internal::isspace(static_cast<char>(wanted))) {
+        while (internal::isspace(c))
+          c = reader->getc();
+        reader->ungetc(c);
+      } else if (static_cast<T *>(reader)->last_wide() != wanted) {
+        reader->ungetc(c);
+        return MATCHING_FAILURE;
+      }
+    }
+    return READ_OK;
+  }
+
   char cur_char = reader->getc();
   int ret_val = READ_OK;
   for (size_t i = 0; i < raw_string.size(); ++i) {

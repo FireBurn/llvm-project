@@ -392,6 +392,21 @@ libc_function(
     ],
 )
 
+libc_function(
+    name = "swscanf",
+    srcs = ["swscanf.cpp"],
+    hdrs = ["swscanf.h"],
+    deps = [
+        ":vswscanf",
+        ":vswscanf_impl",
+        "//libc/hdr:stdio_macros",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_support_library(
     name = "vfwprintf_impl",
     srcs = ["vfwprintf_impl.cpp"],
@@ -459,6 +474,54 @@ libc_function(
         "//libc/src/__support/printf_core:printf_error_mapper",
         "//libc/src/__support/printf_core:printf_main",
         "//libc/src/__support/printf_core:printf_writer",
+    ],
+)
+
+libc_support_library(
+    name = "vswscanf_impl",
+    srcs = ["vswscanf_impl.cpp"],
+    hdrs = ["vswscanf_impl.h"],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdio_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:arg_list",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/wchar:character_converter",
+        "//libc/src/__support/wchar:mbstate",
+        "//libc/src/stdio:scanf_main",
+        "//libc/src/stdio:scanf_wide_string_reader",
+        "//libc/src/string:utils",
+    ],
+)
+
+libc_function(
+    name = "vswscanf",
+    srcs = ["vswscanf.cpp"],
+    hdrs = ["vswscanf.h"],
+    deps = [
+        ":vswscanf_impl",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdio_macros",
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support:arg_list",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/wchar:character_converter",
+        "//libc/src/__support/wchar:mbstate",
+        "//libc/src/stdio:scanf_main",
+        "//libc/src/stdio:scanf_wide_string_reader",
+        "//libc/src/stdio:vsscanf",
+        "//libc/src/string:utils",
     ],
 )
 
