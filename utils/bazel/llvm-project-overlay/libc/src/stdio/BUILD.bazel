@@ -387,6 +387,20 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "scanf_wide_string_reader",
+    hdrs = ["scanf_core/wide_string_reader.h"],
+    deps = [
+        ":scanf_reader",
+        "//libc/hdr/types:wchar_t",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/wchar:character_converter",
+        "//libc/src/__support/wchar:mbstate",
+    ],
+)
+
+libc_support_library(
     name = "scanf_converter",
     srcs = [
         "scanf_core/converter_utils.h",
@@ -400,6 +414,7 @@ libc_support_library(
     deps = [
         ":scanf_core_structs",
         ":scanf_reader",
+        ":scanf_wide_string_reader",
         "//libc/hdr:errno_macros",
         "//libc/hdr/func:free",
         "//libc/hdr/func:realloc",
