@@ -89,6 +89,20 @@ add_header_library(
 )
 
 add_header_library(
+  wide_string_reader
+  HDRS
+    wide_string_reader.h
+  DEPENDS
+    .reader
+    libc.hdr.types.wchar_t
+    libc.src.__support.CPP.string_view
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.wchar.character_converter
+    libc.src.__support.wchar.mbstate
+)
+
+add_header_library(
   converter
   HDRS
     converter.h
@@ -103,6 +117,10 @@ add_header_library(
     libc.hdr.func.realloc
     .reader
     .core_structs
+    .wide_string_reader
+    libc.src.__support.wchar.mbrtowc
+    libc.src.__support.wchar.wcrtomb
+    libc.src.string.memory_utils.inline_memcpy
     libc.include.inttypes
     libc.src.__support.common
     libc.src.__support.ctype_utils
