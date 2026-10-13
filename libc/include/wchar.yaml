@@ -502,6 +502,66 @@ functions:
       - type: size_t
       - type: const wchar_t *__restrict
       - type: va_list
+  - name: wcstod_l
+    standards:
+      - gnu
+    return_type: double
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: locale_t
+  - name: wcstof_l
+    standards:
+      - gnu
+    return_type: float
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: locale_t
+  - name: wcstol_l
+    standards:
+      - gnu
+    return_type: long
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: int
+      - type: locale_t
+  - name: wcstold_l
+    standards:
+      - gnu
+    return_type: long double
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: locale_t
+  - name: wcstoll_l
+    standards:
+      - gnu
+    return_type: long long
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: int
+      - type: locale_t
+  - name: wcstoul_l
+    standards:
+      - gnu
+    return_type: unsigned long
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: int
+      - type: locale_t
+  - name: wcstoull_l
+    standards:
+      - gnu
+    return_type: unsigned long long
+    arguments:
+      - type: const wchar_t *__restrict
+      - type: wchar_t **__restrict
+      - type: int
+      - type: locale_t
   - name: wcswidth
     standards:
       - posix
