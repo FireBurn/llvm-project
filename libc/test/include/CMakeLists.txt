@@ -563,6 +563,14 @@ endif()
   DEPENDS
     libc.include.signal
 )
+  pty_termios_test
+  SUITE
+    libc-include-tests
+  SRCS
+    pty_termios_test.cpp
+  DEPENDS
+    libc.include.pty
+)
   alloca_test
   SUITE
     libc-include-tests
