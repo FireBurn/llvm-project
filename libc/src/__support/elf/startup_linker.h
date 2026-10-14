@@ -187,6 +187,7 @@ private:
   LIBC_INLINE bool load_preloads() {
     if (preload_list_ == nullptr)
       return true;
+    PreloadIgnoreList ignored;
     const char *p = preload_list_;
     while (*p != '\0') {
       while (*p == ':' || *p == ' ' || *p == '\t')
@@ -202,6 +203,10 @@ private:
       }
       name[n] = '\0';
       if (n == 0)
+        continue;
+      // Named in the loader's list of things not to preload, which is for
+      // objects made for another C library's threads.
+      if (ignored.contains(name))
         continue;
       if (count_ >= MAX_STARTUP_MODULES) {
         report("too many shared objects\n");
