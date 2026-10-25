@@ -547,6 +547,14 @@ endif()
   DEPENDS
     libc.include.link
 )
+  link_stb_gnu_unique_test
+  SUITE
+    libc-include-tests
+  SRCS
+    link_stb_gnu_unique_test.cpp
+  DEPENDS
+    libc.include.link
+)
   alloca_test
   SUITE
     libc-include-tests
