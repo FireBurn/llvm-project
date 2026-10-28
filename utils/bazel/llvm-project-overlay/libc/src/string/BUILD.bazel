@@ -465,6 +465,7 @@ libc_function(
     deps = [
         "//libc/src/__support:common",
         "//libc/src/__support/StringUtil",
+        "//libc/src/__support/StringUtil:StringUtil",
         "//libc/src/__support/macros:config",
     ],
 )
@@ -476,6 +477,7 @@ libc_function(
     deps = [
         "//libc/src/__support:common",
         "//libc/src/__support/StringUtil",
+        "//libc/src/__support/StringUtil:StringUtil",
         "//libc/src/__support/macros:config",
     ],
 )
