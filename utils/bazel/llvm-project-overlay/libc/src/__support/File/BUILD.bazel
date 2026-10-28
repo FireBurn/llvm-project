@@ -99,3 +99,21 @@ libc_support_library(
         "//libc/src/__support/macros:config",
     ],
 )
+
+libc_support_library(
+    name = "line_reader",
+    hdrs = ["line_reader.h"],
+    deps = [
+        ":file",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr:errno_macros",
+        "//libc/src/__support/CPP:limits",
+        "//libc/src/__support/CPP:span",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
+        "//libc/src/__support:dynamic_buffer",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support:libc_assert",
+    ],
+)
