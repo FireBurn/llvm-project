@@ -12,3 +12,19 @@ add_libc_test(
     libc.src.__support.StringUtil.platform_errors
     libc.src.__support.integer_to_string
 )
+
+if(TARGET libc.src.__support.StringUtil.signal_to_string)
+  add_libc_test(
+    signal_to_string_test
+    SUITE
+      libc-support-tests
+    SRCS
+      signal_to_string_test.cpp
+    DEPENDS
+      libc.hdr.signal_macros
+      libc.hdr.types.size_t
+      libc.src.__support.CPP.limits
+      libc.src.__support.StringUtil.signal_to_string
+      libc.src.__support.integer_to_string
+  )
+endif()
