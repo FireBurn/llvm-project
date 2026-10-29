@@ -88,6 +88,7 @@ namespace word {
 
 LIBC_INLINE_NO_SANITIZE_OOB_ACCESS size_t string_length(const char *src) {
   using Word = unsigned int;
+  src = internal::hide_object(src);
   const char *char_ptr = src;
   // Step 1: read 1 byte at a time to align to block size
   for (; reinterpret_cast<uintptr_t>(char_ptr) % sizeof(Word) != 0;
@@ -124,6 +125,7 @@ find_first_character(const unsigned char *src, unsigned char ch,
     return element::find_first_character(src, ch, max_strlen);
   }
   size_t n = max_strlen;
+  char_ptr = internal::hide_object(char_ptr);
   // Step 1: read 1 byte at a time to align to block size
   for (; cur < n && reinterpret_cast<uintptr_t>(char_ptr) % sizeof(Word) != 0;
        ++cur, ++char_ptr) {
