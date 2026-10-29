@@ -52,6 +52,7 @@ add_object_library(
     libc.src.__support.elf.dynamic_blocks
     libc.src.__support.elf.module
     libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.scope
     libc.src.__support.elf.thread_pointer
     libc.src.__support.macros.config
     libc.src.__support.macros.properties.architectures
@@ -108,6 +109,7 @@ add_entrypoint_object(
     libc.include.dlfcn
     libc.src.__support.CPP.mutex
     libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.scope
     libc.src.__support.elf.search
     libc.src.__support.threads.mutex
     libc.src.dlfcn.dl_internal
