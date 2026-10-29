@@ -129,6 +129,14 @@ libc_test(
 )
 
 libc_test(
+    name = "inline_strlen_test",
+    srcs = ["inline_strlen_test.cpp"],
+    deps = [
+        "//libc/src/string:utils",
+    ],
+)
+
+libc_test(
     name = "strpbrk_test",
     srcs = ["strpbrk_test.cpp"],
     deps = [
