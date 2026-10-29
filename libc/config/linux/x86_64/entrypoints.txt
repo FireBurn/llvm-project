@@ -1850,6 +1850,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.compat.lfs64
     libc.src.compat.__libc_current_sigrtmax
     libc.src.compat.__libc_current_sigrtmin
+    libc.src.compat.__llvm_libc_early_init
     libc.src.compat.__llvm_libc_init_main_thread
     libc.src.compat.progname
     libc.src.pthread.__pthread_cleanup_pop
