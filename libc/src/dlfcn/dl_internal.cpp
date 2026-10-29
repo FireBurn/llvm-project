@@ -44,13 +44,19 @@ void set_error(const char *subject, const char *message) {
   set_error(dl_error_text);
 }
 
-// An initialiser may open a library before the program's own startup code has
-// recorded the arguments. There are none to give then.
+int program_argc = 0;
+char **program_argv = nullptr;
+
+// An older loader does not say what the arguments are. The program's own
+// startup code has recorded them by the time main runs.
 void run_initialisers(const elf::Module &module) {
-  const bool known = app.args != nullptr;
-  elf::run_initialisers(
-      module, known ? static_cast<int>(app.args->argc) : 0,
-      known ? reinterpret_cast<char **>(app.args->argv) : nullptr, environ);
+  int argc = program_argc;
+  char **argv = program_argv;
+  if (argv == nullptr && app.args != nullptr) {
+    argc = static_cast<int>(app.args->argc);
+    argv = reinterpret_cast<char **>(app.args->argv);
+  }
+  elf::run_initialisers(module, argc, argv, environ);
 }
 
 } // namespace dl
