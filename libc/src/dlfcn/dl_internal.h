@@ -76,6 +76,11 @@ LIBC_INLINE void clear_error() {
 // they do not fit.
 void set_error(const char *subject, const char *message);
 
+// The program's arguments, which the loader gives __llvm_libc_early_init before
+// it runs any initialiser.
+extern int program_argc;
+extern char **program_argv;
+
 // Runs a module's initialisers with the program's arguments.
 void run_initialisers(const elf::Module &module);
 

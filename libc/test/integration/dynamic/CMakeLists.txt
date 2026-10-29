@@ -40,6 +40,15 @@ target_link_options(libc-test-dl-init-object PRIVATE -nostdlib
   -Wl,-init=llvm_libc_dl_init -Wl,-fini=llvm_libc_dl_fini
   -Wl,--unresolved-symbols=ignore-all)
 
+add_library(libc-test-dl-open-in-init SHARED dl_open_in_init_object.cpp)
+target_include_directories(libc-test-dl-open-in-init SYSTEM PRIVATE
+  ${LIBC_INCLUDE_DIR})
+target_compile_options(libc-test-dl-open-in-init PRIVATE
+  -fPIC -fno-exceptions -fno-rtti
+  -DLIBC_TEST_DL_INIT_OBJECT="$<TARGET_FILE:libc-test-dl-init-object>")
+target_link_options(libc-test-dl-open-in-init PRIVATE -nostdlib -Wl,-z,undefs)
+add_dependencies(libc-test-dl-open-in-init libc-test-dl-init-object)
+
 # Reports from its fini array that it ran.
 add_library(libc-test-dl-exit-object SHARED dl_exit_object.cpp)
 target_compile_options(libc-test-dl-exit-object PRIVATE
@@ -257,6 +266,19 @@ add_libc_dynamic_test(
     -Wl,--export-dynamic
   DEPENDS
     libc-test-dl-init-object
+)
+
+add_libc_dynamic_test(
+  open_in_init_test
+  SRCS
+    open_in_init_test.cpp
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+  LINK_LIBRARIES
+    libc-test-dl-open-in-init
+  DEPENDS
+    libc-test-dl-init-object
+    libc-test-dl-open-in-init
 )
 
 add_libc_dynamic_test(
