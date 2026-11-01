@@ -401,6 +401,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     # sys/file.h entrypoints
     libc.src.sys.file.flock
 
+    # sys/signalfd.h entrypoints
+    libc.src.sys.signalfd.signalfd
+
     # sys/ioctl.h entrypoints
     libc.src.sys.ioctl.ioctl
 
