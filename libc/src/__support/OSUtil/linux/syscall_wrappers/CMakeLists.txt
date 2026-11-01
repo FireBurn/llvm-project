@@ -1146,6 +1146,20 @@ add_header_library(
 )
 
 add_header_library(
+  signalfd
+  HDRS
+    signalfd.h
+  DEPENDS
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.hdr.errno_macros
+    libc.hdr.types.sigset_t
+    libc.include.sys_syscall
+)
+
+add_header_library(
   fanotify_init
   HDRS
     fanotify_init.h

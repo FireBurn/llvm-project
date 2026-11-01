@@ -470,6 +470,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.shm.shmdt
     libc.src.sys.shm.shmget
 
+    # sys/signalfd.h entrypoints
+    libc.src.sys.signalfd.signalfd
+
     # sys/socket.h entrypoints
     libc.src.sys.socket.accept
     libc.src.sys.socket.accept4
