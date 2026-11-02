@@ -2333,6 +2333,16 @@ if(LLVM_LIBC_FULL_BUILD)
   )
 endif()
 
+if(LLVM_LIBC_FULL_BUILD AND LIBC_TARGET_ARCHITECTURE_IS_RISCV64)
+  list(APPEND TARGET_LIBC_ENTRYPOINTS
+    # ucontext.h entrypoints
+    libc.src.ucontext.getcontext
+    libc.src.ucontext.makecontext
+    libc.src.ucontext.setcontext
+    libc.src.ucontext.swapcontext
+  )
+endif()
+
 if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
   if(LLVM_LIBC_FULL_BUILD)
     list(APPEND TARGET_LIBC_ENTRYPOINTS
