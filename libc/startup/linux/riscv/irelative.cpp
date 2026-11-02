@@ -24,10 +24,10 @@ static constexpr unsigned get_r_type(uintptr_t info) {
 #endif
 }
 
-void apply_irelative_relocs(intptr_t base, unsigned long /*hwcap*/,
+void apply_irelative_relocs(intptr_t base, const ElfW(Rela) * begin,
+                            const ElfW(Rela) * end, unsigned long /*hwcap*/,
                             unsigned long /*hwcap2*/) {
-  for (const ElfW(Rela) *rela = __rela_iplt_start; rela != __rela_iplt_end;
-       ++rela) {
+  for (const ElfW(Rela) *rela = begin; rela != end; ++rela) {
     if (get_r_type(rela->r_info) != R_RISCV_IRELATIVE)
       continue;
 
