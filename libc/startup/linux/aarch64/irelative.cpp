@@ -14,10 +14,10 @@
 
 namespace LIBC_NAMESPACE_DECL {
 
-void apply_irelative_relocs(intptr_t base, unsigned long hwcap,
+void apply_irelative_relocs(intptr_t base, const ElfW(Rela) * begin,
+                            const ElfW(Rela) * end, unsigned long hwcap,
                             unsigned long hwcap2) {
-  for (const ElfW(Rela) *rela = __rela_iplt_start; rela != __rela_iplt_end;
-       ++rela) {
+  for (const ElfW(Rela) *rela = begin; rela != end; ++rela) {
     if (ELF64_R_TYPE(rela->r_info) != R_AARCH64_IRELATIVE)
       continue;
 
