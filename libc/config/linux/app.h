@@ -65,7 +65,13 @@ struct AppProperties {
 #ifdef LIBC_COPT_SHARED_LIBRARY
 // Defined in libc rather than in crt1.o, so libc.so can reach it too. An
 // inline variable would give each of them a copy of its own.
+#ifdef LIBC_STARTUP_STATIC_PIE
+// Hidden, so that _start does not reach it through the GOT, which nothing has
+// relocated yet.
+extern AppProperties app;
+#else
 extern LIBC_SHARED_INTERNAL AppProperties app;
+#endif
 #else
 LIBC_INLINE_VAR AppProperties app;
 #endif
