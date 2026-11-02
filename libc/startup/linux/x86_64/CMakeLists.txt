@@ -13,6 +13,21 @@ add_startup_object(
 )
 
 add_startup_object(
+  start_static_pie
+  SRC
+  start.cpp
+  DEPENDS
+    libc.config.app_h
+    libc.src.__support.macros.attributes
+  COMPILE_OPTIONS
+    -fno-stack-protector
+    -fno-omit-frame-pointer
+    -ffreestanding
+    -fno-builtin
+    -DLIBC_STARTUP_STATIC_PIE
+)
+
+add_startup_object(
   irelative
   SRC
   irelative.cpp

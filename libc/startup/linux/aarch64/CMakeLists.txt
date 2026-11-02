@@ -10,6 +10,18 @@ add_startup_object(
 )
 
 add_startup_object(
+  start_static_pie
+  SRC
+  start.cpp
+  DEPENDS
+    libc.config.app_h
+  COMPILE_OPTIONS
+    -fno-omit-frame-pointer
+    -ffreestanding # To avoid compiler warnings about calling the main function.
+    -DLIBC_STARTUP_STATIC_PIE
+)
+
+add_startup_object(
   irelative
   SRC
   irelative.cpp

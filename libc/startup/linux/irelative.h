@@ -22,11 +22,13 @@ extern "C" {
 
 namespace LIBC_NAMESPACE_DECL {
 
-// Process IRELATIVE relocations (ifunc resolvers).
+// Process IRELATIVE relocations (ifunc resolvers): those from begin to end,
+// skipping relocations of any other type.
 // base is the load bias (actual load address − link-time address).  It is
 // intptr_t (signed) because it is a difference; it is negative if the binary
 // loaded below its link address. (unlikely but possible in principle)
-void apply_irelative_relocs(intptr_t base, unsigned long hwcap,
+void apply_irelative_relocs(intptr_t base, const ElfW(Rela) * begin,
+                            const ElfW(Rela) * end, unsigned long hwcap,
                             unsigned long hwcap2);
 
 } // namespace LIBC_NAMESPACE_DECL
