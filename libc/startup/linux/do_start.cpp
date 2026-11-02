@@ -33,6 +33,9 @@
 #include "src/unistd/environ.h"
 #include "startup/linux/gnu_property_section.h"
 #include "startup/linux/irelative.h"
+#ifdef LIBC_STARTUP_STATIC_PIE
+#include "startup/linux/relocate_static_pie.h"
+#endif
 #include <sys/syscall.h>
 
 extern "C" int main(int argc, char **argv, char **envp);
@@ -144,6 +147,9 @@ static Futex main_thread_clear_tid(1);
 static TLSDescriptor tls;
 
 [[noreturn]] void do_start() {
+#ifdef LIBC_STARTUP_STATIC_PIE
+  relocate_static_pie();
+#endif
   auto tid = syscall_impl<long>(SYS_gettid);
   if (tid <= 0)
     linux_syscalls::exit_group(1);
@@ -250,7 +256,36 @@ static TLSDescriptor tls;
   // Skips when no ifuncs are present in the binary.
   if (reinterpret_cast<uintptr_t>(__rela_iplt_start) !=
       reinterpret_cast<uintptr_t>(__rela_iplt_end))
-    apply_irelative_relocs(base, hwcap, hwcap2);
+    apply_irelative_relocs(base, __rela_iplt_start, __rela_iplt_end, hwcap,
+                           hwcap2);
+
+  // The linker does not define those symbols for a static PIE, where these
+  // relocations are among the others. Only a program without an interpreter
+  // has to look at them itself.
+  if (!has_interpreter && _DYNAMIC != nullptr) {
+    const ElfW(Rela) *rela = nullptr;
+    size_t rela_size = 0;
+    // With some options lld puts them with those of the PLT.
+    const ElfW(Rela) *plt_rela = nullptr;
+    size_t plt_rela_size = 0;
+    for (const ElfW(Dyn) *dyn = _DYNAMIC; dyn->d_tag != DT_NULL; ++dyn) {
+      if (dyn->d_tag == DT_RELA)
+        rela = reinterpret_cast<const ElfW(Rela) *>(base + dyn->d_un.d_ptr);
+      else if (dyn->d_tag == DT_RELASZ)
+        rela_size = dyn->d_un.d_val;
+      else if (dyn->d_tag == DT_JMPREL)
+        plt_rela = reinterpret_cast<const ElfW(Rela) *>(base + dyn->d_un.d_ptr);
+      else if (dyn->d_tag == DT_PLTRELSZ)
+        plt_rela_size = dyn->d_un.d_val;
+    }
+    if (rela != nullptr)
+      apply_irelative_relocs(base, rela, rela + rela_size / sizeof(ElfW(Rela)),
+                             hwcap, hwcap2);
+    if (plt_rela != nullptr)
+      apply_irelative_relocs(base, plt_rela,
+                             plt_rela + plt_rela_size / sizeof(ElfW(Rela)),
+                             hwcap, hwcap2);
+  }
 
   // A dynamically linked executable often has no thread local storage of its
   // own, because what it uses lives in libc.so instead. There is then no
