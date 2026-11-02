@@ -102,6 +102,47 @@ __llvm_libc_tlsdesc_weak:
 extern "C" void __llvm_libc_tlsdesc_static();
 extern "C" void __llvm_libc_tlsdesc_weak();
 
+#elif defined(LIBC_TARGET_ARCH_IS_ANY_RISCV)
+
+// A TLS descriptor is a function and an argument. Code reaching a thread
+// local through one loads the descriptor's address into a0, calls the function
+// with t0 as the link register, and adds what comes back in a0 to the thread
+// pointer. The function may change nothing but a0 and t0.
+//
+// For a module with a place in the static block the argument is already the
+// offset. The COMDAT group gives the loader and libc one copy each.
+asm(R"(
+  .pushsection .text.__llvm_libc_tlsdesc_static,"axG",@progbits,__llvm_libc_tlsdesc_static,comdat
+  .p2align 2
+  .weak __llvm_libc_tlsdesc_static
+  .hidden __llvm_libc_tlsdesc_static
+  .type __llvm_libc_tlsdesc_static, @function
+__llvm_libc_tlsdesc_static:
+  ld a0, 8(a0)
+  jr t0
+  .size __llvm_libc_tlsdesc_static, . - __llvm_libc_tlsdesc_static
+  .popsection
+)");
+
+// For a weak symbol nothing defines. What it returns takes the thread pointer
+// away again, which leaves the addend, so the address compares equal to null.
+asm(R"(
+  .pushsection .text.__llvm_libc_tlsdesc_weak,"axG",@progbits,__llvm_libc_tlsdesc_weak,comdat
+  .p2align 2
+  .weak __llvm_libc_tlsdesc_weak
+  .hidden __llvm_libc_tlsdesc_weak
+  .type __llvm_libc_tlsdesc_weak, @function
+__llvm_libc_tlsdesc_weak:
+  ld a0, 8(a0)
+  sub a0, a0, tp
+  jr t0
+  .size __llvm_libc_tlsdesc_weak, . - __llvm_libc_tlsdesc_weak
+  .popsection
+)");
+
+extern "C" void __llvm_libc_tlsdesc_static();
+extern "C" void __llvm_libc_tlsdesc_weak();
+
 #endif
 
 #endif // LLVM_LIBC_SRC___SUPPORT_ELF_TLSDESC_H
