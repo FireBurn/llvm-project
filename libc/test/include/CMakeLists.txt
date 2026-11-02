@@ -1,5 +1,17 @@
 add_libc_testsuite(libc-include-tests)
 
+if(LIBC_TARGET_ARCHITECTURE_IS_AARCH64)
+  add_libc_test(
+    android_aarch64_sigcontext_test
+    SUITE
+      libc-include-tests
+    SRCS
+      android_aarch64_sigcontext_test.cpp
+    DEPENDS
+      libc.include.llvm-libc-types.mcontext_t
+  )
+endif()
+
 add_libc_test(
   pwd_size_t_test
   SUITE
@@ -38,6 +50,16 @@ add_libc_test(
     link_dt_flags_1_bits_test.cpp
   DEPENDS
     libc.include.link
+)
+
+add_libc_test(
+  signal_ucontext_aarch64_test
+  SUITE
+    libc-include-tests
+  SRCS
+    signal_ucontext_aarch64_test.cpp
+  DEPENDS
+    libc.include.signal
 )
 
 add_libc_test(
