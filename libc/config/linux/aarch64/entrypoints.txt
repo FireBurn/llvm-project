@@ -419,6 +419,11 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.msg.msgrcv
     libc.src.sys.msg.msgsnd
 
+    # sys/pidfd.h entrypoints
+    libc.src.sys.pidfd.pidfd_getfd
+    libc.src.sys.pidfd.pidfd_open
+    libc.src.sys.pidfd.pidfd_send_signal
+
     # sys/quota.h entrypoints
     libc.src.sys.quota.quotactl
     libc.src.sys.quota.quotactl_fd
