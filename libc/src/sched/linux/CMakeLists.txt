@@ -84,6 +84,18 @@ add_entrypoint_object(
     libc.src.errno.errno
 )
 
+add_header_library(
+  cpu_set_count
+  HDRS
+    cpu_set_count.h
+  DEPENDS
+    libc.hdr.types.cpu_set_t
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.bit
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
 add_entrypoint_object(
   __sched_getcpucount
   SRCS
@@ -93,6 +105,7 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.types.cpu_set_t
     libc.hdr.types.size_t
+    .cpu_set_count
 )
 
 add_entrypoint_object(
