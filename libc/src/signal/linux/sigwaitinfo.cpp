@@ -20,6 +20,7 @@
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -30,7 +31,8 @@ LLVM_LIBC_FUNCTION(int, sigwaitinfo,
   // as sigwaitinfo behaviour, even if it was left unspecified by POSIX norm.
   // See in the notes section of:
   // https://man7.org/linux/man-pages/man2/rt_sigtimedwait.2.html
-  auto result = linux_syscalls::rt_sigtimedwait(set, info, nullptr);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::rt_sigtimedwait(set, info, nullptr); });
   if (!result.has_value()) {
     libc_errno = result.error();
     return -1;
