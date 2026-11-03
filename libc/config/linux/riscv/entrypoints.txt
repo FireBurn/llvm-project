@@ -498,6 +498,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.file.flock
 
     # sys/signalfd.h entrypoints
+    libc.src.sys.pidfd.pidfd_getfd
+    libc.src.sys.pidfd.pidfd_open
+    libc.src.sys.pidfd.pidfd_send_signal
     libc.src.sys.signalfd.signalfd
 
     libc.src.sys.fanotify.fanotify_init
