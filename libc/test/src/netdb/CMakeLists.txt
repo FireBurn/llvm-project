@@ -124,6 +124,11 @@ add_libc_test(
   SRCS
     gethostent_test.cpp
   DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.netdb_macros
+    libc.src.netdb.gethostbyname
+    libc.src.netdb.gethostbyname_r
+    libc.src.netdb.gethostent_r
     libc.hdr.fcntl_macros
     libc.hdr.sys_socket_macros
     libc.hdr.sys_stat_macros
@@ -183,5 +188,37 @@ add_libc_test(
     libc.src.netdb.getservbyname
     libc.src.netdb.getservbyport
     libc.src.netdb.getservent
+    libc.src.netdb.setservent
+)
+
+add_libc_test(
+  netdb_reentrant_test
+  SUITE
+    libc-netdb-tests
+  SRCS
+    netdb_reentrant_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.netdb_macros
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.struct_hostent
+    libc.hdr.types.struct_netent
+    libc.hdr.types.struct_protoent
+    libc.hdr.types.struct_servent
+    libc.src.netdb.endnetent
+    libc.src.netdb.endprotoent
+    libc.src.netdb.endservent
+    libc.src.netdb.gethostbyaddr_r
+    libc.src.netdb.gethostbyname2_r
+    libc.src.netdb.getnetbyaddr_r
+    libc.src.netdb.getnetbyname_r
+    libc.src.netdb.getnetent_r
+    libc.src.netdb.getprotobyname_r
+    libc.src.netdb.getprotobynumber_r
+    libc.src.netdb.getprotoent_r
+    libc.src.netdb.getservbyname
+    libc.src.netdb.getservent_r
+    libc.src.netdb.setnetent
+    libc.src.netdb.setprotoent
     libc.src.netdb.setservent
 )
