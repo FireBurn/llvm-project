@@ -208,6 +208,12 @@ functions:
     arguments:
       - type: pthread_attr_t *
       - type: size_t
+  - name: pthread_cancel
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: pthread_t
   - name: pthread_condattr_destroy
     return_type: int
     arguments:
@@ -513,6 +519,20 @@ functions:
     return_type: pthread_t
     arguments:
       - type: void
+  - name: pthread_setcancelstate
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: int *
+  - name: pthread_setcanceltype
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: int *
   - name: pthread_setname_np
     standards:
       - gnu
@@ -565,3 +585,9 @@ functions:
     arguments:
       - type: const pthread_t *__restrict
       - type: pthread_id_np_t *__restrict
+  - name: pthread_testcancel
+    standards:
+      - posix
+    return_type: void
+    arguments:
+      - type: void
