@@ -1591,6 +1591,17 @@ libc_function(
 )
 
 libc_function(
+    name = "gettid",
+    srcs = ["gettid.cpp"],
+    hdrs = ["gettid.h"],
+    deps = [
+        "//libc/hdr/types:pid_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/threads:identifier",
+    ],
+)
+
+libc_function(
     name = "alarm",
     srcs = ["linux/alarm.cpp"],
     hdrs = ["alarm.h"],
