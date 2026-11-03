@@ -102,6 +102,12 @@ functions:
     return_type: void
     arguments:
       - type: void
+  - name: endnetgrent
+    standards:
+      - gnu
+    return_type: void
+    arguments:
+      - type: void
   - name: endprotoent
     standards:
       - posix
@@ -272,6 +278,24 @@ functions:
       - type: size_t
       - type: struct netent **
       - type: int *
+  - name: getnetgrent
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: char **
+      - type: char **
+      - type: char **
+  - name: getnetgrent_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: char **
+      - type: char **
+      - type: char **
+      - type: char *
+      - type: size_t
   - name: getprotobyname
     standards:
       - posix
@@ -388,6 +412,15 @@ functions:
     return_type: const char *
     arguments:
       - type: int
+  - name: innetgr
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: const char *
+      - type: const char *
+      - type: const char *
   - name: sethostent
     standards:
       - posix
@@ -400,6 +433,12 @@ functions:
     return_type: void
     arguments:
       - type: int
+  - name: setnetgrent
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
   - name: setprotoent
     standards:
       - posix
