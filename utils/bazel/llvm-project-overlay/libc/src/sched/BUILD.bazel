@@ -221,6 +221,7 @@ libc_support_library(
     srcs = ["linux/sched_getcpucount.cpp"],
     hdrs = ["sched_getcpucount.h"],
     deps = [
+        ":cpu_set_count",
         "//libc/hdr/types:cpu_set_t",
         "//libc/hdr/types:size_t",
         "//libc/src/__support:common",
@@ -272,5 +273,17 @@ libc_function(
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:null_check",
+    ],
+)
+
+libc_support_library(
+    name = "cpu_set_count",
+    hdrs = ["linux/cpu_set_count.h"],
+    deps = [
+        "//libc/hdr/types:cpu_set_t",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/CPP:bit",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
     ],
 )
