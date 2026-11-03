@@ -1344,6 +1344,7 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
     libc.src.__support.macros.null_check
+    libc.src.__support.threads.stack_size
     libc.src.__support.threads.thread
     libc.src.__support.threads.thread_attributes
 )
