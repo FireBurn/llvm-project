@@ -11,6 +11,9 @@ add_object_library(
     libc.src.__support.CPP.span
     libc.src.__support.ctype_utils
     libc.src.__support.error_or
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
+    libc.src.__support.dynamic_buffer
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.pwd.field_tokenizer
@@ -90,9 +93,13 @@ add_entrypoint_object(
   HDRS
     getspnam.h
   DEPENDS
+    .shadow_r_utils
     .shadow_utils
     libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
     libc.src.__support.common
+    libc.src.__support.nss.lookup
+    libc.src.__support.dynamic_buffer
     libc.src.__support.macros.config
     libc.src.errno.errno
 )
@@ -122,10 +129,12 @@ add_entrypoint_object(
   DEPENDS
     .shadow_r_utils
     libc.hdr.errno_macros
-    libc.hdr.types.size_t
-    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.nss.lookup
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
 )
 
 add_object_library(
