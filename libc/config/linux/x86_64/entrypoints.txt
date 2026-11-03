@@ -2347,6 +2347,7 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       # netdb.h entrypoints
     libc.src.netdb.endhostent
     libc.src.netdb.endnetent
+    libc.src.netdb.endnetgrent
     libc.src.netdb.endprotoent
     libc.src.netdb.endservent
       libc.src.netdb.freeaddrinfo
@@ -2367,6 +2368,8 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
     libc.src.netdb.getnetbyname_r
     libc.src.netdb.getnetent
     libc.src.netdb.getnetent_r
+    libc.src.netdb.getnetgrent
+    libc.src.netdb.getnetgrent_r
     libc.src.netdb.getprotobyname
     libc.src.netdb.getprotobyname_r
     libc.src.netdb.getprotobynumber
@@ -2381,8 +2384,10 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
     libc.src.netdb.getservent_r
     libc.src.netdb.herror
     libc.src.netdb.hstrerror
+    libc.src.netdb.innetgr
     libc.src.netdb.sethostent
     libc.src.netdb.setnetent
+    libc.src.netdb.setnetgrent
     libc.src.netdb.setprotoent
     libc.src.netdb.setservent
 
