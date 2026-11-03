@@ -84,6 +84,37 @@ Status lookup(Database db, const char *function, Files files, Dns dns,
   return result;
 }
 
+// Asks every source in turn, for the lookups which add up what they all say,
+// such as the groups a user belongs to. A source that finds something does not
+// end the walk, and one that fails does only where its line says to. A module
+// without the function is handed to |other|, which may ask it in another way.
+template <typename Files, typename Dns, typename Module, typename Other>
+Status lookup_all(Database db, const char *function, Files files, Dns dns,
+                  Module module, Other other) {
+  Status result = UNAVAIL;
+  for (Source *source = const_cast<Source *>(sources(db)); source != nullptr;
+       source = source->next) {
+    Status status;
+    if (is_files(*source)) {
+      status = files();
+    } else if (is_dns(*source)) {
+      status = dns();
+    } else {
+      void *fn = service_function(*source, function);
+      status = fn != nullptr ? module(fn) : other(*source);
+    }
+    if (status == SUCCESS) {
+      result = SUCCESS;
+      continue;
+    }
+    if (result != SUCCESS)
+      result = status;
+    if (status == RETURN || source->action(status) == Action::RETURN)
+      break;
+  }
+  return result;
+}
+
 // Opens the enumeration of a module, which is told to keep the database open.
 LIBC_INLINE void open_module(void *setent) {
   reinterpret_cast<int (*)(int)>(setent)(1);
