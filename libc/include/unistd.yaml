@@ -428,6 +428,12 @@ functions:
       - type: int
       - type: char *const []
       - type: char *const []
+  - name: _Fork
+    standards:
+      - posix
+    return_type: pid_t
+    arguments:
+      - type: void
   - name: fpathconf
     standards:
       - posix
