@@ -20,6 +20,7 @@ libc_function(
     srcs = ["linux/waitpid.cpp"],
     hdrs = ["waitpid.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr:signal_macros",
         "//libc/hdr:sys_wait_macros",
         "//libc/hdr/types:pid_t",
@@ -30,6 +31,7 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:wait4",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
