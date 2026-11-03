@@ -13,6 +13,7 @@
 
 #include "src/pthread/pthread_getattr_np.h"
 #include "hdr/pthread_macros.h"
+#include "hdr/stdint_proxy.h"
 #include "hdr/sys_resource_macros.h"
 #include "hdr/types/pthread_attr_t.h"
 #include "hdr/types/pthread_t.h"
@@ -22,8 +23,11 @@
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/threads/stack_size.h"
 #include "src/__support/threads/thread.h"
 #include "src/__support/threads/thread_attributes.h"
+
+#include <linux/param.h> // For EXEC_PAGESIZE.
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -55,19 +59,14 @@ LLVM_LIBC_FUNCTION(int, pthread_getattr_np,
   // this to know where the stack ends, so the limit is what to report, and
   // the low address follows from it.
   if (attr->__stacksize == PTHREAD_STACK_DYNAMIC_NP) {
-    rlimit limit;
-    auto result = linux_syscalls::prlimit(0, RLIMIT_STACK, nullptr, &limit);
-    if (!result.has_value())
-      return static_cast<int>(result.error());
-
-    size_t room = limit.rlim_cur;
-    // Without a limit there is no low address to state, so a size is chosen
-    // that describes the stack rather than the whole of memory.
-    if (room == RLIM_INFINITY)
-      room = size_t(8) << 20;
+    // Without a limit there is no low address to state, and default_stacksize
+    // then gives a size that describes the stack rather than all of memory.
+    const uintptr_t top = reinterpret_cast<uintptr_t>(thread->attrib->stack);
+    size_t room = default_stacksize() & ~size_t(EXEC_PAGESIZE - 1);
+    if (room >= top)
+      room = top - EXEC_PAGESIZE;
     attr->__stacksize = room;
-    attr->__stack = reinterpret_cast<void *>(
-        reinterpret_cast<uintptr_t>(thread->attrib->stack) - room);
+    attr->__stack = reinterpret_cast<void *>(top - room);
   }
   return 0;
 }
