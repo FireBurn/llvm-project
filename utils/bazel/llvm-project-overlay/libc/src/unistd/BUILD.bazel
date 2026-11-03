@@ -72,6 +72,7 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:close",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -180,6 +181,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:fsync",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -454,6 +456,7 @@ libc_function(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr:unistd_macros",
         "//libc/hdr/types:off_t",
         "//libc/hdr/types:size_t",
@@ -463,6 +466,7 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:pread",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:sanitizer",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -476,6 +480,7 @@ libc_function(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr:unistd_macros",
         "//libc/hdr/types:off_t",
         "//libc/hdr/types:size_t",
@@ -484,6 +489,7 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:pwrite",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -501,6 +507,7 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:read",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:sanitizer",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -700,6 +707,7 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:write",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
