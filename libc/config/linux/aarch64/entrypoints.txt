@@ -1592,6 +1592,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.netinet.in6addr_loopback
 
     # pthread.h entrypoints
+    libc.src.compat.__fpclassifyf
     libc.src.compat.lfs64
     libc.src.compat.__libc_current_sigrtmax
     libc.src.compat.__libc_current_sigrtmin
@@ -1707,6 +1708,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.sched.__sched_andcpuset
     libc.src.sched.__sched_clrcpuset
     libc.src.sched.__sched_cpualloc
+    libc.src.compat.__sched_cpucount
     libc.src.sched.__sched_cpuequal
     libc.src.sched.__sched_cpufree
     libc.src.sched.__sched_getcpucount
