@@ -516,6 +516,12 @@ add_macro_header(
 )
 
 add_macro_header(
+  sys_reboot_macros
+  HDR
+    sys-reboot-macros.h
+)
+
+add_macro_header(
   stdio_ext_macros
   HDR
     stdio-ext-macros.h
