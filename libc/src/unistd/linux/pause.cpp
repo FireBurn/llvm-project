@@ -17,11 +17,13 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, pause, ()) {
-  ErrorOr<int> ret = linux_syscalls::ppoll(nullptr, 0, nullptr, nullptr);
+  ErrorOr<int> ret = internal::cancellable(
+      [&] { return linux_syscalls::ppoll(nullptr, 0, nullptr, nullptr); });
   if (!ret) {
     libc_errno = ret.error();
     return -1;
