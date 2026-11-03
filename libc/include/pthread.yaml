@@ -80,6 +80,7 @@ macros:
 types:
   - type_name: pthread_t
   - type_name: clockid_t
+  - type_name: pid_t
   - type_name: struct_timespec
   - type_name: pthread_once_t
   - type_name: pthread_mutex_t
@@ -361,6 +362,12 @@ functions:
       - type: pthread_t
       - type: void **__restrict
       - type: size_t *__restrict
+  - name: pthread_gettid_np
+    standards:
+      - gnu
+    return_type: pid_t
+    arguments:
+      - type: pthread_t
   - name: pthread_join
     return_type: int
     arguments:
