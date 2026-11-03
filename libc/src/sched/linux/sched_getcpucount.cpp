@@ -8,23 +8,31 @@
 
 #include "src/sched/sched_getcpucount.h"
 
-#include "src/__support/CPP/bit.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 
 #include "hdr/types/cpu_set_t.h"
 #include "hdr/types/size_t.h"
+#include "src/sched/linux/cpu_set_count.h"
 #include <stddef.h>
 
 namespace LIBC_NAMESPACE_DECL {
 
-LLVM_LIBC_FUNCTION(int, __sched_getcpucount,
-                   (size_t cpuset_size, const cpu_set_t *mask)) {
+namespace internal {
+
+int sched_getcpucount_impl(size_t cpuset_size, const cpu_set_t *mask) {
   int result = 0;
   for (size_t i = 0; i < cpuset_size / sizeof(long); ++i) {
     result += cpp::popcount(mask->__mask[i]);
   }
   return result;
+}
+
+} // namespace internal
+
+LLVM_LIBC_FUNCTION(int, __sched_getcpucount,
+                   (size_t cpuset_size, const cpu_set_t *mask)) {
+  return internal::cpu_set_count(cpuset_size, mask);
 }
 
 } // namespace LIBC_NAMESPACE_DECL
