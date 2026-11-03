@@ -374,6 +374,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sys.msg.msgrcv
     libc.src.sys.msg.msgsnd
 
+    # sys/reboot.h entrypoints
+    libc.src.sys.reboot.reboot
+
     # sys/signalfd.h entrypoints
     libc.src.sys.signalfd.signalfd
 
