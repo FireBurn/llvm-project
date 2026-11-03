@@ -164,6 +164,25 @@ add_entrypoint_object(
     libc.src.errno.errno
 )
 
+add_header_library(
+  group_merger
+  HDRS
+    group_merger.h
+  DEPENDS
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_group
+    libc.src.__support.CPP.span
+    libc.src.__support.CPP.string_view
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.nss.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.string_utils
+)
+
 add_object_library(
   grp_utils
   HDRS
@@ -193,6 +212,8 @@ add_object_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.optimization
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
     libc.src.__support.pwd.field_tokenizer
     libc.src.__support.pwd.flat_file_db
     libc.src.__support.str_to_integer
