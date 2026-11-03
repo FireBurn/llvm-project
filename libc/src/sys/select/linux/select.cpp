@@ -16,6 +16,7 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -45,8 +46,10 @@ LLVM_LIBC_FUNCTION(int, select,
     tsp = &ts;
   }
 
-  auto result = linux_syscalls::pselect6(nfds, read_set, write_set, error_set,
-                                         tsp, nullptr);
+  auto result = internal::cancellable([&] {
+    return linux_syscalls::pselect6(nfds, read_set, write_set, error_set, tsp,
+                                    nullptr);
+  });
   if (!result.has_value()) {
     libc_errno = result.error();
     return -1;
