@@ -642,6 +642,14 @@ endif()
   DEPENDS
     libc.include.signal
 )
+  sys_sem_semid_ds_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_sem_semid_ds_test.cpp
+  DEPENDS
+    libc.include.sys_sem
+)
   alloca_test
   SUITE
     libc-include-tests
