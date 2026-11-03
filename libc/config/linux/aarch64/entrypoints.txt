@@ -2094,6 +2094,9 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.libintl.ngettext_l
       libc.src.libintl.textdomain
 
+      # nss.h entrypoints
+      libc.src.nss.__nss_configure_lookup
+
       # netdb.h entrypoints
     libc.src.netdb.endhostent
     libc.src.netdb.endnetent
