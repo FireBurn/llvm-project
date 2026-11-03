@@ -264,6 +264,7 @@ add_libc_test(
     libc.include.signal
     libc.src.signal.raise
     libc.src.signal.sigfillset
+    libc.src.signal.sigismember
     libc.src.signal.sigprocmask
     libc.test.UnitTest.ErrnoSetterMatcher
 )
