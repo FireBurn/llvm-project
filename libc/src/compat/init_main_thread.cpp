@@ -29,6 +29,11 @@ namespace internal {
 static ThreadAttributes main_thread_attrib;
 
 int init_main_thread() {
+  // Read the stack limit now, while nothing forbids it: a process that puts
+  // itself in a sandbox before starting a thread would otherwise be killed
+  // when the first one asks.
+  init_default_stacksize();
+
   if (get_current_thread_attrib() != nullptr)
     return 0;
 
