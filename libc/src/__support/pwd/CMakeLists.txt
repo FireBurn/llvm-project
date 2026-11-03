@@ -26,3 +26,21 @@ add_header_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
 )
+
+add_header_library(
+  stream_entry
+  HDRS
+    stream_entry.h
+  DEPENDS
+    .flat_file_db
+    libc.hdr.errno_macros
+    libc.hdr.stdio_macros
+    libc.hdr.types.size_t
+    libc.src.__support.CPP.span
+    libc.src.__support.File.file
+    libc.src.__support.File.line_reader
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.error_or
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
