@@ -149,6 +149,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.sched.unshare
 
     # string.h entrypoints
+    libc.src.string.explicit_bzero
     libc.src.string.memccpy
     libc.src.string.memchr
     libc.src.string.memcmp
