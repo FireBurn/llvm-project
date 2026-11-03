@@ -123,6 +123,8 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil:linux_sigmask",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
+        "//libc/src/__support/threads:linux_setxid_signal",
         "//libc/src/errno:errno",
     ],
 )
@@ -381,6 +383,19 @@ libc_support_library(
 )
 
 libc_function(
+    name = "pthread_sigmask",
+    srcs = ["linux/pthread_sigmask.cpp"],
+    hdrs = ["pthread_sigmask.h"],
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:rt_sigprocmask",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:linux_setxid_signal",
+    ],
+)
+
+libc_function(
     name = "sigprocmask",
     srcs = ["linux/sigprocmask.cpp"],
     hdrs = ["sigprocmask.h"],
@@ -396,6 +411,7 @@ libc_function(
         "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:rt_sigprocmask",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:linux_setxid_signal",
         "//libc/src/errno:errno",
     ],
 )

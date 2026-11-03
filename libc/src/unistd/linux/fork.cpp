@@ -15,11 +15,13 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/fork_callbacks.h"
 #include "src/__support/threads/identifier.h"
+#include "src/__support/threads/linux/setxid.h"
 #include "src/__support/threads/robust_list.h"
 #include "src/__support/threads/tcb.h"
 #include "src/__support/threads/thread.h" // For thread self object
 
 #include "src/__support/libc_errno.h"
+#include "src/sys/single_threaded/__libc_single_threaded.h"
 #include <sys/syscall.h> // For syscall numbers.
 
 namespace LIBC_NAMESPACE_DECL {
@@ -53,6 +55,10 @@ ErrorOr<pid_t> fork_impl() {
     // the child process' self object with the new process' tid.
     pid_t child_tid = linux_syscalls::gettid();
     internal::force_set_tid(child_tid);
+    // Another thread may have held it, and that thread is not in the child.
+    thread_creation_lock.reset();
+    free_threads_after_fork();
+    __libc_single_threaded = 1;
     if (ThreadAttributes *attrib = get_current_thread_attrib())
       robust::reset_after_fork(attrib, static_cast<uint32_t>(parent_tid),
                                static_cast<uint32_t>(child_tid));
