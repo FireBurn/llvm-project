@@ -181,6 +181,21 @@ libc_function(
 )
 
 libc_function(
+    name = "sigsuspend",
+    srcs = ["linux/sigsuspend.cpp"],
+    hdrs = ["sigsuspend.h"],
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:rt_sigsuspend",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
     name = "sigtimedwait",
     srcs = ["linux/sigtimedwait.cpp"],
     hdrs = ["sigtimedwait.h"],
@@ -204,13 +219,15 @@ libc_function(
     srcs = ["linux/sigwaitinfo.cpp"],
     hdrs = ["sigwaitinfo.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:siginfo_t",
         "//libc/hdr/types:sigset_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:rt_sigtimedwait",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:null_check",
-        "//libc/src/__support:common",
-        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno:errno",
     ],
 )

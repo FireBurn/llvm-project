@@ -24,6 +24,10 @@
 #include "src/pthread/pthread_setcancelstate.h"
 #include "src/pthread/pthread_setcanceltype.h"
 #include "src/pthread/pthread_testcancel.h"
+#include "src/unistd/close.h"
+#include "src/unistd/pipe.h"
+#include "src/unistd/read.h"
+#include "src/unistd/write.h"
 #include "test/UnitTest/Test.h"
 
 #include <pthread.h>
@@ -43,14 +47,33 @@
 static LIBC_NAMESPACE::cpp::Atomic<int> cleanup_ran;
 static LIBC_NAMESPACE::cpp::Atomic<int> reached_loop;
 static LIBC_NAMESPACE::cpp::Atomic<int> past_the_end;
+static LIBC_NAMESPACE::cpp::Atomic<int> inner_ran;
+static LIBC_NAMESPACE::cpp::Atomic<int> outer_ran;
+static LIBC_NAMESPACE::cpp::Atomic<int> order;
+static int pipe_fds[2];
 
 static void reset() {
   cleanup_ran.store(0);
   reached_loop.store(0);
   past_the_end.store(0);
+  inner_ran.store(0);
+  outer_ran.store(0);
+  order.store(0);
 }
 
 static void note_cleanup(void *) { cleanup_ran.store(1); }
+static void note_inner(void *) { inner_ran.store(order.fetch_add(1) + 1); }
+static void note_outer(void *) { outer_ran.store(order.fetch_add(1) + 1); }
+
+// Waits on a pipe nothing writes to, which is where the request finds it.
+static void *blocked_in_read(void *) {
+  TEST_CLEANUP_PUSH(note_cleanup, nullptr);
+  char c;
+  LIBC_NAMESPACE::read(pipe_fds[0], &c, 1);
+  past_the_end.store(1);
+  TEST_CLEANUP_POP(0);
+  return reinterpret_cast<void *>(1);
+}
 
 // Never blocks, so only the point it asks for gives it a chance to stop.
 static void *asks_to_be_cancelled(void *) {
@@ -81,10 +104,27 @@ static void *refuses_for_a_while(void *) {
   return reinterpret_cast<void *>(1);
 }
 
+static void *nested_handlers(void *) {
+  TEST_CLEANUP_PUSH(note_outer, nullptr);
+  TEST_CLEANUP_PUSH(note_inner, nullptr);
+  char c;
+  LIBC_NAMESPACE::read(pipe_fds[0], &c, 1);
+  TEST_CLEANUP_POP(0);
+  TEST_CLEANUP_POP(0);
+  return reinterpret_cast<void *>(1);
+}
+
 static void *pops_its_own_handler(void *) {
   TEST_CLEANUP_PUSH(note_cleanup, nullptr);
   TEST_CLEANUP_POP(1);
   return reinterpret_cast<void *>(7);
+}
+
+static void *blocked_in_join(void *target) {
+  reached_loop.store(1);
+  LIBC_NAMESPACE::pthread_join(*static_cast<pthread_t *>(target), nullptr);
+  past_the_end.store(1);
+  return reinterpret_cast<void *>(1);
 }
 
 // Cancels the thread once it has had a chance to get where it is going.
@@ -96,6 +136,24 @@ static void *cancel_after_it_starts(pthread_t thread,
   void *result = nullptr;
   LIBC_NAMESPACE::pthread_join(thread, &result);
   return result;
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsAThreadBlockedInARead) {
+  reset();
+  ASSERT_EQ(LIBC_NAMESPACE::pipe(pipe_fds), 0);
+  pthread_t thread;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, blocked_in_read,
+                                           nullptr),
+            0);
+  // Nothing is written, so the thread is in the read until it is cancelled.
+  LIBC_NAMESPACE::pthread_cancel(thread);
+  void *result = nullptr;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+  EXPECT_EQ(result, PTHREAD_CANCELED);
+  EXPECT_EQ(cleanup_ran.load(), 1);
+  EXPECT_EQ(past_the_end.load(), 0);
+  LIBC_NAMESPACE::close(pipe_fds[0]);
+  LIBC_NAMESPACE::close(pipe_fds[1]);
 }
 
 TEST(LlvmLibcPthreadCancelTest, TestCancelIsACancellationPoint) {
@@ -126,6 +184,23 @@ TEST(LlvmLibcPthreadCancelTest, ARequestWaitsWhileCancellationIsOff) {
   EXPECT_EQ(reached_loop.load(), 1);
   EXPECT_EQ(past_the_end.load(), 0);
   EXPECT_EQ(result, PTHREAD_CANCELED);
+}
+
+TEST(LlvmLibcPthreadCancelTest, HandlersRunInnermostFirst) {
+  reset();
+  ASSERT_EQ(LIBC_NAMESPACE::pipe(pipe_fds), 0);
+  pthread_t thread;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, nested_handlers,
+                                           nullptr),
+            0);
+  LIBC_NAMESPACE::pthread_cancel(thread);
+  void *result = nullptr;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+  EXPECT_EQ(result, PTHREAD_CANCELED);
+  EXPECT_EQ(inner_ran.load(), 1);
+  EXPECT_EQ(outer_ran.load(), 2);
+  LIBC_NAMESPACE::close(pipe_fds[0]);
+  LIBC_NAMESPACE::close(pipe_fds[1]);
 }
 
 TEST(LlvmLibcPthreadCancelTest, PopRunsTheHandlerWithoutCancelling) {
@@ -164,6 +239,65 @@ TEST(LlvmLibcPthreadCancelTest, StateAndTypeReportWhatTheyReplaced) {
       LIBC_NAMESPACE::pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &previous),
       0);
   EXPECT_EQ(previous, PTHREAD_CANCEL_ASYNCHRONOUS);
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsAThreadBlockedInAJoin) {
+  reset();
+  ASSERT_EQ(LIBC_NAMESPACE::pipe(pipe_fds), 0);
+  pthread_t target;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&target, nullptr, blocked_in_read,
+                                           nullptr),
+            0);
+  pthread_t joiner;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&joiner, nullptr, blocked_in_join,
+                                           &target),
+            0);
+  EXPECT_EQ(cancel_after_it_starts(joiner, reached_loop), PTHREAD_CANCELED);
+  // The joiner gave up its claim, so the thread can still be joined.
+  EXPECT_EQ(cleanup_ran.load(), 0);
+  EXPECT_EQ(LIBC_NAMESPACE::pthread_cancel(target), 0);
+  void *result = nullptr;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_join(target, &result), 0);
+  EXPECT_EQ(result, PTHREAD_CANCELED);
+  LIBC_NAMESPACE::close(pipe_fds[0]);
+  LIBC_NAMESPACE::close(pipe_fds[1]);
+}
+
+TEST(LlvmLibcPthreadCancelTest, AFinishedThreadCanBeCancelled) {
+  reset();
+  pthread_t thread;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr,
+                                           pops_its_own_handler, nullptr),
+            0);
+  while (cleanup_ran.load() == 0)
+    ;
+  // Every one of these is good, whether or not the thread has gone yet.
+  for (int i = 0; i < 1000; ++i)
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_cancel(thread), 0);
+  void *result = nullptr;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+  EXPECT_EQ(result, reinterpret_cast<void *>(7));
+}
+
+// The request comes at every point from before the thread starts to when it is
+// blocked. One that is missed leaves the join waiting for good.
+TEST(LlvmLibcPthreadCancelTest, ARequestIsNotMissedOnTheWayIntoACall) {
+  ASSERT_EQ(LIBC_NAMESPACE::pipe(pipe_fds), 0);
+  for (int i = 0; i < 2000; ++i) {
+    reset();
+    pthread_t thread;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, blocked_in_read,
+                                             nullptr),
+              0);
+    for (volatile int spin = 0; spin < i * 20; spin = spin + 1)
+      ;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_cancel(thread), 0);
+    void *result = nullptr;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+    ASSERT_EQ(result, PTHREAD_CANCELED);
+  }
+  LIBC_NAMESPACE::close(pipe_fds[0]);
+  LIBC_NAMESPACE::close(pipe_fds[1]);
 }
 
 // A stack from the caller may hold anything. None of it is a request.
