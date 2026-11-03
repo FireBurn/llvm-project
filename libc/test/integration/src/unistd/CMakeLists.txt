@@ -53,6 +53,42 @@ add_integration_test(
 )
 
 add_integration_test(
+  setxid_test
+  SUITE
+    libc-unistd-integration-tests
+  SRCS
+    setxid_test.cpp
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.include.pthread
+    libc.include.signal
+    libc.include.sys_syscall
+    libc.include.sys_wait
+    libc.src.__support.CPP.atomic
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.threads.linux.setxid
+    libc.src.pthread.pthread_create
+    libc.src.pthread.pthread_exit
+    libc.src.pthread.pthread_join
+    libc.src.signal.kill
+    libc.src.signal.pthread_kill
+    libc.src.signal.pthread_sigmask
+    libc.src.signal.sigdelset
+    libc.src.signal.sigfillset
+    libc.src.signal.signal
+    libc.src.signal.sigsuspend
+    libc.src.sys.wait.waitpid
+    libc.src.time.nanosleep
+    libc.src.unistd._exit
+    libc.src.unistd.alarm
+    libc.src.unistd.fork
+    libc.src.unistd.geteuid
+    libc.src.unistd.setresgid
+    libc.src.unistd.setresuid
+    libc.src.unistd.setreuid
+)
+
+add_integration_test(
   fork_test
   SUITE
     libc-unistd-integration-tests
