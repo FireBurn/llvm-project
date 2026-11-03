@@ -14,6 +14,7 @@
 #ifndef LLVM_LIBC_SRC_NETDB_HOSTENT_STORAGE_H
 #define LLVM_LIBC_SRC_NETDB_HOSTENT_STORAGE_H
 
+#include "hdr/types/socklen_t.h"
 #include "hdr/types/struct_hostent.h"
 #include "src/__support/macros/config.h"
 #include "src/netdb/resolv/lookup.h"
@@ -41,6 +42,10 @@ HostentStorage &hostent_storage();
 // there is none, the result is null and |error| is a value of h_errno.
 struct hostent *fill_hostent(const char *name, int family,
                              HostentStorage &storage, int &error);
+
+struct hostent *fill_hostent_by_address(const void *addr, socklen_t len,
+                                        int type, HostentStorage &storage,
+                                        int &error);
 
 } // namespace netdb
 } // namespace LIBC_NAMESPACE_DECL
