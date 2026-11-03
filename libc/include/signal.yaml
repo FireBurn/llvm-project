@@ -213,3 +213,11 @@ functions:
     arguments:
       - type: pthread_t
       - type: int
+  - name: tgkill
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: pid_t
+      - type: pid_t
+      - type: int
