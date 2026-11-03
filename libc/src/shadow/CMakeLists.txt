@@ -1,0 +1,272 @@
+add_object_library(
+  shadow_utils
+  SRCS
+    shadow_utils.cpp
+  HDRS
+    shadow_utils.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
+    libc.src.__support.ctype_utils
+    libc.src.__support.error_or
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.pwd.field_tokenizer
+    libc.src.__support.pwd.flat_file_db
+    libc.src.__support.str_to_integer
+)
+
+add_header_library(
+  shadow_r_utils
+  HDRS
+    shadow_r_utils.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.pwd.flat_file_db
+)
+
+add_header_library(
+  pwdlock
+  HDRS
+    pwdlock.h
+  DEPENDS
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.threads.mutex
+)
+
+add_entrypoint_object(
+  setspent
+  SRCS
+    setspent.cpp
+  HDRS
+    setspent.h
+  DEPENDS
+    .shadow_utils
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  endspent
+  SRCS
+    endspent.cpp
+  HDRS
+    endspent.h
+  DEPENDS
+    .shadow_utils
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  getspent
+  SRCS
+    getspent.cpp
+  HDRS
+    getspent.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  getspnam
+  SRCS
+    getspnam.cpp
+  HDRS
+    getspnam.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  getspent_r
+  SRCS
+    getspent_r.cpp
+  HDRS
+    getspent_r.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  getspnam_r
+  SRCS
+    getspnam_r.cpp
+  HDRS
+    getspnam_r.h
+  DEPENDS
+    .shadow_r_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_object_library(
+  sgetspent_r_impl
+  SRCS
+    sgetspent_r_impl.cpp
+  HDRS
+    sgetspent_r_impl.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.string_utils
+)
+
+add_entrypoint_object(
+  sgetspent_r
+  SRCS
+    sgetspent_r.cpp
+  HDRS
+    sgetspent_r.h
+  DEPENDS
+    .sgetspent_r_impl
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  sgetspent
+  SRCS
+    sgetspent.cpp
+  HDRS
+    sgetspent.h
+  DEPENDS
+    .sgetspent_r_impl
+    .shadow_utils
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  fgetspent_r
+  SRCS
+    fgetspent_r.cpp
+  HDRS
+    fgetspent_r.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.errno_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_spwd
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.File.file
+    libc.src.__support.pwd.stream_entry
+)
+
+add_entrypoint_object(
+  fgetspent
+  SRCS
+    fgetspent.cpp
+  HDRS
+    fgetspent.h
+  DEPENDS
+    .shadow_utils
+    libc.hdr.types.FILE
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.hdr.errno_macros
+    libc.src.__support.File.file
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.macros.attributes
+    libc.src.__support.pwd.stream_entry
+)
+
+add_entrypoint_object(
+  putspent
+  SRCS
+    putspent.cpp
+  HDRS
+    putspent.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.FILE
+    libc.hdr.types.struct_spwd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+    libc.src.__support.File.file
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
+    libc.src.stdio.generic.stream_printf
+)
+
+add_entrypoint_object(
+  lckpwdf
+  SRCS
+    lckpwdf.cpp
+  HDRS
+    lckpwdf.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_timespec
+    libc.src.__support.CPP.mutex
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fcntl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.nanosleep
+    libc.src.__support.OSUtil.linux.syscall_wrappers.openat
+    .pwdlock
+    libc.hdr.fcntl_macros
+    libc.hdr.stdio_macros
+    libc.hdr.types.struct_flock
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  ulckpwdf
+  SRCS
+    ulckpwdf.cpp
+  HDRS
+    ulckpwdf.h
+  DEPENDS
+    libc.src.__support.CPP.mutex
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    .pwdlock
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
