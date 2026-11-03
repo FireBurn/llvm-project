@@ -217,6 +217,19 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  explicit_bzero
+  SRCS
+    explicit_bzero.cpp
+  HDRS
+    explicit_bzero.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_bzero
+)
+
+add_entrypoint_object(
   strdup
   SRCS
     strdup.cpp
