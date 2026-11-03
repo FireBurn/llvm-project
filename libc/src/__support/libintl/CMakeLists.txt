@@ -7,3 +7,15 @@ add_header_library(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_header_library(
+  catalog
+  HDRS
+    catalog.h
+  DEPENDS
+    .plural
+    libc.hdr.stdint_proxy
+    libc.src.__support.CPP.string_view
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
