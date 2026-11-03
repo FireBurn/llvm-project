@@ -196,6 +196,17 @@ libc_function(
     ],
 )
 
+libc_support_library(
+    name = "signal_names",
+    hdrs = ["signal_names.h"],
+    deps = [
+        "//libc/hdr:signal_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_function(
     name = "pthread_sigqueue",
     srcs = ["linux/pthread_sigqueue.cpp"],
@@ -214,6 +225,22 @@ libc_function(
         "//libc/src/__support/macros:null_check",
         "//libc/src/__support/threads:thread",
         "//libc/src/__support/threads:thread_headers",
+    ],
+)
+
+libc_function(
+    name = "sig2str",
+    srcs = ["sig2str.cpp"],
+    hdrs = ["sig2str.h"],
+    deps = [
+        ":signal_names",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support:integer_to_string",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+        "//libc/src/string/memory_utils:memory_utils",
     ],
 )
 
@@ -387,6 +414,20 @@ libc_function(
         "//libc/src/__support/macros:null_check",
         "//libc/src/__support/threads:cancel",
         "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "str2sig",
+    srcs = ["str2sig.cpp"],
+    hdrs = ["str2sig.h"],
+    deps = [
+        ":signal_names",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
     ],
 )
 
