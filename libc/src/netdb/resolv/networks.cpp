@@ -18,6 +18,8 @@
 #include "src/__support/ctype_utils.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/nss/dispatch.h"
+#include "src/__support/nss/lookup.h"
 #include "src/netdb/resolv/file_lines.h"
 #include "src/string/memory_utils/inline_memcpy.h"
 
@@ -29,6 +31,7 @@ static constexpr const char *NETWORKS_PATH = "/etc/networks";
 // Where the enumeration has got to. setnetent asks for the file to be held
 // open across lookups, which is what the enumeration records.
 LIBC_CONSTINIT static LIBC_THREAD_LOCAL Enumeration enumeration;
+static LIBC_THREAD_LOCAL nss::Cursor cursor;
 
 static char *keep(cpp::string_view field, NetStorage &storage) {
   if (storage.used + field.size() + 1 > NetStorage::POOL_SIZE)
@@ -122,9 +125,15 @@ static bool names_match(const NetStorage &storage, const char *name) {
   return false;
 }
 
-struct netent *net_by_name(const char *name, NetStorage &storage) {
-  if (name == nullptr)
-    return nullptr;
+// What a module put in the storage, as the answer. Their functions take a
+// second place to put an error number, for the resolver.
+static nss::Status offered(nss::Status status, const NetStorage &storage) {
+  if (status != nss::SUCCESS)
+    return status;
+  return storage.entry.n_name != nullptr ? nss::SUCCESS : nss::NOTFOUND;
+}
+
+static struct netent *file_net_by_name(const char *name, NetStorage &storage) {
   FileLines reader;
   if (!reader.open(NETWORKS_PATH))
     return nullptr;
@@ -137,7 +146,8 @@ struct netent *net_by_name(const char *name, NetStorage &storage) {
   return found;
 }
 
-struct netent *net_by_addr(uint32_t net, int type, NetStorage &storage) {
+static struct netent *file_net_by_addr(uint32_t net, int type,
+                                       NetStorage &storage) {
   if (type != AF_INET)
     return nullptr;
   FileLines reader;
@@ -152,18 +162,83 @@ struct netent *net_by_addr(uint32_t net, int type, NetStorage &storage) {
   return found;
 }
 
+struct netent *net_by_name(const char *name, NetStorage &storage) {
+  if (name == nullptr)
+    return nullptr;
+  auto status = nss::lookup(
+      nss::NETWORKS, "getnetbyname_r",
+      [&] {
+        return file_net_by_name(name, storage) != nullptr ? nss::SUCCESS
+                                                          : nss::NOTFOUND;
+      },
+      [] { return nss::UNAVAIL; },
+      [&](void *fn) {
+        using Fn = int (*)(const char *, struct netent *, char *, size_t, int *,
+                           int *);
+        int error = 0;
+        int host_error = 0;
+        storage.entry.n_name = nullptr;
+        return offered(static_cast<nss::Status>(reinterpret_cast<Fn>(fn)(
+                           name, &storage.entry, storage.pool,
+                           NetStorage::POOL_SIZE, &error, &host_error)),
+                       storage);
+      });
+  return status == nss::SUCCESS ? &storage.entry : nullptr;
+}
+
+struct netent *net_by_addr(uint32_t net, int type, NetStorage &storage) {
+  auto status = nss::lookup(
+      nss::NETWORKS, "getnetbyaddr_r",
+      [&] {
+        return file_net_by_addr(net, type, storage) != nullptr ? nss::SUCCESS
+                                                               : nss::NOTFOUND;
+      },
+      [] { return nss::UNAVAIL; },
+      [&](void *fn) {
+        using Fn = int (*)(uint32_t, int, struct netent *, char *, size_t,
+                           int *, int *);
+        int error = 0;
+        int host_error = 0;
+        storage.entry.n_name = nullptr;
+        return offered(static_cast<nss::Status>(reinterpret_cast<Fn>(fn)(
+                           net, type, &storage.entry, storage.pool,
+                           NetStorage::POOL_SIZE, &error, &host_error)),
+                       storage);
+      });
+  return status == nss::SUCCESS ? &storage.entry : nullptr;
+}
+
 void rewind_networks(bool stay_open) {
+  nss::reset(cursor, "endnetent");
   enumeration.rewind(NETWORKS_PATH, stay_open);
 }
 
-void stop_networks() { enumeration.stop(); }
+void stop_networks() {
+  nss::reset(cursor, "endnetent");
+  enumeration.stop();
+}
 
 struct netent *next_network(NetStorage &storage) {
-  char line[512];
-  while (enumeration.next(NETWORKS_PATH, line, sizeof(line)))
-    if (parse(line, storage))
-      return &storage.entry;
-  return nullptr;
+  auto status = nss::next_entry(
+      cursor, nss::NETWORKS, "setnetent", "getnetent_r", "endnetent",
+      [&] {
+        char line[512];
+        while (enumeration.next(NETWORKS_PATH, line, sizeof(line)))
+          if (parse(line, storage))
+            return nss::SUCCESS;
+        return nss::NOTFOUND;
+      },
+      [&](void *fn) {
+        using Fn = int (*)(struct netent *, char *, size_t, int *, int *);
+        int error = 0;
+        int host_error = 0;
+        storage.entry.n_name = nullptr;
+        return offered(static_cast<nss::Status>(reinterpret_cast<Fn>(fn)(
+                           &storage.entry, storage.pool, NetStorage::POOL_SIZE,
+                           &error, &host_error)),
+                       storage);
+      });
+  return status == nss::SUCCESS ? &storage.entry : nullptr;
 }
 
 } // namespace resolv
