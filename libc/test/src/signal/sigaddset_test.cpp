@@ -27,6 +27,13 @@ TEST(LlvmLibcSignalTest, SigaddsetInvalid) {
   // On Darwin, NSIG is one greater than the highest valid signal number.
   EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, NSIG), Fails(EINVAL));
   EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, NSIG - 1), Succeeds());
+
+#ifdef __linux__
+  // The library uses the ones below SIGRTMIN.
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN - 1), Fails(EINVAL));
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN - 2), Fails(EINVAL));
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN), Succeeds());
+#endif
 #else
   // This doesn't use NSIG because LIBC_NAMESPACE::sigaddset error checking is
   // against sizeof(sigset_t) not NSIG.
