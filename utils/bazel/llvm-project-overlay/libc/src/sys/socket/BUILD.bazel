@@ -20,6 +20,7 @@ libc_function(
     srcs = ["linux/accept.cpp"],
     hdrs = ["accept.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:struct_sockaddr",
         "//libc/src/__support:common",
@@ -27,6 +28,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:accept",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -68,6 +70,7 @@ libc_function(
     srcs = ["linux/connect.cpp"],
     hdrs = ["connect.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:struct_sockaddr",
         "//libc/src/__support:common",
@@ -75,6 +78,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:connect",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -145,6 +149,7 @@ libc_function(
     srcs = ["linux/recv.cpp"],
     hdrs = ["recv.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:size_t",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:ssize_t",
@@ -155,6 +160,7 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:recvfrom",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:sanitizer",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -164,6 +170,7 @@ libc_function(
     srcs = ["linux/recvfrom.cpp"],
     hdrs = ["recvfrom.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:ssize_t",
         "//libc/hdr/types:struct_sockaddr",
@@ -173,6 +180,7 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:recvfrom",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:sanitizer",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -198,6 +206,7 @@ libc_function(
     srcs = ["linux/recvmsg.cpp"],
     hdrs = ["recvmsg.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:ssize_t",
         "//libc/hdr/types:struct_msghdr",
         "//libc/src/__support:common",
@@ -206,6 +215,7 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:recvmsg",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:sanitizer",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -215,6 +225,7 @@ libc_function(
     srcs = ["linux/send.cpp"],
     hdrs = ["send.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:size_t",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:ssize_t",
@@ -224,6 +235,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:sendto",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -248,6 +260,7 @@ libc_function(
     srcs = ["linux/sendmsg.cpp"],
     hdrs = ["sendmsg.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:ssize_t",
         "//libc/hdr/types:struct_msghdr",
         "//libc/src/__support:common",
@@ -255,6 +268,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:sendmsg",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
@@ -264,6 +278,7 @@ libc_function(
     srcs = ["linux/sendto.cpp"],
     hdrs = ["sendto.h"],
     deps = [
+        "//libc/hdr:errno_macros",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:ssize_t",
         "//libc/hdr/types:struct_sockaddr",
@@ -272,6 +287,7 @@ libc_function(
         "//libc/src/__support/OSUtil:syscall",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:sendto",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
         "//libc/src/errno",
     ],
 )
