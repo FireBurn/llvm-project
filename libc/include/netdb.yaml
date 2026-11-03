@@ -143,6 +143,19 @@ functions:
       - type: const void *
       - type: socklen_t
       - type: int
+  - name: gethostbyaddr_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const void *
+      - type: socklen_t
+      - type: int
+      - type: struct hostent *
+      - type: char *
+      - type: size_t
+      - type: struct hostent **
+      - type: int *
   - name: gethostbyname
     standards:
       - posix
@@ -156,12 +169,45 @@ functions:
     arguments:
       - type: const char *
       - type: int
+  - name: gethostbyname2_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: int
+      - type: struct hostent *
+      - type: char *
+      - type: size_t
+      - type: struct hostent **
+      - type: int *
+  - name: gethostbyname_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: struct hostent *
+      - type: char *
+      - type: size_t
+      - type: struct hostent **
+      - type: int *
   - name: gethostent
     standards:
       - posix
     return_type: struct hostent *
     arguments:
       - type: void
+  - name: gethostent_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct hostent *
+      - type: char *
+      - type: size_t
+      - type: struct hostent **
+      - type: int *
   - name: getnameinfo
     standards:
       - posix
@@ -181,36 +227,98 @@ functions:
     arguments:
       - type: uint32_t
       - type: int
+  - name: getnetbyaddr_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: uint32_t
+      - type: int
+      - type: struct netent *
+      - type: char *
+      - type: size_t
+      - type: struct netent **
+      - type: int *
   - name: getnetbyname
     standards:
       - posix
     return_type: struct netent *
     arguments:
       - type: const char *
+  - name: getnetbyname_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: struct netent *
+      - type: char *
+      - type: size_t
+      - type: struct netent **
+      - type: int *
   - name: getnetent
     standards:
       - posix
     return_type: struct netent *
     arguments:
       - type: void
+  - name: getnetent_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct netent *
+      - type: char *
+      - type: size_t
+      - type: struct netent **
+      - type: int *
   - name: getprotobyname
     standards:
       - posix
     return_type: struct protoent *
     arguments:
       - type: const char *
+  - name: getprotobyname_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: struct protoent *
+      - type: char *
+      - type: size_t
+      - type: struct protoent **
   - name: getprotobynumber
     standards:
       - posix
     return_type: struct protoent *
     arguments:
       - type: int
+  - name: getprotobynumber_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: int
+      - type: struct protoent *
+      - type: char *
+      - type: size_t
+      - type: struct protoent **
   - name: getprotoent
     standards:
       - posix
     return_type: struct protoent *
     arguments:
       - type: void
+  - name: getprotoent_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct protoent *
+      - type: char *
+      - type: size_t
+      - type: struct protoent **
   - name: getservbyname
     standards:
       - posix
@@ -253,6 +361,15 @@ functions:
     return_type: struct servent *
     arguments:
       - type: void
+  - name: getservent_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct servent *
+      - type: char *
+      - type: size_t
+      - type: struct servent **
   - name: __h_errno_location
     standards:
       - gnu
