@@ -168,6 +168,12 @@ functions:
     arguments:
       - type: double[]
       - type: int
+  - name: getprogname
+    standards:
+      - bsd
+    return_type: const char *
+    arguments:
+      - type: void
   - name: getsubopt
     standards:
       - posix
@@ -425,6 +431,12 @@ functions:
       - type: const char *
       - type: const char *
       - type: int
+  - name: setprogname
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: const char *
   - name: setstate
     standards:
       - posix
