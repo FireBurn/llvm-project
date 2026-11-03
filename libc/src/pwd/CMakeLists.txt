@@ -207,3 +207,22 @@ add_entrypoint_object(
     libc.src.__support.macros.attributes
     libc.src.__support.pwd.stream_entry
 )
+
+add_entrypoint_object(
+  fgetpwent_r
+  SRCS
+    fgetpwent_r.cpp
+  HDRS
+    fgetpwent_r.h
+  DEPENDS
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_passwd
+    libc.src.__support.CPP.span
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.macros.null_check
+    libc.src.pwd.pwd_utils
+    libc.src.__support.File.file
+    libc.src.__support.pwd.stream_entry
+)
