@@ -1777,21 +1777,32 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.netdb.endprotoent
     libc.src.netdb.endservent
     libc.src.netdb.gethostbyaddr
+    libc.src.netdb.gethostbyaddr_r
     libc.src.netdb.gethostbyname
     libc.src.netdb.gethostbyname2
+    libc.src.netdb.gethostbyname2_r
+    libc.src.netdb.gethostbyname_r
     libc.src.netdb.gethostent
+    libc.src.netdb.gethostent_r
     libc.src.netdb.getnameinfo
     libc.src.netdb.getnetbyaddr
+    libc.src.netdb.getnetbyaddr_r
     libc.src.netdb.getnetbyname
+    libc.src.netdb.getnetbyname_r
     libc.src.netdb.getnetent
+    libc.src.netdb.getnetent_r
     libc.src.netdb.getprotobyname
+    libc.src.netdb.getprotobyname_r
     libc.src.netdb.getprotobynumber
+    libc.src.netdb.getprotobynumber_r
     libc.src.netdb.getprotoent
+    libc.src.netdb.getprotoent_r
     libc.src.netdb.getservbyname
     libc.src.netdb.getservbyname_r
     libc.src.netdb.getservbyport
     libc.src.netdb.getservbyport_r
     libc.src.netdb.getservent
+    libc.src.netdb.getservent_r
     libc.src.netdb.herror
     libc.src.netdb.hstrerror
     libc.src.netdb.sethostent

@@ -11,7 +11,9 @@
 ///
 //===----------------------------------------------------------------------===//
 
+#include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
+#include "hdr/netdb_macros.h"
 #include "hdr/sys_socket_macros.h"
 #include "hdr/sys_stat_macros.h"
 #include "hdr/types/ssize_t.h"
@@ -19,7 +21,10 @@
 #include "src/__support/CPP/string_view.h"
 #include "src/fcntl/open.h"
 #include "src/netdb/endhostent.h"
+#include "src/netdb/gethostbyname.h"
+#include "src/netdb/gethostbyname_r.h"
 #include "src/netdb/gethostent.h"
+#include "src/netdb/gethostent_r.h"
 #include "src/netdb/resolv/hosts.h"
 #include "src/netdb/sethostent.h"
 #include "src/stdio/remove.h"
@@ -101,4 +106,51 @@ TEST_F(LlvmLibcGetHostEntTest, TheEndStaysReachedUntilAskedToStartAgain) {
 TEST_F(LlvmLibcGetHostEntTest, EndingWithoutStartingIsHarmless) {
   LIBC_NAMESPACE::endhostent();
   LIBC_NAMESPACE::endhostent();
+}
+
+TEST_F(LlvmLibcGetHostEntTest, AnEntryThatDoesNotFitIsReadAgain) {
+  LIBC_NAMESPACE::sethostent(0);
+  struct hostent host;
+  struct hostent *result = &host;
+  char small[4];
+  char large[1024];
+  int error = 0;
+  EXPECT_EQ(LIBC_NAMESPACE::gethostent_r(&host, small, sizeof(small), &result,
+                                         &error),
+            ERANGE);
+  EXPECT_TRUE(result == nullptr);
+  EXPECT_EQ(error, NETDB_INTERNAL);
+  EXPECT_EQ(LIBC_NAMESPACE::gethostent_r(&host, large, sizeof(large), &result,
+                                         &error),
+            0);
+  EXPECT_TRUE(is_entry(result, "first", 192, 7));
+  EXPECT_EQ(error, 0);
+
+  // Starting again forgets it.
+  EXPECT_EQ(LIBC_NAMESPACE::gethostent_r(&host, small, sizeof(small), &result,
+                                         &error),
+            ERANGE);
+  LIBC_NAMESPACE::sethostent(0);
+  EXPECT_TRUE(is_entry(LIBC_NAMESPACE::gethostent(), "first", 192, 7));
+}
+
+TEST_F(LlvmLibcGetHostEntTest, ReentrantLookupsLeaveTheOtherAnswerAlone) {
+  struct hostent *kept = LIBC_NAMESPACE::gethostbyname("192.0.2.1");
+  ASSERT_TRUE(is_entry(kept, "192.0.2.1", 192, 1));
+  struct hostent host;
+  struct hostent *result = nullptr;
+  char buffer[1024];
+  int error = 0;
+  ASSERT_EQ(LIBC_NAMESPACE::gethostbyname_r("192.0.2.2", &host, buffer,
+                                            sizeof(buffer), &result, &error),
+            0);
+  EXPECT_TRUE(is_entry(result, "192.0.2.2", 192, 2));
+  EXPECT_TRUE(is_entry(kept, "192.0.2.1", 192, 1));
+
+  // Not finding a host is not an error of the function.
+  EXPECT_EQ(LIBC_NAMESPACE::gethostbyname_r(nullptr, &host, buffer,
+                                            sizeof(buffer), &result, &error),
+            0);
+  EXPECT_TRUE(result == nullptr);
+  EXPECT_EQ(error, HOST_NOT_FOUND);
 }
