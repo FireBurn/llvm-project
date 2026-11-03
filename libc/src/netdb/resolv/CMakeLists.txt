@@ -49,6 +49,7 @@ add_object_library(
   HDRS
     services.h
   DEPENDS
+    libc.hdr.errno_macros
     libc.hdr.types.struct_servent
     libc.src.__support.common
     libc.src.__support.macros.attributes
@@ -57,6 +58,8 @@ add_object_library(
     libc.hdr.types.size_t
     libc.src.__support.CPP.string_view
     libc.src.__support.macros.config
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
     libc.src.__support.str_to_integer
     libc.src.string.memory_utils.inline_memcpy
 )
@@ -77,6 +80,8 @@ add_object_library(
     libc.src.__support.ctype_utils
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
     libc.src.string.memory_utils.inline_memcpy
 )
 
@@ -107,6 +112,8 @@ add_object_library(
     libc.src.__support.CPP.string_view
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
     libc.src.string.memory_utils.inline_memcpy
     .numeric_address
 )
@@ -124,6 +131,8 @@ add_object_library(
     libc.src.__support.CPP.string_view
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
+    libc.src.__support.nss.dispatch
+    libc.src.__support.nss.lookup
     libc.src.__support.str_to_integer
     libc.src.string.memory_utils.inline_memcpy
 )
@@ -197,10 +206,13 @@ add_object_library(
     libc.hdr.stdint_proxy
     libc.hdr.sys_socket_macros
     libc.hdr.types.size_t
+    libc.hdr.types.socklen_t
+    libc.hdr.types.struct_hostent
     libc.src.__support.CPP.string_view
     libc.src.__support.OSUtil.linux.syscall_wrappers.getrandom
     libc.src.__support.ctype_utils
     libc.src.__support.macros.config
+    libc.src.__support.nss.dispatch
     libc.src.net.if.linux.if_nametoindex_impl
     libc.src.string.memory_utils.inline_memcpy
     libc.src.string.string_utils
