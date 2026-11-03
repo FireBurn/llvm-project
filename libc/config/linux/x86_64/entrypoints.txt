@@ -2372,6 +2372,9 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
     libc.src.netdb.setprotoent
     libc.src.netdb.setservent
 
+      # nss.h entrypoints
+      libc.src.nss.__nss_configure_lookup
+
       # resolv.h entrypoints
       libc.src.resolv.dn_comp
       libc.src.resolv.dn_expand
