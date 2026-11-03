@@ -253,11 +253,13 @@ add_entrypoint_object(
     libc.src.__support.threads.fork_callbacks
     libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
     libc.src.__support.OSUtil.osutil
+    libc.src.__support.threads.linux.setxid
     libc.src.__support.threads.robust_list
     libc.src.__support.threads.thread
     libc.src.errno.errno
     libc.src.__support.threads.identifier
     libc.src.__support.error_or
+    libc.src.sys.single_threaded.__libc_single_threaded
 )
 
 add_entrypoint_object(
@@ -877,6 +879,10 @@ add_entrypoint_object(
     libc.src.__support.libc_errno
     libc.src.__support.macros.config
     libc.src.__support.threads.identifier
+    libc.src.__support.threads.linux.setxid
+    libc.src.__support.threads.robust_list
+    libc.src.__support.threads.thread
+    libc.src.sys.single_threaded.__libc_single_threaded
 )
 
 add_entrypoint_object(
