@@ -87,6 +87,13 @@ functions:
     return_type: int
     arguments:
       - type: int
+  - name: sig2str
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+      - type: char *
   - name: sigaction
     standards:
       - posix
@@ -221,6 +228,13 @@ functions:
     arguments:
       - type: pthread_t
       - type: int
+  - name: str2sig
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: int *
   - name: tgkill
     standards:
       - linux
