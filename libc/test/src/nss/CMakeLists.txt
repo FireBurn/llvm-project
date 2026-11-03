@@ -52,3 +52,16 @@ add_libc_test(
     libc.src.string.string_utils
     libc.test.UnitTest.ErrnoCheckingTest
 )
+
+add_libc_test(
+  nss_configure_lookup_test
+  SUITE
+    libc-nss-tests
+  SRCS
+    nss_configure_lookup_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.src.__support.nss.config
+    libc.src.nss.__nss_configure_lookup
+    libc.test.UnitTest.ErrnoCheckingTest
+)
