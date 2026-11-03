@@ -2860,6 +2860,19 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "fork",
+    hdrs = ["fork.h"],
+    deps = [
+        "//libc/hdr:signal_macros",
+        "//libc/hdr/types:pid_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil:syscall",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "setgid",
     hdrs = ["setgid.h"],
     deps = [
