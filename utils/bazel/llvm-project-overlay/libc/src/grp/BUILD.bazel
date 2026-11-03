@@ -16,6 +16,22 @@ package(
 licenses(["notice"])
 
 libc_function(
+    name = "getgrgid",
+    srcs = ["getgrgid.cpp"],
+    hdrs = ["getgrgid.h"],
+    deps = [
+        ":grp_utils",
+        "//libc/hdr/types:gid_t",
+        "//libc/hdr/types:struct_group",
+        "//libc/src/__support/File:line_reader",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
     name = "getgrouplist",
     srcs = ["getgrouplist.cpp"],
     hdrs = ["getgrouplist.h"],
@@ -29,6 +45,39 @@ libc_function(
         "//libc/src/__support:common",
         "//libc/src/__support:libc_errno",
         "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "getgrnam",
+    srcs = ["getgrnam.cpp"],
+    hdrs = ["getgrnam.h"],
+    deps = [
+        ":grp_utils",
+        "//libc/hdr/types:struct_group",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/File:line_reader",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "getgrnam_r",
+    srcs = ["getgrnam_r.cpp"],
+    hdrs = ["getgrnam_r.h"],
+    deps = [
+        ":grp_utils",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_group",
+        "//libc/src/__support/CPP:span",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:null_check",
+        "//libc/src/__support:common",
     ],
 )
 
@@ -96,9 +145,30 @@ libc_support_library(
         "//libc/src/__support:error_or",
         "//libc/src/__support:libc_assert",
         "//libc/src/__support:nss_dispatch",
+        "//libc/src/__support:nss_lookup",
         "//libc/src/__support:pwd_field_tokenizer",
         "//libc/src/__support:pwd_flat_file_db",
         "//libc/src/__support:str_to_integer",
+        ":group_merger",
+    ],
+)
+
+libc_support_library(
+    name = "group_merger",
+    hdrs = ["group_merger.h"],
+    deps = [
+        "//libc/hdr/func:free",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_group",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/CPP:span",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:nss_config",
+        "//libc/src/string/memory_utils:memory_utils",
+        "//libc/src/string:utils",
     ],
 )
 
