@@ -13,6 +13,8 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
+#include "src/__support/threads/linux/setxid_signal.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -22,6 +24,10 @@ LLVM_LIBC_FUNCTION(int, sigfillset, (sigset_t * set)) {
     return -1;
   }
   *set = signals::full_set();
+  // These belong to the library, and have to reach a thread whatever it blocks
+  // or waits for.
+  signals::remove(*set, internal::CANCEL_SIGNAL);
+  signals::remove(*set, internal::SETXID_SIGNAL);
   return 0;
 }
 
