@@ -1,4 +1,14 @@
 add_header_library(
+  cancel
+  HDRS
+    cancel.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_header_library(
   mutex_common
   HDRS
     mutex_common.h
@@ -41,6 +51,7 @@ add_header_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.properties.architectures
+    libc.hdr.types.timer_t
 )
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${LIBC_TARGET_OS})
