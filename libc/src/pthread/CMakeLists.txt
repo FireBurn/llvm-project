@@ -660,6 +660,75 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  pthread_cancel
+  SRCS
+    pthread_cancel.cpp
+  HDRS
+    pthread_cancel.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.signal_macros
+    libc.hdr.types.struct_sigaction
+    libc.include.pthread
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getpid
+    libc.src.__support.OSUtil.linux.syscall_wrappers.tgkill
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.thread
+    libc.src.signal.linux.signal_utils
+    libc.hdr.time_macros
+    libc.hdr.types.struct_itimerspec
+    libc.hdr.types.struct_sigevent
+    libc.hdr.types.timer_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.timer_create
+    libc.src.__support.OSUtil.linux.syscall_wrappers.timer_settime
+)
+
+add_entrypoint_object(
+  pthread_setcancelstate
+  SRCS
+    pthread_setcancelstate.cpp
+  HDRS
+    pthread_setcancelstate.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.include.pthread
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.thread
+)
+
+add_entrypoint_object(
+  pthread_setcanceltype
+  SRCS
+    pthread_setcanceltype.cpp
+  HDRS
+    pthread_setcanceltype.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.include.pthread
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.thread
+)
+
+add_entrypoint_object(
+  pthread_testcancel
+  SRCS
+    pthread_testcancel.cpp
+  HDRS
+    pthread_testcancel.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
+)
+
+
+add_entrypoint_object(
   pthread_equal
   SRCS
     pthread_equal.cpp
