@@ -195,6 +195,7 @@ add_entrypoint_object(
   HDRS
     ../fdatasync.h
   DEPENDS
+    libc.src.__support.threads.cancel
     libc.src.__support.common
     libc.src.__support.libc_errno
     libc.src.__support.macros.config
@@ -735,6 +736,7 @@ add_entrypoint_object(
     ../pause.h
   DEPENDS
     libc.src.__support.OSUtil.linux.syscall_wrappers.ppoll
+    libc.src.__support.threads.cancel
     libc.src.__support.common
     libc.src.__support.macros.config
     libc.src.errno.errno

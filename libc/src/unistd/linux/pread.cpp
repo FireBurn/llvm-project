@@ -18,12 +18,14 @@
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/sanitizer.h" // for LIBC_MSAN_UNPOISON
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(ssize_t, pread,
                    (int fd, void *buf, size_t count, off_t offset)) {
-  auto result = linux_syscalls::pread(fd, buf, count, offset);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::pread(fd, buf, count, offset); });
   // The cast is important since there is a check that dereferences the pointer
   // which fails on void*.
   LIBC_MSAN_UNPOISON(reinterpret_cast<char *>(buf), count);
