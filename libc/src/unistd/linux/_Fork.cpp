@@ -19,6 +19,10 @@
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/identifier.h"
+#include "src/__support/threads/linux/setxid.h"
+#include "src/__support/threads/robust_list.h"
+#include "src/__support/threads/thread.h"
+#include "src/sys/single_threaded/__libc_single_threaded.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -30,11 +34,20 @@ LLVM_LIBC_FUNCTION(pid_t, _Fork, (void)) {
   // Invalidate the parent's cached tid before forking, for the same reason
   // fork does: a signal handler running in the window after the syscall
   // would otherwise read the wrong one.
+  if (ThreadAttributes *attrib = get_current_thread_attrib())
+    robust::prepare_fork(attrib);
   internal::force_set_tid(0);
   ErrorOr<pid_t> ret = linux_syscalls::fork();
 
   if (ret && *ret == 0) {
-    internal::force_set_tid(linux_syscalls::gettid());
+    const pid_t child_tid = linux_syscalls::gettid();
+    internal::force_set_tid(child_tid);
+    internal::thread_creation_lock.reset();
+    internal::free_threads_after_fork();
+    __libc_single_threaded = 1;
+    if (ThreadAttributes *attrib = get_current_thread_attrib())
+      robust::reset_after_fork(attrib, static_cast<uint32_t>(parent_tid),
+                               static_cast<uint32_t>(child_tid));
     return 0;
   }
 

@@ -312,10 +312,12 @@ libc_function(
         "//libc/src/__support/threads:fork_callbacks",
         "//libc/src/__support/threads:identifier",
         "//libc/src/__support/threads:robust_list",
+        "//libc/src/__support/threads:linux_setxid",
         "//libc/src/__support/threads:tcb",
         "//libc/src/__support/threads:thread",
         "//libc/src/__support/threads:thread_headers",
         "//libc/src/errno",
+        "//libc/src/sys/single_threaded:__libc_single_threaded",
     ],
 )
 
@@ -731,6 +733,10 @@ libc_function(
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:gettid",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/threads:identifier",
+        "//libc/src/__support/threads:linux_setxid",
+        "//libc/src/__support/threads:robust_list",
+        "//libc/src/__support/threads:thread_headers",
+        "//libc/src/sys/single_threaded:__libc_single_threaded",
     ],
 )
 
