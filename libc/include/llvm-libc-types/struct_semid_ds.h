@@ -15,6 +15,11 @@
 #if defined(__linux__)
 struct semid_ds {
   struct ipc_perm sem_perm;
+#if __SIZEOF_LONG__ == 4
+  // The kernel keeps each time in two longs, which are aligned as longs.
+  time_t sem_otime __attribute__((__packed__, __aligned__(4)));
+  time_t sem_ctime __attribute__((__packed__, __aligned__(4)));
+#else
   time_t sem_otime;
 #if defined(__x86_64__)
   // x86_64 kernel UAPI (asm/sembuf.h) includes extra padding fields after
@@ -25,6 +30,7 @@ struct semid_ds {
   time_t sem_ctime;
 #if defined(__x86_64__)
   unsigned long __unused2;
+#endif
 #endif
   unsigned long sem_nsems;
   unsigned long __unused3;
