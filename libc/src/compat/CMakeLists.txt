@@ -113,6 +113,8 @@ add_object_library(
     libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
     libc.src.__support.macros.config
     libc.src.__support.threads.robust_list
+    libc.src.__support.threads.stack_size
+    libc.src.__support.threads.tcb
     libc.src.__support.threads.thread
 )
 
