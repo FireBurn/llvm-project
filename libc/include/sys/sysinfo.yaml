@@ -4,6 +4,18 @@ standards:
 types:
   - type_name: struct_sysinfo
 functions:
+  - name: get_nprocs
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: void
+  - name: get_nprocs_conf
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: void
   - name: sysinfo
     return_type: int
     arguments:

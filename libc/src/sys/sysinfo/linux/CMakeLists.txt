@@ -9,3 +9,42 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.sysinfo
     libc.src.errno.errno
 )
+
+add_object_library(
+  get_nprocs_impl
+  SRCS
+    get_nprocs_impl.cpp
+  HDRS
+    get_nprocs_impl.h
+  DEPENDS
+    libc.hdr.types.cpu_set_t
+    libc.src.__support.CPP.span
+    libc.src.__support.OSUtil.linux.syscall_wrappers.sched_getaffinity
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.sched.linux.cpu_set_count
+)
+
+add_entrypoint_object(
+  get_nprocs
+  SRCS
+    get_nprocs.cpp
+  HDRS
+    ../get_nprocs.h
+  DEPENDS
+    .get_nprocs_impl
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  get_nprocs_conf
+  SRCS
+    get_nprocs_conf.cpp
+  HDRS
+    ../get_nprocs_conf.h
+  DEPENDS
+    libc.src.__support.OSUtil.linux.sysinfo
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
