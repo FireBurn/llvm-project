@@ -14,6 +14,7 @@
 #include "src/__support/threads/thread.h"
 #include "config/app.h"
 #include "src/__support/CPP/atomic.h"
+#include "src/__support/CPP/new.h"
 #include "src/__support/CPP/optional.h"
 #include "src/__support/CPP/string_view.h"
 #include "src/__support/CPP/stringstream.h"
@@ -31,12 +32,14 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/sched_getscheduler.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/sched_setscheduler.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/tgkill.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/timer_delete.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/write.h"
 #include "src/__support/OSUtil/syscall.h" // For syscall functions.
 #include "src/__support/common.h"
 #include "src/__support/elf/dynamic_blocks.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 #include "src/__support/threads/linux/futex_utils.h" // For FutexWordType
 #include "src/__support/threads/linux/futex_word.h"
 #include "src/__support/threads/linux/stack_size.h"
@@ -48,11 +51,16 @@
 #include "hdr/sched_macros.h" // For CLONE_* flags.
 #include "hdr/stdint_proxy.h"
 #include "hdr/sys_mman_macros.h" // For PROT_* and MAP_* definitions.
-#include <linux/param.h> // For EXEC_PAGESIZE.
-#include <linux/prctl.h> // For PR_SET_NAME
-#include <sys/syscall.h> // For syscall numbers.
+#include <linux/param.h>         // For EXEC_PAGESIZE.
+#include <linux/prctl.h>         // For PR_SET_NAME
+#include <sys/syscall.h>         // For syscall numbers.
 
 namespace LIBC_NAMESPACE_DECL {
+
+namespace internal {
+// Defined below, beside the rest of the cancellation machinery.
+static bool cancel_pending();
+} // namespace internal
 
 static constexpr size_t NAME_SIZE_MAX = 16; // Includes the null terminator
 static constexpr unsigned CLONE_SYSCALL_FLAGS =
@@ -264,8 +272,9 @@ int Thread::run(ThreadStyle style, ThreadRunner runner, void *arg, void *stack,
 
   auto *start_args = reinterpret_cast<StartArgs *>(adjusted_stack);
 
-  attrib =
-      reinterpret_cast<ThreadAttributes *>(adjusted_stack + sizeof(StartArgs));
+  // The stack may be the caller's, with anything in it.
+  attrib = new (reinterpret_cast<void *>(adjusted_stack + sizeof(StartArgs)))
+      ThreadAttributes();
   attrib->style = style;
   attrib->detach_state =
       uint32_t(detached ? DetachState::DETACHED : DetachState::JOINABLE);
@@ -346,7 +355,17 @@ int Thread::join(ThreadReturnValue &retval) {
     }
   }
 
-  wait();
+  // A joiner that stops here has to give up the role first, or nothing could
+  // ever join the thread afterwards.
+  while (true) {
+    internal::CancellableCall in_call;
+    if (internal::cancel_pending()) {
+      attrib->joiner.store(nullptr, cpp::MemoryOrder::RELEASE);
+      internal::cancel_point();
+    }
+    if (!wait_once())
+      break;
+  }
 
   if (attrib->style == ThreadStyle::POSIX)
     retval.posix_retval = attrib->retval.posix_retval;
@@ -376,15 +395,25 @@ int Thread::detach() {
 }
 
 void Thread::wait() {
+  while (wait_once())
+    ;
+}
+
+// One turn of the wait, so a caller which has something to do between them
+// gets the chance. Returns false once the thread has gone.
+bool Thread::wait_once() {
   // The kernel should set the value at the clear tid address to zero.
   // If not, it is a spurious wake and we should continue to wait on
   // the futex.
   auto *clear_tid = static_cast<Futex *>(attrib->platform_data);
+  FutexWordType clear_tid_value = clear_tid->load();
+  if (clear_tid_value == 0)
+    return false;
   // We cannot do a FUTEX_WAIT_PRIVATE here as the kernel does a
-  // FUTEX_WAKE and not a FUTEX_WAKE_PRIVATE.
-  FutexWordType clear_tid_value;
-  while ((clear_tid_value = clear_tid->load()) != 0)
-    clear_tid->wait(clear_tid_value, cpp::nullopt, true);
+  // FUTEX_WAKE and not a FUTEX_WAKE_PRIVATE. A signal ends the wait, as it may
+  // be there to say that the caller has been cancelled.
+  clear_tid->wait(clear_tid_value, cpp::nullopt, true, FutexSigAction::Exit);
+  return true;
 }
 
 static constexpr cpp::string_view THREAD_NAME_PATH_PREFIX("/proc/self/task/");
@@ -539,6 +568,54 @@ ErrorOr<void> Thread::kill(int sig) {
   }
   return {};
 }
+
+namespace internal {
+
+// True if the calling thread has been asked to stop and is willing to.
+static bool cancel_pending() {
+  ThreadAttributes *attrib = current_thread().attrib;
+  return attrib != nullptr &&
+         attrib->cancel_state.load() == uint32_t(CancelState::ENABLE) &&
+         attrib->cancel_requested.load() != 0;
+}
+
+void set_in_cancellable_call(bool inside) {
+  ThreadAttributes *attrib = current_thread().attrib;
+  if (attrib == nullptr)
+    return;
+  // Once this is clear the handler starts no timer, so checking for one after
+  // it cannot miss one.
+  attrib->in_cancellable_call.store(inside);
+  if (!inside && attrib->cancel_timer_running.load() != 0) {
+    (void)linux_syscalls::timer_delete(attrib->cancel_timer);
+    attrib->cancel_timer_running.store(0);
+  }
+}
+
+// Ends the calling thread because it was asked to. Exiting runs the cleanup
+// handlers, innermost first, which is what lets a thread holding a lock or a
+// buffer give it up before it goes.
+[[noreturn]] void cancel_self() {
+  ThreadAttributes *attrib = current_thread().attrib;
+  // Further requests are of no interest, and a handler that reaches a
+  // cancellation point of its own must not start this again.
+  attrib->cancel_state.store(uint32_t(CancelState::DISABLE));
+  set_in_cancellable_call(false);
+  // What joining gives back has to be stored where join reads it, the same
+  // way an ordinary return from the thread's function is.
+  attrib->retval.posix_retval = canceled();
+  thread_exit(ThreadReturnValue(canceled()), ThreadStyle::POSIX);
+}
+
+// What a cancellation point calls once the thread machinery is in the link.
+// Declared weak where the cancellation points are, so that this definition is
+// found only by a program which has threads in it.
+void reach_cancel_point() {
+  if (cancel_pending())
+    cancel_self();
+}
+
+} // namespace internal
 
 void thread_exit(ThreadReturnValue retval, ThreadStyle style) {
   auto attrib = current_thread().attrib;
