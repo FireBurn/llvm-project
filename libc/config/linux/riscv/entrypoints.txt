@@ -17,6 +17,73 @@ set(TARGET_LIBC_ENTRYPOINTS
     # android/set_abort_message.h entrypoints
     libc.src.android.android_set_abort_message
 
+    # arpa/nameser.h entrypoints
+    libc.src.arpa.nameser.ns_get16
+    libc.src.arpa.nameser.ns_get32
+    libc.src.arpa.nameser.ns_initparse
+    libc.src.arpa.nameser.ns_name_uncompress
+    libc.src.arpa.nameser.ns_parserr
+    libc.src.arpa.nameser.ns_put16
+    libc.src.arpa.nameser.ns_put32
+    libc.src.arpa.nameser.ns_skiprr
+
+    # error.h entrypoints
+    libc.src.error.error
+    libc.src.error.error_at_line
+
+    # execinfo.h entrypoints
+    libc.src.execinfo.backtrace
+    libc.src.execinfo.backtrace_symbols
+    libc.src.execinfo.backtrace_symbols_fd
+
+    # monetary.h entrypoints
+    libc.src.monetary.strfmon
+    libc.src.monetary.strfmon_l
+
+    # stdlib-malloc.h entrypoints
+    libc.src.stdlib.free_aligned_sized
+    libc.src.stdlib.free_sized
+
+    # sys/fsuid.h entrypoints
+    libc.src.sys.fsuid.setfsgid
+    libc.src.sys.fsuid.setfsuid
+
+    # sys/msg.h entrypoints
+    libc.src.sys.msg.msgctl
+    libc.src.sys.msg.msgget
+    libc.src.sys.msg.msgrcv
+    libc.src.sys.msg.msgsnd
+
+    # sys/pidfd.h entrypoints
+    libc.src.sys.pidfd.pidfd_getfd
+    libc.src.sys.pidfd.pidfd_open
+    libc.src.sys.pidfd.pidfd_send_signal
+
+    # sys/quota.h entrypoints
+    libc.src.sys.quota.quotactl
+    libc.src.sys.quota.quotactl_fd
+
+    # sys/reboot.h entrypoints
+    libc.src.sys.reboot.reboot
+
+    # sys/system_properties.h entrypoints
+    libc.src.sys.system_properties.__system_properties_init
+    libc.src.sys.system_properties.__system_property_add
+    libc.src.sys.system_properties.__system_property_area_init
+    libc.src.sys.system_properties.__system_property_area_serial
+    libc.src.sys.system_properties.__system_property_find
+    libc.src.sys.system_properties.__system_property_find_nth
+    libc.src.sys.system_properties.__system_property_foreach
+    libc.src.sys.system_properties.__system_property_get
+    libc.src.sys.system_properties.__system_property_read
+    libc.src.sys.system_properties.__system_property_read_callback
+    libc.src.sys.system_properties.__system_property_serial
+    libc.src.sys.system_properties.__system_property_set
+    libc.src.sys.system_properties.__system_property_set_filename
+    libc.src.sys.system_properties.__system_property_update
+    libc.src.sys.system_properties.__system_property_wait
+    libc.src.sys.system_properties.__system_property_wait_any
+
     # arpa/inet.h entrypoints
     libc.src.arpa.inet.htonl
     libc.src.arpa.inet.htons
@@ -29,16 +96,6 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.arpa.inet.inet_pton
     libc.src.arpa.inet.ntohl
     libc.src.arpa.inet.ntohs
-
-    # arpa/nameser.h entrypoints
-    libc.src.arpa.nameser.ns_get16
-    libc.src.arpa.nameser.ns_get32
-    libc.src.arpa.nameser.ns_initparse
-    libc.src.arpa.nameser.ns_name_uncompress
-    libc.src.arpa.nameser.ns_parserr
-    libc.src.arpa.nameser.ns_put16
-    libc.src.arpa.nameser.ns_put32
-    libc.src.arpa.nameser.ns_skiprr
 
     # ctype.h entrypoints
     libc.src.ctype.isalnum
@@ -84,15 +141,6 @@ set(TARGET_LIBC_ENTRYPOINTS
     # errno.h entrypoints
     libc.src.errno.errno
 
-    # error.h entrypoints
-    libc.src.error.error
-    libc.src.error.error_at_line
-
-    # execinfo.h entrypoints
-    libc.src.execinfo.backtrace
-    libc.src.execinfo.backtrace_symbols
-    libc.src.execinfo.backtrace_symbols_fd
-
     # fcntl.h entrypoints
     libc.src.fcntl.creat
     libc.src.fcntl.fallocate
@@ -125,10 +173,6 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.grp.putgrent
     libc.src.grp.setgrent
     libc.src.grp.setgroups
-
-    # monetary.h entrypoints
-    libc.src.monetary.strfmon
-    libc.src.monetary.strfmon_l
 
     # net/if.h entrypoints
     libc.src.net.if.if_indextoname
@@ -228,10 +272,6 @@ set(TARGET_LIBC_ENTRYPOINTS
     # The general dynamic thread local model
     libc.src.tls.__tls_get_addr
     libc.src.sched.unshare
-
-    # stdlib-malloc.h entrypoints
-    libc.src.stdlib.free_aligned_sized
-    libc.src.stdlib.free_sized
 
     # string.h entrypoints
     libc.src.string.explicit_bzero
@@ -459,28 +499,6 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # netdb.h entrypoints
     libc.src.netdb.__h_errno_location
-
-    # sys/fsuid.h entrypoints
-    libc.src.sys.fsuid.setfsgid
-    libc.src.sys.fsuid.setfsuid
-
-    # sys/msg.h entrypoints
-    libc.src.sys.msg.msgctl
-    libc.src.sys.msg.msgget
-    libc.src.sys.msg.msgrcv
-    libc.src.sys.msg.msgsnd
-
-    # sys/pidfd.h entrypoints
-    libc.src.sys.pidfd.pidfd_getfd
-    libc.src.sys.pidfd.pidfd_open
-    libc.src.sys.pidfd.pidfd_send_signal
-
-    # sys/quota.h entrypoints
-    libc.src.sys.quota.quotactl
-    libc.src.sys.quota.quotactl_fd
-
-    # sys/reboot.h entrypoints
-    libc.src.sys.reboot.reboot
 
     # sys/timeb.h entrypoints
     libc.src.sys.timeb.ftime
