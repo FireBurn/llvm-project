@@ -706,6 +706,16 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_enum_android_fdsan_error_level",
+    hdrs = ["llvm-libc-types/enum_android_fdsan_error_level.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_types_enum_android_fdsan_owner_type",
+    hdrs = ["llvm-libc-types/enum_android_fdsan_owner_type.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_cc_t",
     hdrs = ["llvm-libc-types/cc_t.h"],
 )
