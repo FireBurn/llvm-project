@@ -418,6 +418,14 @@ functions:
       - type: uid_t
       - type: gid_t
       - type: int
+  - name: fcntl
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: int
+      - type: int
+      - type: '...'
   - name: fdatasync
     standards:
       - posix
@@ -632,6 +640,14 @@ functions:
     return_type: char *
     arguments:
       - type: void
+  - name: ioctl
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: int
+      - type: unsigned long
+      - type: '...'
   - name: isatty
     standards:
       - posix
@@ -814,6 +830,13 @@ functions:
     return_type: int
     arguments:
       - type: gid_t
+  - name: setgroups
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: size_t
+      - type: const gid_t *
   - name: sethostname
     standards:
       - gnu
