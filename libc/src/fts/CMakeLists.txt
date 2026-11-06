@@ -1,0 +1,102 @@
+add_object_library(
+  fts_walk
+  SRCS
+    fts_walk.cpp
+  HDRS
+    fts_walk.h
+  DEPENDS
+    libc.hdr.dirent_macros
+    libc.hdr.errno_macros
+    libc.hdr.fcntl_macros
+    libc.hdr.fts_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.limits_macros
+    libc.hdr.sys_stat_macros
+    libc.hdr.types.FTS
+    libc.hdr.types.FTSENT
+    libc.hdr.types.__fts_compare_func_t
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_dirent
+    libc.hdr.types.struct_stat
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.OSUtil.linux.stat.stat_at
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.string_utils
+)
+
+add_entrypoint_object(
+  fts_open
+  SRCS
+    fts_open.cpp
+  HDRS
+    fts_open.h
+  DEPENDS
+    libc.hdr.types.FTS
+    libc.hdr.types.__fts_compare_func_t
+    libc.src.__support.common
+    libc.src.fts.fts_walk
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  fts_read
+  SRCS
+    fts_read.cpp
+  HDRS
+    fts_read.h
+  DEPENDS
+    libc.hdr.types.FTS
+    libc.hdr.types.FTSENT
+    libc.src.__support.common
+    libc.src.fts.fts_walk
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  fts_children
+  SRCS
+    fts_children.cpp
+  HDRS
+    fts_children.h
+  DEPENDS
+    libc.hdr.types.FTS
+    libc.hdr.types.FTSENT
+    libc.src.__support.common
+    libc.src.fts.fts_walk
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  fts_close
+  SRCS
+    fts_close.cpp
+  HDRS
+    fts_close.h
+  DEPENDS
+    libc.hdr.types.FTS
+    libc.src.__support.common
+    libc.src.fts.fts_walk
+)
+
+add_entrypoint_object(
+  fts_set
+  SRCS
+    fts_set.cpp
+  HDRS
+    fts_set.h
+  DEPENDS
+    libc.hdr.types.FTS
+    libc.hdr.types.FTSENT
+    libc.hdr.errno_macros
+    libc.hdr.fts_macros
+    libc.src.__support.libc_errno
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)

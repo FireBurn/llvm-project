@@ -370,6 +370,19 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "dirent_macros",
+    hdrs = ["dirent_macros.h"],
+    deps = select({
+        "//libc:full_build": [
+            "//libc/include:llvm_libc_macros_dirent_macros",
+        ],
+        "//conditions:default": [
+            ":dirent_overlay",
+        ],
+    }),
+)
+
+libc_support_library(
     name = "dlfcn_macros",
     hdrs = ["dlfcn_macros.h"],
 )
@@ -434,6 +447,17 @@ libc_support_library(
     deps = [
         "//libc/include:llvm_libc_macros_locale_macros",
     ],
+)
+
+libc_support_library(
+    name = "fts_macros",
+    hdrs = ["fts_macros.h"],
+    deps = select({
+        "//libc:full_build": [
+            "//libc/include:llvm_libc_macros_fts_macros",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 libc_support_library(
