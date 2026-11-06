@@ -82,6 +82,14 @@ add_proxy_header_library(
 )
 
 add_proxy_header_library(
+  fts_macros
+  HDRS
+    fts_macros.h
+  FULL_BUILD_DEPENDS
+    libc.include.llvm-libc-macros.fts_macros
+)
+
+add_proxy_header_library(
   ftw_macros
   HDRS
     ftw_macros.h
@@ -250,6 +258,17 @@ add_proxy_header_library(
 )
 
 add_header_library(dirent_overlay HDRS dirent_overlay.h)
+
+add_proxy_header_library(
+  dirent_macros
+  HDRS
+    dirent_macros.h
+  DEPENDS
+    .dirent_overlay
+  FULL_BUILD_DEPENDS
+    libc.include.llvm-libc-macros.dirent_macros
+)
+
 add_proxy_header_library(
   dlfcn_macros
   HDRS
