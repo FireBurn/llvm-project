@@ -337,6 +337,13 @@ add_libc_test(
     sys_types_fd_set_test.cpp
   DEPENDS
     libc.include.sys_types
+  sys_types_cdefs_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_types_cdefs_test.cpp
+  DEPENDS
+    libc.include.sys_types
   sys_types_bsd_integer_test
   SUITE
     libc-include-tests
