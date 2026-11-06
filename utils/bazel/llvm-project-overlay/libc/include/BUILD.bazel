@@ -726,6 +726,37 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_struct_user",
+    hdrs = ["llvm-libc-types/struct_user.h"],
+    textual_hdrs = [
+        "llvm-libc-types/aarch64/struct_user.h",
+        "llvm-libc-types/x86_64/struct_user.h",
+    ],
+    deps = [
+        ":llvm_libc_types_struct_user_fpregs_struct",
+        ":llvm_libc_types_struct_user_regs_struct",
+    ],
+)
+
+libc_support_library(
+    name = "llvm_libc_types_struct_user_fpregs_struct",
+    hdrs = ["llvm-libc-types/struct_user_fpregs_struct.h"],
+    textual_hdrs = [
+        "llvm-libc-types/aarch64/struct_user_fpregs_struct.h",
+        "llvm-libc-types/x86_64/struct_user_fpregs_struct.h",
+    ],
+)
+
+libc_support_library(
+    name = "llvm_libc_types_struct_user_regs_struct",
+    hdrs = ["llvm-libc-types/struct_user_regs_struct.h"],
+    textual_hdrs = [
+        "llvm-libc-types/aarch64/struct_user_regs_struct.h",
+        "llvm-libc-types/x86_64/struct_user_regs_struct.h",
+    ],
+)
+
+libc_support_library(
     name = "llvm_libc_macros_stdio_ext_macros",
     hdrs = ["llvm-libc-macros/stdio-ext-macros.h"],
 )
