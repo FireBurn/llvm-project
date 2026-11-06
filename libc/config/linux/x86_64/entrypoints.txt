@@ -17,6 +17,57 @@ set(TARGET_LIBC_ENTRYPOINTS
     # android/set_abort_message.h entrypoints
     libc.src.android.android_set_abort_message
 
+    # stdlib-malloc.h entrypoints
+    libc.src.stdlib.free_aligned_sized
+    libc.src.stdlib.free_sized
+
+    # sys/fsuid.h entrypoints
+    libc.src.sys.fsuid.setfsgid
+    libc.src.sys.fsuid.setfsuid
+
+    # sys/io.h entrypoints
+    libc.src.sys.io.ioperm
+    libc.src.sys.io.iopl
+
+    # sys/msg.h entrypoints
+    libc.src.sys.msg.msgctl
+    libc.src.sys.msg.msgget
+    libc.src.sys.msg.msgrcv
+    libc.src.sys.msg.msgsnd
+
+    # sys/pidfd.h entrypoints
+    libc.src.sys.pidfd.pidfd_getfd
+    libc.src.sys.pidfd.pidfd_open
+    libc.src.sys.pidfd.pidfd_send_signal
+
+    # sys/quota.h entrypoints
+    libc.src.sys.quota.quotactl
+    libc.src.sys.quota.quotactl_fd
+
+    # sys/reboot.h entrypoints
+    libc.src.sys.reboot.reboot
+
+    # sys/signalfd.h entrypoints
+    libc.src.sys.signalfd.signalfd
+
+    # sys/system_properties.h entrypoints
+    libc.src.sys.system_properties.__system_properties_init
+    libc.src.sys.system_properties.__system_property_add
+    libc.src.sys.system_properties.__system_property_area_init
+    libc.src.sys.system_properties.__system_property_area_serial
+    libc.src.sys.system_properties.__system_property_find
+    libc.src.sys.system_properties.__system_property_find_nth
+    libc.src.sys.system_properties.__system_property_foreach
+    libc.src.sys.system_properties.__system_property_get
+    libc.src.sys.system_properties.__system_property_read
+    libc.src.sys.system_properties.__system_property_read_callback
+    libc.src.sys.system_properties.__system_property_serial
+    libc.src.sys.system_properties.__system_property_set
+    libc.src.sys.system_properties.__system_property_set_filename
+    libc.src.sys.system_properties.__system_property_update
+    libc.src.sys.system_properties.__system_property_wait
+    libc.src.sys.system_properties.__system_property_wait_any
+
     # arpa/inet.h entrypoints
     libc.src.arpa.inet.htonl
     libc.src.arpa.inet.htons
@@ -219,10 +270,6 @@ set(TARGET_LIBC_ENTRYPOINTS
     # The general dynamic thread local model
     libc.src.tls.__tls_get_addr
     libc.src.sched.unshare
-
-    # stdlib-malloc.h entrypoints
-    libc.src.stdlib.free_aligned_sized
-    libc.src.stdlib.free_sized
 
     # string.h entrypoints
     libc.src.string.explicit_bzero
@@ -454,35 +501,6 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # netdb.h entrypoints
     libc.src.netdb.__h_errno_location
-
-    # sys/fsuid.h entrypoints
-    libc.src.sys.fsuid.setfsgid
-    libc.src.sys.fsuid.setfsuid
-
-    # sys/io.h entrypoints
-    libc.src.sys.io.ioperm
-    libc.src.sys.io.iopl
-
-    # sys/msg.h entrypoints
-    libc.src.sys.msg.msgctl
-    libc.src.sys.msg.msgget
-    libc.src.sys.msg.msgrcv
-    libc.src.sys.msg.msgsnd
-
-    # sys/pidfd.h entrypoints
-    libc.src.sys.pidfd.pidfd_getfd
-    libc.src.sys.pidfd.pidfd_open
-    libc.src.sys.pidfd.pidfd_send_signal
-
-    # sys/quota.h entrypoints
-    libc.src.sys.quota.quotactl
-    libc.src.sys.quota.quotactl_fd
-
-    # sys/reboot.h entrypoints
-    libc.src.sys.reboot.reboot
-
-    # sys/signalfd.h entrypoints
-    libc.src.sys.signalfd.signalfd
 
     # sys/times.h entrypoints
     libc.src.sys.times.times
