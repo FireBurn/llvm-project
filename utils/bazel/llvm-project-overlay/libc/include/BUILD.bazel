@@ -696,6 +696,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_macros_android_api_level_macros",
+    hdrs = ["llvm-libc-macros/android-api-level-macros.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_macros_endian_macros",
     hdrs = ["llvm-libc-macros/endian-macros.h"],
 )
