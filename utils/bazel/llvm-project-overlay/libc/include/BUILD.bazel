@@ -1274,6 +1274,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_macros_fts_macros",
+    hdrs = ["llvm-libc-macros/fts-macros.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_macros_ftw_macros",
     hdrs = ["llvm-libc-macros/ftw-macros.h"],
 )
