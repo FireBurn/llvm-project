@@ -365,6 +365,34 @@ add_libc_test(
     common_iso_10646_test.cpp
   DEPENDS
     libc.include.wchar
+  android_versioning_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_versioning_test.cpp
+  DEPENDS
+    libc.include.android_api_level
+    libc.include.llvm-libc-macros.fcntl_macros
+    libc.include.llvm-libc-types.off64_t
+
+  android_headers_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_headers_test.cpp
+  DEPENDS
+    libc.include.stdio
+
+  android_posix_includes_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_posix_includes_test.cpp
+  DEPENDS
+    libc.include.stdlib
+    libc.include.sys_wait
+    libc.include.sys_xattr
+    libc.include.termios
   sys_cdefs_test
   SUITE
     libc-include-tests
