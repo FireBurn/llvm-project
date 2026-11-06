@@ -393,6 +393,16 @@ add_libc_test(
     libc.include.sys_wait
     libc.include.sys_xattr
     libc.include.termios
+  android_unused_macro_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_unused_macro_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.struct_hsearch_data
+    libc.include.llvm-libc-types.struct_icmphdr
+    libc.include.llvm-libc-types.struct_stat
+    libc.include.sys_cdefs
   sys_cdefs_test
   SUITE
     libc-include-tests
