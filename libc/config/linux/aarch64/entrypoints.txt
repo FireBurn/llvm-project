@@ -14,6 +14,9 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_fdsan_set_error_level
     libc.src.android.android_fdsan_set_error_level_from_property
 
+    # android/set_abort_message.h entrypoints
+    libc.src.android.android_set_abort_message
+
     # ctype.h entrypoints
     libc.src.ctype.isalnum
     libc.src.ctype.isalpha
