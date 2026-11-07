@@ -137,6 +137,12 @@ libc_test(
 )
 
 libc_test(
+    name = "basename_test",
+    srcs = ["basename_test.cpp"],
+    deps = ["//libc/src/string:basename"],
+)
+
+libc_test(
     name = "strpbrk_test",
     srcs = ["strpbrk_test.cpp"],
     deps = [
