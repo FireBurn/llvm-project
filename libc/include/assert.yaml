@@ -5,6 +5,23 @@ types: []
 enums: []
 objects: []
 functions:
+  - name: __assert
+    standards:
+      - llvm_libc_ext
+    return_type: _Noreturn void
+    arguments:
+      - type: const char *
+      - type: int
+      - type: const char *
+  - name: __assert2
+    standards:
+      - llvm_libc_ext
+    return_type: _Noreturn void
+    arguments:
+      - type: const char *
+      - type: int
+      - type: const char *
+      - type: const char *
   - name: __assert_fail
     standards:
       - llvm_libc_ext
