@@ -16,6 +16,7 @@
 
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/pid_t.h"
+#include "src/__support/OSUtil/linux/syscall.h" // syscall_checked
 #include "src/__support/common.h"
 #include "src/__support/error_or.h"
 #include "src/__support/libc_assert.h"
@@ -31,6 +32,8 @@
 #else
 #error "clone is not supported for this architecture"
 #endif
+
+#include <sys/syscall.h> // For syscall numbers
 
 namespace LIBC_NAMESPACE_DECL {
 namespace linux_syscalls {
@@ -64,6 +67,19 @@ LIBC_INLINE ErrorOr<pid_t> clone(int (*func)(void *), void *stack, int flags,
   if (ret < 0)
     return Error(static_cast<int>(-ret));
   return static_cast<pid_t>(ret);
+}
+
+// As fork: the child goes on from here, on a copy of the caller's stack.
+LIBC_INLINE ErrorOr<pid_t> clone(int flags, pid_t *parent_tid, void *tls,
+                                 pid_t *child_tid) {
+  // The kernel orders the last two arguments by architecture.
+#if defined(LIBC_TARGET_ARCH_IS_X86_64)
+  return syscall_checked<pid_t>(SYS_clone, flags, nullptr, parent_tid,
+                                child_tid, tls);
+#else
+  return syscall_checked<pid_t>(SYS_clone, flags, nullptr, parent_tid, tls,
+                                child_tid);
+#endif
 }
 
 } // namespace linux_syscalls
