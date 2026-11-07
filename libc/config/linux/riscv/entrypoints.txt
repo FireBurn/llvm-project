@@ -9,6 +9,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_crash_detail_replace_data
     libc.src.android.android_crash_detail_replace_name
     libc.src.android.android_crash_detail_unregister
+    libc.src.android.__libc_crash_detail_page
 
     # android/dlext.h entrypoints
     libc.src.android.android_create_namespace
