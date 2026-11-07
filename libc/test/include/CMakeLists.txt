@@ -416,6 +416,14 @@ add_libc_test(
     libc.include.stdio
     libc.include.unistd
 
+  android_iovec_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_iovec_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.struct_iovec
+)
   android_posix_includes_test
   SUITE
     libc-include-tests
