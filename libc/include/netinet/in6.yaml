@@ -1,0 +1,11 @@
+header: netinet/in6.h
+standards:
+  - bsd
+public_includes:
+  # Everything in this header is in <netinet/in.h>.
+  - netinet/in.h
+macros: []
+types: []
+enums: []
+objects: []
+functions: []
