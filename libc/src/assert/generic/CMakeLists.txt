@@ -26,3 +26,29 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.stdlib.abort_utils
 )
+
+add_entrypoint_object(
+  __assert2
+  SRCS
+    __assert2.cpp
+  HDRS
+    ../__assert2.h
+  DEPENDS
+    libc.include.assert
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.assert.__assert_fail
+)
+
+add_entrypoint_object(
+  __assert
+  SRCS
+    __assert.cpp
+  HDRS
+    ../__assert.h
+  DEPENDS
+    libc.include.assert
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.assert.__assert_fail
+)
