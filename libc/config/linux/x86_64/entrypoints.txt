@@ -1888,6 +1888,8 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.strings.strncasecmp_l
 
     # assert.h entrypoints
+    libc.src.assert.__assert
+    libc.src.assert.__assert2
     libc.src.assert.__assert_fail
     libc.src.assert.__assert_perror_fail
 
