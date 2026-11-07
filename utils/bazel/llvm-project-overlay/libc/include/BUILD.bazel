@@ -741,6 +741,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_crash_detail_t",
+    hdrs = ["llvm-libc-types/crash_detail_t.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_android_dlextinfo",
     hdrs = ["llvm-libc-types/android_dlextinfo.h"],
     deps = [
