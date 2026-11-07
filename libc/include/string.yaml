@@ -222,6 +222,12 @@ functions:
       - type: int
       - type: char *
       - type: size_t
+  - name: strerrorname_np
+    standards:
+      - gnu
+    return_type: const char *
+    arguments:
+      - type: int
   - name: strlcat
     standards:
       - bsd
