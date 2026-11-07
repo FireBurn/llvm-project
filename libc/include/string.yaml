@@ -21,6 +21,13 @@ types:
 enums: []
 objects: []
 functions:
+  - name: basename
+    standards:
+      - gnu
+    guard: "!basename"
+    return_type: char *
+    arguments:
+      - type: const char *
   - name: explicit_bzero
     standards:
       - bsd
