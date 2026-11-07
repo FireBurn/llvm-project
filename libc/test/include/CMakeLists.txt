@@ -494,6 +494,13 @@ add_libc_test(
     netinet_in_systm_test.cpp
   DEPENDS
     libc.include.netinet_in_systm
+  sys_auxv_hwcap_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_auxv_hwcap_test.cpp
+  DEPENDS
+    libc.include.sys_auxv
   netinet_in6_test
   SUITE
     libc-include-tests
