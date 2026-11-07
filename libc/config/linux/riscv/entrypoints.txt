@@ -4,6 +4,12 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_get_application_target_sdk_version
     libc.src.android.android_get_device_api_level
 
+    # android/crash_detail.h entrypoints
+    libc.src.android.android_crash_detail_register
+    libc.src.android.android_crash_detail_replace_data
+    libc.src.android.android_crash_detail_replace_name
+    libc.src.android.android_crash_detail_unregister
+
     # android/dlext.h entrypoints
     libc.src.android.android_create_namespace
     libc.src.android.android_dlopen_ext
