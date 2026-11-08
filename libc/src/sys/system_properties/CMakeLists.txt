@@ -59,6 +59,7 @@ add_header_library(
     libc.src.__support.threads.linux.futex_utils
     libc.src.__support.threads.raw_mutex
     libc.src.__support.time.clock_gettime
+    libc.src.stdlib.environ_internal
 )
 
 add_entrypoint_object(
@@ -70,6 +71,21 @@ add_entrypoint_object(
   DEPENDS
     .property_store
     libc.src.__support.common
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __system_properties_zygote_reload
+  SRCS
+    __system_properties_zygote_reload.cpp
+  HDRS
+    __system_properties_zygote_reload.h
+  DEPENDS
+    .property_store
+    libc.src.__support.common
+    libc.src.stdlib.environ_internal
+    libc.hdr.errno_macros
+    libc.src.__support.libc_errno
     libc.src.errno.errno
 )
 
