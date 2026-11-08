@@ -282,7 +282,25 @@ private:
     return remember(loaded.value());
   }
 
+  // Adds a module, unless it is a file already loaded under another name: an
+  // object reached by two names has to be one object. Each namespace has a
+  // copy of its own.
   LIBC_INLINE bool remember(const LoadedModule &loaded) {
+#ifdef __ANDROID__
+    const bool shared = namespaces_ == nullptr;
+#else
+    constexpr bool shared = true;
+#endif
+    if (shared && loaded.mapping.inode != 0) {
+      for (size_t i = 0; i < count_; ++i) {
+        if (mappings_[i].inode == loaded.mapping.inode &&
+            mappings_[i].device == loaded.mapping.device) {
+          modules_[i].found_like(loaded.module);
+          unmap_module(loaded.mapping);
+          return true;
+        }
+      }
+    }
     mappings_[count_] = loaded.mapping;
     modules_[count_] = loaded.module;
     ++count_;
