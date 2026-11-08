@@ -432,6 +432,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.sys_mount_macros
 )
+  android_sys_eventfd_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_sys_eventfd_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.sys_eventfd_macros
+)
   android_sys_socket_test
   SUITE
     libc-include-tests
