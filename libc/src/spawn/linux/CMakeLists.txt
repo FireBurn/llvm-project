@@ -13,11 +13,14 @@ add_entrypoint_object(
     libc.hdr.types.mode_t
     libc.hdr.types.sigset_t
     libc.hdr.types.size_t
+    libc.hdr.types.struct_dirent
+    libc.hdr.unistd_macros
     libc.include.spawn
     libc.include.sys_syscall
-    libc.src.__support.OSUtil.osutil
+    libc.src.__support.OSUtil.linux.sigmask
     libc.src.__support.OSUtil.linux.syscall_wrappers.chdir
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close_range
     libc.src.__support.OSUtil.linux.syscall_wrappers.dup2
     libc.src.__support.OSUtil.linux.syscall_wrappers.execve
     libc.src.__support.OSUtil.linux.syscall_wrappers.exit_group
@@ -47,6 +50,4 @@ add_entrypoint_object(
     libc.src.errno.errno
     libc.src.signal.linux.signal_utils
     libc.src.unistd.linux.exec_utils
-    libc.hdr.spawn_macros
-    libc.hdr.types.sigset_t
 )
