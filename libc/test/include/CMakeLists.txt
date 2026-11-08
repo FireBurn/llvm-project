@@ -432,6 +432,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.sys_mount_macros
 )
+  android_sys_socket_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_sys_socket_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.sys_socket_macros
+)
   android_posix_includes_test
   SUITE
     libc-include-tests
