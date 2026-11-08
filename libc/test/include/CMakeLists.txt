@@ -440,6 +440,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.malloc_macros
 )
+  cpu_set_bits_test
+  SUITE
+    libc-include-tests
+  SRCS
+    cpu_set_bits_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.cpu_set_t
+)
   android_sys_eventfd_test
   SUITE
     libc-include-tests
