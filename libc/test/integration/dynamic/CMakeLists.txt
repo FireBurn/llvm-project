@@ -94,6 +94,19 @@ set_target_properties(
   NO_SONAME TRUE
   SKIP_BUILD_RPATH TRUE)
 
+# A library without a SONAME and a link to it, which a program that names both
+# needs under both names.
+add_library(libc-test-dl-twice SHARED dl_twice_object.cpp)
+target_compile_options(libc-test-dl-twice PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-twice PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
+set_target_properties(libc-test-dl-twice PROPERTIES NO_SONAME TRUE)
+add_custom_command(TARGET libc-test-dl-twice POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E create_symlink
+    $<TARGET_FILE_NAME:libc-test-dl-twice>
+    $<TARGET_FILE_DIR:libc-test-dl-twice>/liblibc-test-dl-twice-link.so)
+
 # Loaded before main runs, so named even though nothing in it is used.
 add_library(libc-test-dl-clearenv SHARED dl_clearenv_object.cpp)
 target_include_directories(libc-test-dl-clearenv SYSTEM PRIVATE
@@ -337,6 +350,21 @@ add_libc_dynamic_test(
   DEPENDS
     libc-test-dl-order-unnamed-a
     libc-test-dl-order-unnamed-b
+)
+
+add_libc_dynamic_test(
+  two_names_test
+  SRCS
+    two_names_test.cpp
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+    -Wl,--no-as-needed
+    -L$<TARGET_FILE_DIR:libc-test-dl-twice>
+    -llibc-test-dl-twice
+    -llibc-test-dl-twice-link
+    -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-twice>
+  DEPENDS
+    libc-test-dl-twice
 )
 
 add_libc_dynamic_test(
