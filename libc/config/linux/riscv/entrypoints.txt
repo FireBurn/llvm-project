@@ -1902,6 +1902,8 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.pty.openpty
 
     # resolv.h entrypoints
+    libc.src.resolv.b64_ntop
+    libc.src.resolv.b64_pton
     libc.src.resolv.dn_comp
     libc.src.resolv.dn_expand
     libc.src.resolv.res_close
