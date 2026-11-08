@@ -424,6 +424,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-types.struct_iovec
 )
+  android_sys_mount_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_sys_mount_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.sys_mount_macros
+)
   android_posix_includes_test
   SUITE
     libc-include-tests
