@@ -46,6 +46,7 @@
 #include "src/__support/threads/linux/futex_utils.h"
 #include "src/__support/threads/raw_mutex.h"
 #include "src/__support/time/clock_gettime.h"
+#include "src/stdlib/environ_internal.h"
 #include "src/sys/system_properties/property_area.h"
 #include "src/sys/system_properties/property_info.h"
 
@@ -61,6 +62,12 @@ constexpr char INFO_FILE[] = "property_info";
 constexpr char SERIAL_FILE[] = "properties_serial";
 constexpr char SERIAL_CONTEXT[] = "u:object_r:properties_serial:s0";
 constexpr char SELINUX_XATTR[] = "security.selinux";
+constexpr char APPCOMPAT_PREFIX[] = "ro.appcompat_override.";
+constexpr char APPCOMPAT_ENV[] = "BIONIC_APPCOMPAT_OVERRIDE";
+
+// Whether a property reads from its ro.appcompat_override. twin first, which
+// the zygote turns on for the apps it starts.
+enum class AppcompatOverride : uint32_t { UNKNOWN, OFF, ON };
 
 struct State {
   // The only area, or the one with the serial when there is a directory. The
@@ -73,6 +80,8 @@ struct State {
   // One for each context the info file names, of which there is no fixed
   // number: an Android build today has several hundred.
   cpp::Atomic<Area *> *contexts = nullptr;
+  cpp::Atomic<AppcompatOverride> appcompat_override =
+      AppcompatOverride::UNKNOWN;
   // Held while the area is mapped or created.
   RawMutex lock;
   char filename[PATH_MAX] = {};
@@ -377,6 +386,17 @@ LIBC_INLINE Area *context_area(uint32_t index) {
   return other;
 }
 
+// The name with the override prefix in front of it, if that fits.
+LIBC_INLINE bool join_name(char *out, size_t size, const char *name) {
+  const size_t prefix = sizeof(APPCOMPAT_PREFIX) - 1;
+  const size_t length = internal::string_length(name);
+  if (prefix + length + 1 > size)
+    return false;
+  inline_memcpy(out, APPCOMPAT_PREFIX, prefix);
+  inline_memcpy(out + prefix, name, length + 1);
+  return true;
+}
+
 // The area that a property is kept in.
 LIBC_INLINE Area *area_for(const char *name) {
   State &s = state();
@@ -391,7 +411,33 @@ LIBC_INLINE Area *area_for(const char *name) {
   return context_area(index);
 }
 
+// The property of the name, or the override of it when the overrides are on
+// and there is one.
 LIBC_INLINE const PropInfo *find_property(const char *name) {
+  State &s = state();
+  AppcompatOverride override =
+      s.appcompat_override.load(cpp::MemoryOrder::RELAXED);
+  if (override == AppcompatOverride::UNKNOWN) {
+    const AppcompatOverride asked =
+        internal::EnvironmentManager::get_instance().get(APPCOMPAT_ENV) !=
+                nullptr
+            ? AppcompatOverride::ON
+            : AppcompatOverride::OFF;
+    // The zygote may have turned it on in the meantime, which stands.
+    if (s.appcompat_override.compare_exchange_strong(override, asked,
+                                                     cpp::MemoryOrder::RELAXED,
+                                                     cpp::MemoryOrder::RELAXED))
+      override = asked;
+  }
+  if (override == AppcompatOverride::ON) {
+    char overridden[PATH_MAX];
+    if (join_name(overridden, sizeof(overridden), name)) {
+      Area *a = area_for(overridden);
+      const PropInfo *found = a == nullptr ? nullptr : a->find(overridden);
+      if (found != nullptr)
+        return found;
+    }
+  }
   Area *a = area_for(name);
   return a == nullptr ? nullptr : a->find(name);
 }
