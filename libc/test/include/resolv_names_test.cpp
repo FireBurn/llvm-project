@@ -19,6 +19,14 @@ namespace cpp = LIBC_NAMESPACE::cpp;
 
 // A configure script that finds one of these exported has the program call it,
 // so each has to be declared as well.
+static_assert(
+    cpp::is_same_v<decltype(&__b64_ntop), int (*)(const unsigned char *, size_t,
+                                                  char *, size_t) noexcept>);
+static_assert(cpp::is_same_v<decltype(&b64_ntop), decltype(&__b64_ntop)>);
+static_assert(
+    cpp::is_same_v<decltype(&__b64_pton),
+                   int (*)(const char *, unsigned char *, size_t) noexcept>);
+static_assert(cpp::is_same_v<decltype(&b64_pton), decltype(&__b64_pton)>);
 #ifndef __ANDROID__
 static_assert(cpp::is_same_v<decltype(&__res_init), int (*)() noexcept>);
 static_assert(cpp::is_same_v<decltype(&res_init), decltype(&__res_init)>);
