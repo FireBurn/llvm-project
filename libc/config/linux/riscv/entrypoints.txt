@@ -161,6 +161,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.err.vwarnx
 
     # errno.h entrypoints
+    libc.src.android.__errno
     libc.src.errno.errno
 
     # fcntl.h entrypoints
