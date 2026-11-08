@@ -2506,6 +2506,8 @@ if(LLVM_LIBC_ENABLE_EXPERIMENTAL_ENTRYPOINTS)
       libc.src.nss.__nss_configure_lookup
 
       # resolv.h entrypoints
+      libc.src.resolv.b64_ntop
+      libc.src.resolv.b64_pton
       libc.src.resolv.dn_comp
       libc.src.resolv.dn_expand
       libc.src.resolv.res_close
