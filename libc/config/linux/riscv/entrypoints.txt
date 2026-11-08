@@ -1,4 +1,6 @@
 set(TARGET_LIBC_ENTRYPOINTS
+    # Android entrypoints which no header declares
+    libc.src.android.android_mallopt
 
     # android/api-level.h entrypoints
     libc.src.android.android_get_application_target_sdk_version
