@@ -448,6 +448,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-types.cpu_set_t
 )
+  android_sys_cdefs_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_sys_cdefs_test.cpp
+  DEPENDS
+    libc.include.sys_cdefs
+)
   android_sys_eventfd_test
   SUITE
     libc-include-tests
