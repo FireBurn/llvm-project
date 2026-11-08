@@ -16,6 +16,19 @@ add_integration_test(
     libc.src.errno.program_invocation_short_name
 )
 
+if(LIBC_TARGET_TRIPLE MATCHES "android")
+  add_integration_test(
+    debuggerd_hook_test
+    SUITE libc-startup-tests
+    SRCS
+      debuggerd_hook_test.cpp
+    DEPENDS
+      libc.src.android.android_crash_detail_register
+      libc.src.android.android_set_abort_message
+      libc.src.android.debuggerd_hook
+  )
+endif()
+
 add_integration_test(
   startup_args_test
   SUITE libc-startup-tests
