@@ -111,6 +111,14 @@
 // The network the loopback address belongs to.
 #define IN_LOOPBACKNET 127
 
+// Not glibc's, but the kernel's <linux/in.h> has it, and Android's netd uses
+// it. A program can include both headers, so the space is as it is there.
+#ifndef IN_LOOPBACK
+// clang-format off
+#define IN_LOOPBACK(a) ((((long int) (a)) & 0xff000000) == 0x7f000000)
+// clang-format on
+#endif
+
 #define INADDR_ANY __LLVM_LIBC_CAST(static_cast, in_addr_t, 0x00000000)
 #define INADDR_BROADCAST __LLVM_LIBC_CAST(static_cast, in_addr_t, 0xffffffff)
 #define INADDR_NONE __LLVM_LIBC_CAST(static_cast, in_addr_t, 0xffffffff)
