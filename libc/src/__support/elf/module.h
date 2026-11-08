@@ -108,6 +108,25 @@ public:
     return strings + *offset;
   }
 
+  // Records that a search for `wanted` found the module, so that it goes by
+  // the file name in its path as well.
+  LIBC_INLINE void found_as(const char *wanted) {
+    searched_ = searched_ || same_name(file_name(), wanted);
+  }
+
+  // Records the same where the search came to another mapping of the file.
+  LIBC_INLINE void found_like(const Module &other) {
+    if (other.searched_)
+      found_as(other.file_name());
+  }
+
+  // Whether a DT_NEEDED entry of `wanted` means this module. One without a
+  // SONAME, or reached through a link, is known by what it was searched for.
+  LIBC_INLINE bool goes_by(const char *wanted) const {
+    return same_name(soname(), wanted) || same_name(name_, wanted) ||
+           (searched_ && same_name(file_name(), wanted));
+  }
+
   LIBC_INLINE GnuSymbolTable symbols() const {
     auto hash = dynamic_.address(DT_GNU_HASH);
     if (!hash)
