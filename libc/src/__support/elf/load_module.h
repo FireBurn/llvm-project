@@ -21,6 +21,8 @@
 #include "hdr/link_macros.h"
 #include "hdr/stdio_macros.h"
 #include "hdr/types/size_t.h"
+#include "hdr/types/struct_stat.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/lseek.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
@@ -123,12 +125,21 @@ LIBC_INLINE ErrorOr<LoadedModule> map_module(const char *path, size_t page_size,
 
   auto mapped =
       map_segments(fd.value(), phdrs, header.e_phnum, page_size, path);
+  struct stat file;
+  const bool known =
+      mapped.has_value() &&
+      linux_syscalls::newfstatat(fd.value(), "", &file, AT_EMPTY_PATH)
+          .has_value();
   close_fd();
   if (!mapped.has_value())
     return Error(mapped.error());
 
   LoadedModule loaded;
   loaded.mapping = mapped.value();
+  if (known) {
+    loaded.mapping.device = file.st_dev;
+    loaded.mapping.inode = file.st_ino;
+  }
 
   // Describe the module through its mapped program headers rather than the
   // copy read from the file, so the description stays valid for as long as
