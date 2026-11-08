@@ -10,11 +10,13 @@
 #include "src/__support/OSUtil/linux/sigmask.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/chdir.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/close_range.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/dup2.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/execve.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/exit_group.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fchdir.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fcntl.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/getdents64.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getgid.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getuid.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
@@ -47,6 +49,9 @@
 #include "hdr/spawn_macros.h"
 #include "hdr/types/mode_t.h"
 #include "hdr/types/sigset_t.h"
+#include "hdr/types/size_t.h"
+#include "hdr/types/struct_dirent.h"
+#include "hdr/unistd_macros.h"
 #include "src/signal/linux/signal_utils.h"
 #include "src/signal/sigismember.h"
 #include <spawn.h>
@@ -105,6 +110,36 @@ void keep_notify_fd_from(int fd, int other = -1) {
   notify_fd = *moved;
 }
 
+// Makes the exec close every descriptor from 3 on, one by one.
+ErrorOr<int> close_listed_on_exec() {
+  ErrorOr<int> directory = linux_syscalls::open(
+      "/proc/self/fd", O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
+  if (!directory)
+    return Error(directory.error());
+  alignas(struct dirent) char buffer[1024];
+  for (;;) {
+    ErrorOr<size_t> size =
+        linux_syscalls::getdents64(*directory, buffer, sizeof(buffer));
+    if (!size)
+      return Error(size.error());
+    if (*size == 0)
+      break;
+    for (size_t offset = 0; offset < *size;) {
+      const auto *entry =
+          reinterpret_cast<const struct dirent *>(buffer + offset);
+      offset += entry->d_reclen;
+      auto fd = internal::strtointeger<int>(entry->d_name, 10);
+      if (fd.has_error() || fd.parsed_len == 0 || fd.value < 3)
+        continue;
+      auto flags = linux_syscalls::fcntl(fd.value, F_SETFD,
+                                         reinterpret_cast<void *>(FD_CLOEXEC));
+      if (!flags)
+        return Error(flags.error());
+    }
+  }
+  return linux_syscalls::close(*directory);
+}
+
 // Puts into effect the parts of |attr| the flags asked for. This runs in
 // the child, between the fork and the exec, so anything it does is undone
 // by the exec except for what the exec keeps: the ids, the process group,
@@ -113,6 +148,18 @@ void apply_attributes(const posix_spawnattr_t *attr) {
   if (attr == nullptr || attr->__flags == 0)
     return;
   const short flags = attr->__flags;
+
+  // Before anything that opens or duplicates a descriptor, so that only the
+  // descriptors the file actions arrange stay open across the exec.
+  if (flags & POSIX_SPAWN_CLOEXEC_DEFAULT) {
+    ErrorOr<int> result =
+        linux_syscalls::close_range(3, ~0U, CLOSE_RANGE_CLOEXEC);
+    // The flag is from Linux 5.11, and the call from 5.9.
+    if (!result && (result.error() == EINVAL || result.error() == ENOSYS))
+      result = close_listed_on_exec();
+    if (!result)
+      exit(result.error());
+  }
 
   if (flags & POSIX_SPAWN_SETSID) {
     ErrorOr<pid_t> result = linux_syscalls::setsid();
