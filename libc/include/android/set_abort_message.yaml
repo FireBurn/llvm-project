@@ -10,3 +10,6 @@ functions:
     return_type: void
     arguments:
       - type: const char *
+  - name: __libc_abort_message
+    return_type: void *
+    arguments: []

@@ -32,6 +32,7 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # android/set_abort_message.h entrypoints
     libc.src.android.android_set_abort_message
+    libc.src.android.__libc_abort_message
 
     # stdlib-malloc.h entrypoints
     libc.src.stdlib.free_aligned_sized
