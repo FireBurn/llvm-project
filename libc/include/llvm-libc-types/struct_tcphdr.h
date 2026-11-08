@@ -18,10 +18,26 @@
 #include "../llvm-libc-macros/stdint-macros.h"
 #include "tcp_seq.h"
 
+// Android programs expect the options and the other types of <linux/tcp.h> from
+// this header. Its struct tcphdr has only the Linux names, so it goes by another
+// name, unless the program included that header first. struct_tcp_info.h does
+// the same, as either of the two may come first.
+#if defined(__ANDROID__) && defined(__has_include)
+#if !defined(_UAPI_LINUX_TCP_H) && !defined(_LINUX_TCP_H) &&                   \
+    __has_include(<linux/tcp.h>)
+#define tcphdr __kernel_tcphdr
+#include <linux/tcp.h>
+#undef tcphdr
+#define __LLVM_LIBC_RENAMED_KERNEL_TCPHDR 1
+#endif
+#endif
+
 // The TCP header as it sits on the wire, laid out by RFC 793. The same
 // fields go by two sets of names: the ones BSD gave them and the ones Linux
 // gave them. Code exists that uses each, so both are here, over the same
 // storage.
+#if !defined(__ANDROID__) || defined(__LLVM_LIBC_RENAMED_KERNEL_TCPHDR) ||      \
+    (!defined(_UAPI_LINUX_TCP_H) && !defined(_LINUX_TCP_H))
 struct tcphdr {
   union {
     struct {
@@ -73,5 +89,6 @@ struct tcphdr {
     };
   };
 };
+#endif
 
 #endif // LLVM_LIBC_TYPES_STRUCT_TCPHDR_H
