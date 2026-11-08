@@ -16,6 +16,10 @@
 
 #include "__llvm-libc-common.h"
 
+// glibc and bionic both export these under the reserved names.
+#define b64_ntop __b64_ntop
+#define b64_pton __b64_pton
+
 #ifndef __ANDROID__
 // glibc exports this under the reserved name, which configure scripts look for.
 // bionic has it under the plain name only.
