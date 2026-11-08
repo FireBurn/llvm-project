@@ -464,6 +464,14 @@ add_libc_test(
   DEPENDS
     libc.include.endian
 )
+  android_ucontext_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_ucontext_test.cpp
+  DEPENDS
+    libc.include.signal
+)
   android_statx_test
   SUITE
     libc-include-tests
