@@ -440,6 +440,16 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.sys_socket_macros
 )
+  android_netinet_tcp_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_netinet_tcp_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-macros.netinet_tcp_macros
+    libc.include.llvm-libc-types.struct_tcp_info
+    libc.include.llvm-libc-types.struct_tcphdr
+)
   android_posix_includes_test
   SUITE
     libc-include-tests
