@@ -456,6 +456,14 @@ add_libc_test(
   DEPENDS
     libc.include.sys_cdefs
 )
+  android_endian_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_endian_test.cpp
+  DEPENDS
+    libc.include.endian
+)
   android_sys_eventfd_test
   SUITE
     libc-include-tests
