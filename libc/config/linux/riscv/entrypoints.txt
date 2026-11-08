@@ -2097,6 +2097,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.pthread.pthread_setattr_default_np
     libc.src.pthread.pthread_setcancelstate
     libc.src.pthread.pthread_setcanceltype
+    libc.src.pthread.pthread_setschedprio
     libc.src.pthread.pthread_spin_destroy
     libc.src.pthread.pthread_spin_init
     libc.src.pthread.pthread_spin_lock
