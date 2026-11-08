@@ -20,4 +20,7 @@ TEST(LlvmLibcCpuSetBitsTest, BitTypeIsTheWordTheSetIsMadeOf) {
   EXPECT_EQ(static_cast<size_t>(__CPU_BITS), static_cast<size_t>(__NCPUBITS));
   EXPECT_EQ(sizeof(cpu_set_t) / sizeof(__CPU_BITTYPE),
             static_cast<size_t>(__CPU_SETSIZE) / __CPU_BITS);
+  // Programs read the array by this name.
+  cpu_set_t set = {};
+  EXPECT_EQ(sizeof(set.__bits), sizeof(set));
 }
