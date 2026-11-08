@@ -51,6 +51,10 @@ struct MappedModule {
   // Opened with RTLD_LOCAL, so outside the global scope: a lookup through
   // RTLD_DEFAULT does not see it, and only a module that needs it does.
   bool local = false;
+  // The file it was mapped from, for an object that is a file of its own. The
+  // inode is zero for the others, and for what the kernel mapped.
+  uint64_t device = 0;
+  uint64_t inode = 0;
 };
 
 LIBC_INLINE int segment_protection(ElfW(Word) flags) {
