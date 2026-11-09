@@ -308,6 +308,36 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  sigandset
+  SRCS
+    sigandset.cpp
+  HDRS
+    ../sigandset.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.sigset_t
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  sigorset
+  SRCS
+    sigorset.cpp
+  HDRS
+    ../sigorset.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.sigset_t
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
   sigqueue
   SRCS
     sigqueue.cpp
