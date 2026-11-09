@@ -19,7 +19,6 @@
 #include "hdr/link_macros.h"
 #include "hdr/types/size_t.h"
 #include "hdr/types/ssize_t.h"
-#include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/optional.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
@@ -282,28 +281,6 @@ find_and_load(const char *name, const Module *requester, const char *origin,
     return cpp::nullopt;
   found.module.found_as(name);
   return found;
-}
-
-// The file `name` would be loaded from, as a device and an inode, without
-// loading it: the first candidate that is there. Two names that come to the
-// same device and inode are one object, whatever they are called, which is
-// how a symbolic link to a library already in the process, or a second name
-// for it, is told from a different library.
-LIBC_INLINE bool locate_file(const char *name, const Module *requester,
-                             const char *origin, const char *library_path,
-                             SystemPaths *system_paths, uint64_t &device,
-                             uint64_t &inode) {
-  return visit_candidates(
-      name, requester, origin, library_path, system_paths,
-      [&](const char *path) {
-        struct stat found;
-        if (!linux_syscalls::newfstatat(AT_FDCWD, path, &found, 0) ||
-            (found.st_mode & S_IFMT) != S_IFREG)
-          return false;
-        device = found.st_dev;
-        inode = found.st_ino;
-        return true;
-      });
 }
 
 // LD_LIBRARY_PATH, without the value being copied anywhere: the environment
