@@ -432,6 +432,14 @@ add_libc_test(
   DEPENDS
     libc.include.llvm-libc-macros.sys_mount_macros
 )
+  sys_prctl_test
+  SUITE
+    libc-include-tests
+  SRCS
+    sys_prctl_test.cpp
+  DEPENDS
+    libc.include.sys_prctl
+)
   malloc_scudo_macros_test
   SUITE
     libc-include-tests
