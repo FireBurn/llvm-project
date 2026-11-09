@@ -18,10 +18,13 @@ set(TARGET_LIBC_ENTRYPOINTS
     # android/dlext.h entrypoints
     libc.src.android.android_create_namespace
     libc.src.android.android_dlopen_ext
+    libc.src.android.android_dlwarning
     libc.src.android.android_get_exported_namespace
     libc.src.android.android_get_LD_LIBRARY_PATH
     libc.src.android.android_init_anonymous_namespace
     libc.src.android.android_link_namespaces
+    libc.src.android.android_set_16kb_appcompat_mode
+    libc.src.android.android_set_application_target_sdk_version
     libc.src.android.android_update_LD_LIBRARY_PATH
 
     # android/fdsan.h entrypoints

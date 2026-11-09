@@ -59,6 +59,11 @@ functions:
       - type: const char *
       - type: int
       - type: const android_dlextinfo *
+  - name: android_dlwarning
+    return_type: void
+    arguments:
+      - type: void *
+      - type: void (*)(void *, const char *)
   - name: android_get_exported_namespace
     return_type: struct android_namespace_t *
     arguments:
@@ -79,6 +84,14 @@ functions:
       - type: struct android_namespace_t *
       - type: struct android_namespace_t *
       - type: const char *
+  - name: android_set_16kb_appcompat_mode
+    return_type: void
+    arguments:
+      - type: bool
+  - name: android_set_application_target_sdk_version
+    return_type: void
+    arguments:
+      - type: int
   - name: android_update_LD_LIBRARY_PATH
     return_type: void
     arguments:
