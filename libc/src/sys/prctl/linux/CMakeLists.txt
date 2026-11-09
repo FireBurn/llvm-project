@@ -1,4 +1,18 @@
 add_entrypoint_object(
+  arch_prctl
+  SRCS
+    arch_prctl.cpp
+  HDRS
+    ../arch_prctl.h
+  DEPENDS
+    libc.src.__support.OSUtil.linux.syscall_wrappers.arch_prctl
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
   prctl
   SRCS
     prctl.cpp
