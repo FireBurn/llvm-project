@@ -759,6 +759,16 @@ endif()
   DEPENDS
     libc.include.syslog
 )
+  fcntl_kernel_header_test
+  SUITE
+    libc-include-tests
+  SRCS
+    fcntl_kernel_header_test.cpp
+  DEPENDS
+    libc.include.llvm-libc-types.struct_f_owner_ex
+    libc.include.llvm-libc-types.struct_flock
+    libc.include.llvm-libc-types.struct_flock64
+)
   fcntl_access_modes_test
   SUITE
     libc-include-tests
