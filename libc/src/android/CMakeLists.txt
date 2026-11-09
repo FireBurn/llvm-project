@@ -12,6 +12,53 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  android_getaddrinfofornet
+  SRCS
+    android_getaddrinfofornet.cpp
+  HDRS
+    android_getaddrinfofornet.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_addrinfo
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
+    libc.include.android_resolv_netid
+    libc.src.__support.CPP.string_view
+    libc.src.__support.CPP.stringstream
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.connect
+    libc.src.__support.OSUtil.linux.syscall_wrappers.recvfrom
+    libc.src.__support.OSUtil.linux.syscall_wrappers.sendto
+    libc.src.__support.OSUtil.linux.syscall_wrappers.setsockopt
+    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.netdb.free_addresses
+    libc.src.netdb.getaddrinfo
+    libc.hdr.errno_macros
+    libc.hdr.func.free
+    libc.hdr.func.malloc
+    libc.hdr.netdb_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.struct_sockaddr_storage
+    libc.hdr.types.struct_sockaddr_un
+    libc.hdr.types.struct_timeval
+    libc.src.netdb.freeaddrinfo
+    libc.src.stdio.snprintf
+    libc.src.string.strcspn
+    libc.src.string.strlen
+    libc.src.sys.socket.connect
+    libc.src.sys.socket.recv
+    libc.src.sys.socket.send
+    libc.src.sys.socket.setsockopt
+    libc.src.sys.socket.socket
+    libc.src.unistd.close
+)
+
+add_entrypoint_object(
   android_get_device_api_level
   SRCS
     android_get_device_api_level.cpp
