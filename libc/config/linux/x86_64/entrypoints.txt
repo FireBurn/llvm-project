@@ -2213,6 +2213,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.signal.sigaddset
     libc.src.signal.sigaddset64
     libc.src.signal.sigaltstack
+    libc.src.signal.sigandset
     libc.src.signal.sigdelset
     libc.src.signal.sigdelset64
     libc.src.signal.sigemptyset
@@ -2224,6 +2225,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.signal.sigismember
     libc.src.signal.sigismember64
     libc.src.signal.signal
+    libc.src.signal.sigorset
     libc.src.signal.sigpending
     libc.src.signal.sigpending64
     libc.src.signal.sigprocmask
