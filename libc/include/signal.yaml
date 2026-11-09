@@ -149,6 +149,14 @@ functions:
     arguments:
       - type: const stack_t *__restrict
       - type: stack_t *__restrict
+  - name: sigandset
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: sigset_t *
+      - type: const sigset_t *
+      - type: const sigset_t *
   - name: sigdelset
     standards:
       - posix
@@ -222,6 +230,14 @@ functions:
     arguments:
       - type: int
       - type: sighandler_t
+  - name: sigorset
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: sigset_t *
+      - type: const sigset_t *
+      - type: const sigset_t *
   - name: sigpending
     standards:
       - posix
