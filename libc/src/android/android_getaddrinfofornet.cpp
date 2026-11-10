@@ -18,24 +18,28 @@
 #include "hdr/netdb_macros.h"
 #include "hdr/stdint_proxy.h"
 #include "hdr/sys_socket_macros.h"
+#include "hdr/types/size_t.h"
+#include "hdr/types/ssize_t.h"
 #include "hdr/types/struct_addrinfo.h"
+#include "hdr/types/struct_sockaddr_in.h"
+#include "hdr/types/struct_sockaddr_in6.h"
 #include "hdr/types/struct_sockaddr_storage.h"
 #include "hdr/types/struct_sockaddr_un.h"
 #include "hdr/types/struct_timeval.h"
+#include "src/__support/CPP/string_view.h"
+#include "src/__support/CPP/stringstream.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/connect.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/recvfrom.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/sendto.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/setsockopt.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/socket.h"
 #include "src/__support/common.h"
+#include "src/__support/error_or.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
-#include "src/netdb/freeaddrinfo.h"
+#include "src/netdb/free_addresses.h"
 #include "src/netdb/getaddrinfo.h"
-#include "src/stdio/snprintf.h"
-#include "src/string/strcspn.h"
-#include "src/string/strlen.h"
-#include "src/sys/socket/connect.h"
-#include "src/sys/socket/recv.h"
-#include "src/sys/socket/send.h"
-#include "src/sys/socket/setsockopt.h"
-#include "src/sys/socket/socket.h"
-#include "src/unistd/close.h"
 
 namespace LIBC_NAMESPACE_DECL {
 // Android resolves names in netd, reached through dnsproxyd, using the DNS
@@ -43,8 +47,31 @@ namespace LIBC_NAMESPACE_DECL {
 // there is no dnsproxyd this is getaddrinfo.
 
 static bool read_exact(int fd, void *buffer, size_t size) {
-  return LIBC_NAMESPACE::recv(fd, buffer, size, MSG_WAITALL) ==
-         static_cast<ssize_t>(size);
+  char *to = static_cast<char *>(buffer);
+  while (size != 0) {
+    ErrorOr<ssize_t> got =
+        linux_syscalls::recvfrom(fd, to, size, MSG_WAITALL, nullptr, nullptr);
+    if (!got && got.error() == EINTR)
+      continue;
+    if (!got || *got <= 0)
+      return false;
+    to += *got;
+    size -= static_cast<size_t>(*got);
+  }
+  return true;
+}
+
+static bool send_exact(int fd, cpp::string_view text) {
+  while (!text.empty()) {
+    ErrorOr<ssize_t> sent = linux_syscalls::sendto(fd, text.data(), text.size(),
+                                                   MSG_NOSIGNAL, nullptr, 0);
+    if (!sent && sent.error() == EINTR)
+      continue;
+    if (!sent || *sent <= 0)
+      return false;
+    text.remove_prefix(static_cast<size_t>(*sent));
+  }
+  return true;
 }
 
 static bool read_word(int fd, uint32_t &value) {
@@ -56,9 +83,14 @@ static bool read_word(int fd, uint32_t &value) {
   return true;
 }
 
+// The proxy splits what it is sent at spaces, and takes quotes.
 static bool valid_argument(const char *value) {
-  return !value || LIBC_NAMESPACE::strcspn(value, " \t\r\n^\'\"") ==
-                       LIBC_NAMESPACE::strlen(value);
+  if (value == nullptr)
+    return true;
+  for (const char c : cpp::string_view(value))
+    if (cpp::string_view(" \t\r\n^\'\"").contains(c))
+      return false;
+  return true;
 }
 
 // The dnsproxyd wire protocol uses Bionic's flag values.
@@ -77,11 +109,17 @@ struct Entry {
 
 } // anonymous namespace
 
+// Whether an address of the family has this size.
+static bool is_address_size(uint32_t family, uint32_t size) {
+  return (family == AF_INET && size == sizeof(sockaddr_in)) ||
+         (family == AF_INET6 && size == sizeof(sockaddr_in6));
+}
+
 static int read_record(int fd, Entry *entry) {
   uint32_t flags, family, type, protocol, addr_len, name_len;
   if (!read_word(fd, flags) || !read_word(fd, family) || !read_word(fd, type) ||
       !read_word(fd, protocol) || !read_word(fd, addr_len) ||
-      addr_len > sizeof(entry->address) ||
+      !is_address_size(family, addr_len) ||
       !read_exact(fd, &entry->address, addr_len) || !read_word(fd, name_len) ||
       name_len > 1024)
     return EAI_FAIL;
@@ -135,6 +173,28 @@ static int read_response(int fd, addrinfo **result) {
   return EAI_OVERFLOW;
 }
 
+// Connects to the proxy, for no longer than 15 seconds at each step.
+static ErrorOr<int> connect_to_proxy() {
+  ErrorOr<int> fd =
+      linux_syscalls::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (!fd)
+    return fd;
+  sockaddr_un endpoint = {AF_UNIX, "/dev/socket/dnsproxyd"};
+  timeval timeout = {15, 0};
+  ErrorOr<int> result = linux_syscalls::setsockopt(*fd, SOL_SOCKET, SO_RCVTIMEO,
+                                                   &timeout, sizeof(timeout));
+  if (result)
+    result = linux_syscalls::setsockopt(*fd, SOL_SOCKET, SO_SNDTIMEO, &timeout,
+                                        sizeof(timeout));
+  if (result)
+    result = linux_syscalls::connect(
+        *fd, reinterpret_cast<sockaddr *>(&endpoint), sizeof(endpoint));
+  if (result)
+    return fd;
+  linux_syscalls::close(*fd);
+  return result;
+}
+
 LLVM_LIBC_FUNCTION(int, android_getaddrinfofornet,
                    (const char *nodename, const char *servname,
                     const addrinfo *hints, unsigned netid, unsigned,
@@ -144,6 +204,8 @@ LLVM_LIBC_FUNCTION(int, android_getaddrinfofornet,
   *result = nullptr;
   if (!nodename || (hints && (hints->ai_flags & AI_NUMERICHOST)))
     return LIBC_NAMESPACE::getaddrinfo(nodename, servname, hints, result);
+  if (hints && (hints->ai_flags & ~AI_MASK))
+    return EAI_BADFLAGS;
 
   addrinfo numeric = hints ? *hints : addrinfo{};
   numeric.ai_flags |= AI_NUMERICHOST;
@@ -152,41 +214,35 @@ LLVM_LIBC_FUNCTION(int, android_getaddrinfofornet,
   if (!valid_argument(nodename) || !valid_argument(servname))
     return EAI_NONAME;
 
-  char command[1024];
-  int length = LIBC_NAMESPACE::snprintf(
-      command, sizeof(command), "getaddrinfo %s %s %d %d %d %d %u", nodename,
-      servname ? servname : "^", hints ? proxy_flags(hints->ai_flags) : -1,
-      hints ? hints->ai_family : -1, hints ? hints->ai_socktype : -1,
-      hints ? hints->ai_protocol : -1, netid);
-  if (length < 0 || static_cast<size_t>(length) >= sizeof(command))
+  char buffer[1024];
+  cpp::StringStream command(buffer);
+  command << "getaddrinfo " << nodename << ' ' << (servname ? servname : "^");
+  if (hints != nullptr)
+    command << ' ' << proxy_flags(hints->ai_flags) << ' ' << hints->ai_family
+            << ' ' << hints->ai_socktype << ' ' << hints->ai_protocol;
+  else
+    command << " -1 -1 -1 -1";
+  command << ' ' << netid << cpp::StringStream::ENDS;
+  if (command.overflow())
     return EAI_NONAME;
 
-  int fd = LIBC_NAMESPACE::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-  if (fd < 0)
-    return EAI_SYSTEM;
-  sockaddr_un endpoint = {AF_UNIX, "/dev/socket/dnsproxyd"};
-  timeval timeout = {15, 0};
-  const int previous_errno = libc_errno;
-  int status = EAI_AGAIN;
-  bool no_proxy = false;
-  if (LIBC_NAMESPACE::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout,
-                                 sizeof(timeout)) == 0 &&
-      LIBC_NAMESPACE::setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout,
-                                 sizeof(timeout)) == 0) {
-    if (LIBC_NAMESPACE::connect(fd, reinterpret_cast<sockaddr *>(&endpoint),
-                                sizeof(endpoint)) != 0)
-      no_proxy = libc_errno == ENOENT;
-    else if (LIBC_NAMESPACE::send(fd, command, length + 1, MSG_NOSIGNAL) ==
-             length + 1)
-      status = read_response(fd, result);
+  ErrorOr<int> fd = connect_to_proxy();
+  if (!fd) {
+    // There is no socket to ask with, which is not the name server's fault.
+    if (fd.error() == EMFILE || fd.error() == ENFILE || fd.error() == ENOMEM ||
+        fd.error() == ENOBUFS) {
+      libc_errno = fd.error();
+      return EAI_SYSTEM;
+    }
+    if (fd.error() == ENOENT)
+      return LIBC_NAMESPACE::getaddrinfo(nodename, servname, hints, result);
+    return EAI_AGAIN;
   }
-  LIBC_NAMESPACE::close(fd);
-  if (no_proxy) {
-    libc_errno = previous_errno;
-    return LIBC_NAMESPACE::getaddrinfo(nodename, servname, hints, result);
-  }
-  if (status) {
-    LIBC_NAMESPACE::freeaddrinfo(*result);
+  const int status =
+      send_exact(*fd, command.str()) ? read_response(*fd, result) : EAI_AGAIN;
+  linux_syscalls::close(*fd);
+  if (status != 0) {
+    internal::free_addresses(*result);
     *result = nullptr;
   }
   return status;
