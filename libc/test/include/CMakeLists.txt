@@ -670,6 +670,13 @@ add_libc_test(
     netinet_ip6_extension_test.cpp
   DEPENDS
     libc.include.netinet_ip6
+  limits_android_float_test
+  SUITE
+    libc-include-tests
+  SRCS
+    limits_android_float_test.cpp
+  DEPENDS
+    libc.include.limits
   netinet_igmp_test
   SUITE
     libc-include-tests
