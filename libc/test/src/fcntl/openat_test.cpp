@@ -10,11 +10,13 @@
 #include "src/fcntl/openat.h"
 #include "src/unistd/close.h"
 #include "src/unistd/read.h"
+#include "src/unistd/unlink.h"
 #include "test/UnitTest/ErrnoCheckingTest.h"
 #include "test/UnitTest/ErrnoSetterMatcher.h"
 #include "test/UnitTest/Test.h"
 
 #include "hdr/fcntl_macros.h"
+#include "hdr/sys_stat_macros.h"
 
 using LlvmLibcOpenAtTest = LIBC_NAMESPACE::testing::ErrnoCheckingTest;
 
@@ -42,4 +44,20 @@ TEST_F(LlvmLibcOpenAtTest, FailTest) {
   using LIBC_NAMESPACE::testing::ErrnoSetterMatcher::Fails;
   EXPECT_THAT(LIBC_NAMESPACE::openat(AT_FDCWD, "openat.test", O_RDONLY),
               Fails(ENOENT));
+}
+
+// O_LARGEFILE has a value of its own on each architecture. The kernel refuses
+// O_CREAT together with O_DIRECTORY, so a wrong one shows.
+TEST_F(LlvmLibcOpenAtTest, OpenWithLargeFileFlag) {
+  using LIBC_NAMESPACE::testing::ErrnoSetterMatcher::Succeeds;
+  static_assert((O_LARGEFILE & (O_DIRECTORY | O_NOFOLLOW | O_CREAT)) == 0,
+                "O_LARGEFILE overlaps another open flag");
+  const auto TEST_FILE = libc_make_test_file_path("open_largefile.test");
+  int fd = LIBC_NAMESPACE::openat(
+      AT_FDCWD, TEST_FILE,
+      O_RDWR | O_CREAT | O_LARGEFILE | O_NOFOLLOW | O_CLOEXEC, S_IRWXU);
+  ASSERT_GT(fd, 0);
+  ASSERT_ERRNO_SUCCESS();
+  ASSERT_THAT(LIBC_NAMESPACE::close(fd), Succeeds(0));
+  ASSERT_THAT(LIBC_NAMESPACE::unlink(TEST_FILE), Succeeds(0));
 }
