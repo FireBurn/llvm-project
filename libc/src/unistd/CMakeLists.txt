@@ -27,6 +27,13 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  ualarm
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.ualarm
+)
+
+add_entrypoint_object(
   access
   ALIAS
   DEPENDS
@@ -791,7 +798,6 @@ add_entrypoint_object(
     libc.src.__support.CPP.optional
     libc.src.__support.CPP.string_view
     libc.src.__support.File.file
-    libc.src.stdio.fprintf
     libc.src.stdio.stderr
     libc.src.stdlib.environ_internal
     libc.src.stdio.generic.stream_printf
