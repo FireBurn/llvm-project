@@ -270,3 +270,46 @@ TEST_F(LlvmLibcGetoptTest, DashThenColonReportsAMissingArgumentWithColon) {
   test_globals::opterr = 0;
   EXPECT_EQ(LIBC_NAMESPACE::getopt(2, argv.data(), "-:c:"), (int)':');
 }
+
+// "w::" is the GNU form of an optional argument: it is taken from the rest of
+// the same argument and never from the next one, which stays an option.
+TEST_F(LlvmLibcGetoptTest, OptionalArgumentIsOnlyTheAttachedOne) {
+  array<char *, 5> argv{"prog"_c, "-w"_c, "-v"_c, "-w5"_c, nullptr};
+
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(4, argv.data(), "vw::"), (int)'w');
+  EXPECT_EQ(test_globals::optarg, nullptr);
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(4, argv.data(), "vw::"), (int)'v');
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(4, argv.data(), "vw::"), (int)'w');
+  EXPECT_STREQ(test_globals::optarg, "5");
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(4, argv.data(), "vw::"), -1);
+  EXPECT_EQ(test_globals::optind, 4);
+}
+
+// A cluster ends at an optional argument as it does at a required one.
+TEST_F(LlvmLibcGetoptTest, OptionalArgumentTakesTheRestOfACluster) {
+  array<char *, 3> argv{"prog"_c, "-vw12"_c, nullptr};
+
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(2, argv.data(), "vw::"), (int)'v');
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(2, argv.data(), "vw::"), (int)'w');
+  EXPECT_STREQ(test_globals::optarg, "12");
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(2, argv.data(), "vw::"), -1);
+}
+
+// The operands before a cluster stay where they are until all of it was read.
+TEST_F(LlvmLibcGetoptTest, OperandBeforeAClusterIsKept) {
+  array<char *, 7> argv{"prog"_c, "src"_c, "-abc"_c, "value"_c,
+                        "dst"_c,  "-a"_c,  nullptr};
+
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(6, argv.data(), "abc:"), (int)'a');
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(6, argv.data(), "abc:"), (int)'b');
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(6, argv.data(), "abc:"), (int)'c');
+  EXPECT_STREQ(test_globals::optarg, "value");
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(6, argv.data(), "abc:"), (int)'a');
+  EXPECT_EQ(LIBC_NAMESPACE::getopt(6, argv.data(), "abc:"), -1);
+  EXPECT_EQ(test_globals::optind, 4);
+  EXPECT_STREQ(argv[1], "-abc");
+  EXPECT_STREQ(argv[2], "value");
+  EXPECT_STREQ(argv[3], "-a");
+  EXPECT_STREQ(argv[4], "src");
+  EXPECT_STREQ(argv[5], "dst");
+}
