@@ -56,4 +56,15 @@
 #define NO_DATA 4
 #define NO_ADDRESS NO_DATA
 
+// What h_errno holds when the failure is in errno instead, and when none is.
+#define NETDB_INTERNAL -1
+#define NETDB_SUCCESS 0
+
+// Where the hosts file is.
+#ifdef __ANDROID__
+#define _PATH_HOSTS "/system/etc/hosts"
+#else
+#define _PATH_HOSTS "/etc/hosts"
+#endif
+
 #endif // LLVM_LIBC_MACROS_LINUX_NETDB_MACROS_H
