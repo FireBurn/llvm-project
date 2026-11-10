@@ -29,6 +29,12 @@ macros:
     macro_header: arpa-nameser-macros.h
   - macro_name: NS_IN6ADDRSZ
     macro_header: arpa-nameser-macros.h
+  - macro_name: NS_OPT_DNSSEC_OK
+    macro_header: arpa-nameser-macros.h
+  - macro_name: NS_OPT_NSID
+    macro_header: arpa-nameser-macros.h
+  - macro_name: NS_OPT_PADDING
+    macro_header: arpa-nameser-macros.h
   - macro_name: NS_CMPRSFLGS
     macro_header: arpa-nameser-macros.h
   - macro_name: NS_DEFAULTPORT
@@ -36,6 +42,7 @@ macros:
 types:
   - type_name: HEADER
   - type_name: ns_class
+  - type_name: ns_flag
   - type_name: ns_msg
   - type_name: ns_rr
   - type_name: ns_sect
@@ -108,6 +115,72 @@ functions:
       - type: const unsigned char *
       - type: int
       - type: ns_msg *
+  - name: ns_makecanon
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: char *
+      - type: size_t
+  - name: ns_msg_getflag
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: ns_msg
+      - type: int
+  - name: ns_name_compress
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: unsigned char *
+      - type: size_t
+      - type: const unsigned char **
+      - type: const unsigned char **
+  - name: ns_name_ntop
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const unsigned char *
+      - type: char *
+      - type: size_t
+  - name: ns_name_pack
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const unsigned char *
+      - type: unsigned char *
+      - type: int
+      - type: const unsigned char **
+      - type: const unsigned char **
+  - name: ns_name_pton
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: unsigned char *
+      - type: size_t
+  - name: ns_name_rollback
+    standards:
+      - bsd
+    return_type: void
+    arguments:
+      - type: const unsigned char *
+      - type: const unsigned char **
+      - type: const unsigned char **
+  - name: ns_name_skip
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const unsigned char **
+      - type: const unsigned char *
   - name: ns_name_uncompress
     standards:
       - bsd
@@ -117,6 +190,16 @@ functions:
       - type: const unsigned char *
       - type: const unsigned char *
       - type: char *
+      - type: size_t
+  - name: ns_name_unpack
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const unsigned char *
+      - type: const unsigned char *
+      - type: const unsigned char *
+      - type: unsigned char *
       - type: size_t
   - name: ns_parserr
     standards:
@@ -141,6 +224,13 @@ functions:
     arguments:
       - type: unsigned long
       - type: unsigned char *
+  - name: ns_samename
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const char *
+      - type: const char *
   - name: ns_skiprr
     standards:
       - bsd
@@ -150,3 +240,14 @@ functions:
       - type: const unsigned char *
       - type: ns_sect
       - type: int
+  - name: ns_sprintrr
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: const ns_msg *
+      - type: const ns_rr *
+      - type: const char *
+      - type: const char *
+      - type: char *
+      - type: size_t
