@@ -1784,6 +1784,7 @@ if(LLVM_LIBC_FULL_BUILD)
 
     # pthread.h entrypoints
     libc.src.compat.__fpclassifyf
+    libc.src.compat.__gnu_strerror_r
     libc.src.compat.lfs64
     libc.src.compat.__libc_current_sigrtmax
     libc.src.compat.__libc_current_sigrtmin
