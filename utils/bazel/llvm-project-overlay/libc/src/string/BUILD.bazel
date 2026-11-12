@@ -511,6 +511,7 @@ libc_function(
         "//libc/src/__support:common",
         "//libc/src/__support/StringUtil",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros/properties:os",
     ],
 )
 
