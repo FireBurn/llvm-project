@@ -104,6 +104,16 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "dir_scan_result",
+    hdrs = ["dir_scan_result.h"],
+    deps = [
+        "//libc/hdr/types:struct_dirent",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "dir_scan_impl",
     hdrs = ["dir_scan_impl.h"],
     deps = [
@@ -121,6 +131,9 @@ libc_support_library(
         "//libc/src/__support/CPP:new",
         "//libc/src/__support/CPP:unique_ptr",
         "//libc/src/__support/CPP:utility",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
         "//libc/src/stdlib:qsort_util",
         "//libc/src/string/memory_utils:memory_utils",
     ],
@@ -135,6 +148,7 @@ libc_support_library(
     hdrs = ["dir.h"],
     deps = [
         ":dir_scan_impl",
+        ":dir_scan_result",
         "//libc/hdr:errno_macros",
         "//libc/hdr:fcntl_macros",
         "//libc/hdr:stdio_macros",
