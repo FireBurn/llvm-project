@@ -28,6 +28,7 @@ libc_function(
         "//libc/src/__support/macros:config",
         "//libc/src/__support/time",
         "//libc/src/__support/time:clock_gettime",
+        "//libc/src/__support/time:units",
     ],
 )
 
@@ -37,6 +38,8 @@ libc_function(
     hdrs = ["clock_nanosleep.h"],
     deps = [
         ":time_clock_nanosleep",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:time_macros",
         "//libc/hdr/types:clockid_t",
         "//libc/hdr/types:struct_timespec",
         "//libc/src/__support:common",
