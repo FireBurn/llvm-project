@@ -843,15 +843,15 @@ add_entrypoint_object(
     libc.src.__support.threads.mutex
 )
 
-add_entrypoint_object(
-  pthread_create
+add_object_library(
+  create_thread
   SRCS
-    pthread_create.cpp
+    create_thread.cpp
   HDRS
-    pthread_create.h
+    create_thread.h
   DEPENDS
-    .pthread_default_attr
     .pthread_attr
+    .pthread_default_attr
     libc.hdr.errno_macros
     libc.hdr.pthread_macros
     libc.hdr.types.pthread_attr_t
@@ -861,6 +861,20 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
     libc.src.__support.threads.thread
+)
+
+add_entrypoint_object(
+  pthread_create
+  SRCS
+    pthread_create.cpp
+  HDRS
+    pthread_create.h
+  DEPENDS
+    .create_thread
+    libc.hdr.types.pthread_attr_t
+    libc.hdr.types.pthread_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
 )
 
 add_entrypoint_object(
