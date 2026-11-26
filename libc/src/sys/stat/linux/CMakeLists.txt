@@ -148,7 +148,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_stat
     libc.src.__support.error_or
     libc.src.__support.libc_errno
-    libc.src.__support.OSUtil.linux.stat.stat_via_statx
+    libc.src.__support.OSUtil.linux.stat.stat_at
 )
 
 add_entrypoint_object(
@@ -162,7 +162,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_stat
     libc.src.__support.error_or
     libc.src.__support.libc_errno
-    libc.src.__support.OSUtil.linux.stat.stat_via_statx
+    libc.src.__support.OSUtil.linux.stat.stat_at
 )
 
 add_entrypoint_object(
@@ -176,7 +176,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_stat
     libc.src.__support.error_or
     libc.src.__support.libc_errno
-    libc.src.__support.OSUtil.linux.stat.stat_via_statx
+    libc.src.__support.OSUtil.linux.stat.stat_at
 )
 
 add_entrypoint_object(
@@ -190,7 +190,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_stat
     libc.src.__support.error_or
     libc.src.__support.libc_errno
-    libc.src.__support.OSUtil.linux.stat.stat_via_statx
+    libc.src.__support.OSUtil.linux.stat.stat_at
 )
 
 add_entrypoint_object(
