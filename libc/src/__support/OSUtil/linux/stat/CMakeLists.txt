@@ -15,10 +15,11 @@ add_header_library(
     .kernel_statx_types
     libc.hdr.stdint_proxy
     libc.hdr.types.struct_stat
+    libc.src.__support.OSUtil.linux.dev_encoding
+    libc.src.__support.OSUtil.linux.syscall_wrappers.statx
     libc.src.__support.common
     libc.src.__support.error_or
     libc.src.__support.macros.config
-    libc.src.__support.OSUtil.linux.syscall_wrappers.statx
 )
 
 add_header_library(
