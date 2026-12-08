@@ -22,6 +22,8 @@
 #include "hdr/types/sa_family_t.h"
 #include "hdr/types/struct_ifaddrs.h"
 #include "hdr/types/struct_sockaddr.h"
+#include "hdr/types/struct_sockaddr_in.h"
+#include "hdr/types/struct_sockaddr_in6.h"
 #include "src/__support/CPP/scope.h"
 #include "src/__support/CPP/span.h"
 #include "src/__support/CPP/string_view.h"
@@ -71,6 +73,8 @@ static_assert(offsetof(SockAddrLL, sll_addr) ==
 union SockAddrStorage {
   struct sockaddr sa;
   SockAddrLL ll;
+  struct sockaddr_in in;
+  struct sockaddr_in6 in6;
 };
 
 /// The data of a single element of the list. Addresses with sa_family ==
@@ -151,6 +155,128 @@ LIBC_INLINE ErrorOr<void> add_link(struct nlmsghdr &nh, IfAddrsStore &store) {
   return {};
 }
 
+/// Sets dst to an AF_INET or AF_INET6 address. Does nothing if the payload is
+/// not the size of an address of that family.
+LIBC_INLINE void set_ip_address(SockAddrStorage &dst, const ifaddrmsg &ifa,
+                                cpp::span<const uint8_t> addr) {
+  if (ifa.ifa_family == AF_INET) {
+    if (addr.size() != sizeof(dst.in.sin_addr))
+      return;
+    dst.in = {};
+    dst.in.sin_family = AF_INET;
+    inline_memcpy(&dst.in.sin_addr, addr.data(), addr.size());
+    return;
+  }
+  if (addr.size() != sizeof(dst.in6.sin6_addr))
+    return;
+  dst.in6 = {};
+  dst.in6.sin6_family = AF_INET6;
+  inline_memcpy(&dst.in6.sin6_addr, addr.data(), addr.size());
+  // A link-local address means nothing without the link it is on, which is
+  // given as the scope, as glibc does.
+  const uint8_t *bytes = addr.data();
+  bool link_local = bytes[0] == 0xfe && (bytes[1] & 0xc0) == 0x80;
+  bool multicast_link_local = bytes[0] == 0xff && (bytes[1] & 0x0f) == 0x2;
+  if (link_local || multicast_link_local)
+    dst.in6.sin6_scope_id = ifa.ifa_index;
+}
+
+/// Sets dst to the netmask with the given prefix length.
+LIBC_INLINE void set_netmask(SockAddrStorage &dst, const ifaddrmsg &ifa) {
+  uint8_t *bytes;
+  size_t max_prefix;
+  if (ifa.ifa_family == AF_INET) {
+    dst.in = {};
+    dst.in.sin_family = AF_INET;
+    bytes = reinterpret_cast<uint8_t *>(&dst.in.sin_addr);
+    max_prefix = sizeof(dst.in.sin_addr) * 8;
+  } else {
+    dst.in6 = {};
+    dst.in6.sin6_family = AF_INET6;
+    bytes = reinterpret_cast<uint8_t *>(&dst.in6.sin6_addr);
+    max_prefix = sizeof(dst.in6.sin6_addr) * 8;
+  }
+  size_t prefix =
+      ifa.ifa_prefixlen < max_prefix ? ifa.ifa_prefixlen : max_prefix;
+  for (size_t i = 0; i < prefix / 8; ++i)
+    bytes[i] = 0xff;
+  if (prefix % 8 != 0)
+    bytes[prefix / 8] = static_cast<uint8_t>(0xff << (8 - prefix % 8));
+}
+
+/// Adds the entry for an RTM_NEWADDR message. The first num_links entries of
+/// the store are the links, which give the entry its name and flags.
+LIBC_INLINE ErrorOr<void> add_address(struct nlmsghdr &nh, IfAddrsStore &store,
+                                      size_t num_links) {
+  auto *ifa = get_nlmsg_header<struct ifaddrmsg>(nh);
+  if (!ifa || (ifa->ifa_family != AF_INET && ifa->ifa_family != AF_INET6))
+    return {};
+
+  const IfAddrsEntry *link = nullptr;
+  size_t seen = 0;
+  for (const IfAddrsEntry &entry : store) {
+    if (seen++ == num_links)
+      break;
+    if (entry.index == ifa->ifa_index) {
+      link = &entry;
+      break;
+    }
+  }
+  // The link went away between the two dumps.
+  if (!link)
+    return {};
+
+  IfAddrsEntry entry = {};
+  entry.index = ifa->ifa_index;
+  entry.flags = link->flags;
+  inline_memcpy(entry.name, link->name, sizeof(entry.name));
+  cpp::span<const uint8_t> address, local, broadcast;
+  for_each_rtattr(IFA_RTA(ifa), IFA_PAYLOAD(&nh),
+                  [&](unsigned short type, cpp::span<const uint8_t> payload) {
+                    switch (type) {
+                    case IFA_ADDRESS:
+                      address = payload;
+                      break;
+                    case IFA_LOCAL:
+                      local = payload;
+                      break;
+                    case IFA_BROADCAST:
+                      broadcast = payload;
+                      break;
+                    case IFA_LABEL: {
+                      // An IPv4 alias goes by a label of its own.
+                      cpp::string_view label = parse_ifname(payload);
+                      inline_memcpy(entry.name, label.data(), label.size());
+                      entry.name[label.size()] = '\0';
+                      break;
+                    }
+                    }
+                  });
+
+  // IFA_LOCAL is the interface's own address. Where it differs from
+  // IFA_ADDRESS, the link is point to point and IFA_ADDRESS is the far end.
+  auto as_view = [](cpp::span<const uint8_t> bytes) {
+    return cpp::string_view(reinterpret_cast<const char *>(bytes.data()),
+                            bytes.size());
+  };
+  if (local.empty()) {
+    set_ip_address(entry.addr, *ifa, address);
+  } else {
+    set_ip_address(entry.addr, *ifa, local);
+    if (!address.empty() && as_view(address) != as_view(local))
+      set_ip_address(entry.ifu, *ifa, address);
+  }
+  if (!broadcast.empty())
+    set_ip_address(entry.ifu, *ifa, broadcast);
+  if (entry.addr.sa.sa_family == AF_UNSPEC)
+    return {};
+  set_netmask(entry.netmask, *ifa);
+
+  if (!store.push_back(entry))
+    return Error(ENOMEM);
+  return {};
+}
+
 LIBC_INLINE struct sockaddr *get_sockaddr(SockAddrStorage &addr) {
   return addr.sa.sa_family == AF_UNSPEC ? nullptr : &addr.sa;
 }
@@ -214,6 +340,18 @@ template <typename Policy> LIBC_INLINE ErrorOr<struct ifaddrs *> getifaddrs() {
     ErrorOr<DumpResult> res = sock.dump(
         RTM_GETLINK, ifinfomsg{}, RTM_NEWLINK,
         [&store](struct nlmsghdr &nh) { return detail::add_link(nh, store); });
+    if (!res.has_value())
+      return Error(res.error());
+    if (*res == DumpResult::Interrupted)
+      continue;
+
+    size_t num_links = 0;
+    for ([[maybe_unused]] const detail::IfAddrsEntry &entry : store)
+      ++num_links;
+    res = sock.dump(RTM_GETADDR, ifaddrmsg{}, RTM_NEWADDR,
+                    [&store, num_links](struct nlmsghdr &nh) {
+                      return detail::add_address(nh, store, num_links);
+                    });
     if (!res.has_value())
       return Error(res.error());
     if (*res == DumpResult::Interrupted)

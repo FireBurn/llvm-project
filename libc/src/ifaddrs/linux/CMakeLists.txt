@@ -11,6 +11,8 @@ add_header_library(
     libc.hdr.types.sa_family_t
     libc.hdr.types.struct_ifaddrs
     libc.hdr.types.struct_sockaddr
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
     libc.include.sys_socket
     libc.src.__support.CPP.scope
     libc.src.__support.CPP.span
