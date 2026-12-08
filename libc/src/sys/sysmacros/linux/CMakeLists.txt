@@ -33,3 +33,42 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_entrypoint_object(
+  major
+  SRCS
+    major.cpp
+  HDRS
+    ../major.h
+  DEPENDS
+    .gnu_dev_major
+    libc.hdr.types.dev_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  minor
+  SRCS
+    minor.cpp
+  HDRS
+    ../minor.h
+  DEPENDS
+    .gnu_dev_minor
+    libc.hdr.types.dev_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  makedev
+  SRCS
+    makedev.cpp
+  HDRS
+    ../makedev.h
+  DEPENDS
+    .gnu_dev_makedev
+    libc.hdr.types.dev_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)

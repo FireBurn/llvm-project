@@ -13,3 +13,19 @@ add_libc_test(
     libc.src.sys.sysmacros.gnu_dev_major
     libc.src.sys.sysmacros.gnu_dev_minor
 )
+
+add_libc_test(
+  linked_names_test
+  SUITE
+    libc-sys-sysmacros-tests
+  SRCS
+    linked_names_test.cpp
+  DEPENDS
+    libc.hdr.types.dev_t
+    libc.src.sys.sysmacros.gnu_dev_makedev
+    libc.src.sys.sysmacros.gnu_dev_major
+    libc.src.sys.sysmacros.gnu_dev_minor
+    libc.src.sys.sysmacros.major
+    libc.src.sys.sysmacros.makedev
+    libc.src.sys.sysmacros.minor
+)
