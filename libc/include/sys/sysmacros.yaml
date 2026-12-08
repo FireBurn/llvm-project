@@ -11,16 +11,22 @@ macros:
 enums: []
 objects: []
 functions:
-  - name: major
+  - name: gnu_dev_major
+    standards:
+      - gnu
     return_type: unsigned int
     arguments:
       - type: dev_t
-  - name: minor
-    return_type: unsigned int
-    arguments:
-      - type: dev_t
-  - name: makedev
+  - name: gnu_dev_makedev
+    standards:
+      - gnu
     return_type: dev_t
     arguments:
       - type: unsigned int
       - type: unsigned int
+  - name: gnu_dev_minor
+    standards:
+      - gnu
+    return_type: unsigned int
+    arguments:
+      - type: dev_t
