@@ -13,6 +13,8 @@ add_libc_test(
     libc.hdr.types.struct_ifaddrs
     libc.hdr.types.struct_rlimit
     libc.hdr.types.struct_sockaddr
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
     libc.src.__support.CPP.scope
     libc.src.__support.CPP.span
     libc.src.__support.CPP.string_view
