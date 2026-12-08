@@ -277,6 +277,18 @@ libc_support_library(
         "//libc/src/__support:common",
     ],
 )
+
+libc_support_library(
+    name = "dev_encoding",
+    hdrs = ["linux/dev_encoding.h"],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:dev_t",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
 libc_support_library(
     name = "stat_at",
     hdrs = ["linux/stat/stat_at.h"],
