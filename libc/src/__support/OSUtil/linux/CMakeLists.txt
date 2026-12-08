@@ -87,6 +87,17 @@ add_header_library(
 )
 
 add_header_library(
+  dev_encoding
+  HDRS
+    dev_encoding.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.hdr.types.dev_t
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_header_library(
   sigmask
   HDRS
     sigmask.h

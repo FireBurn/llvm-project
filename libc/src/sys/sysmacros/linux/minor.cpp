@@ -13,20 +13,16 @@
 
 #include "src/sys/sysmacros/minor.h"
 #include "hdr/types/dev_t.h"
+#include "src/__support/OSUtil/linux/dev_encoding.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
-static_assert(sizeof(dev_t) == 8, "dev_t must be 64-bit");
-
-// dev_t is encoded as MMMM Mmmm mmmM MMmm, where each M represents 4 bytes
-// of the major number and m represents 4 bytes of the minor number. We don't
-// support older systems with smaller dev_t types.
-
+// The header makes minor a macro for gnu_dev_minor. The function stays for
+// programs linked before it did.
 LLVM_LIBC_FUNCTION(unsigned int, minor, (dev_t dev)) {
-  return static_cast<unsigned int>(((dev >> 0) & 0x000000ff) |
-                                   ((dev >> 12) & 0xffffff00));
+  return internal::dev_minor(dev);
 }
 
 } // namespace LIBC_NAMESPACE_DECL
