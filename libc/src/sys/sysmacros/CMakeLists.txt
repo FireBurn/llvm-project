@@ -22,3 +22,24 @@ add_entrypoint_object(
   DEPENDS
     .${LIBC_TARGET_OS}.gnu_dev_minor
 )
+
+add_entrypoint_object(
+  major
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.major
+)
+
+add_entrypoint_object(
+  minor
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.minor
+)
+
+add_entrypoint_object(
+  makedev
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.makedev
+)
