@@ -1241,33 +1241,6 @@ public:
     return nullptr;
   }
 
-  llvm::Constant *VisitCallExpr(const CallExpr *E, QualType T) {
-    if (E->getBuiltinCallee() != Builtin::BI__builtin_imgrel32)
-      return nullptr;
-
-    // trunc(ptrtoint(P) - ptrtoint(__ImageBase)), which the backend lowers to
-    // an image relative relocation.
-    llvm::Constant *Ptr =
-        Emitter.tryEmitPrivateForMemory(E->getArg(0), E->getArg(0)->getType());
-    if (!Ptr)
-      return nullptr;
-
-    llvm::Module &M = CGM.getModule();
-    llvm::GlobalVariable *ImageBase = M.getNamedGlobal("__ImageBase");
-    if (!ImageBase) {
-      ImageBase =
-          new llvm::GlobalVariable(M, CGM.Int8Ty, /*isConstant=*/true,
-                                   llvm::GlobalValue::ExternalLinkage,
-                                   /*Initializer=*/nullptr, "__ImageBase");
-      CGM.setDSOLocal(ImageBase);
-    }
-
-    llvm::Constant *Diff = llvm::ConstantExpr::getSub(
-        llvm::ConstantExpr::getPtrToInt(Ptr, CGM.IntPtrTy),
-        llvm::ConstantExpr::getPtrToInt(ImageBase, CGM.IntPtrTy));
-    return llvm::ConstantExpr::getTrunc(Diff, CGM.getTypes().ConvertType(T));
-  }
-
   llvm::Constant *VisitCastExpr(const CastExpr *E, QualType destType) {
     if (const auto *ECE = dyn_cast<ExplicitCastExpr>(E))
       CGM.EmitExplicitCastExprType(ECE, Emitter.CGF);
@@ -2293,6 +2266,11 @@ llvm::Constant *ConstantLValueEmitter::tryEmit() {
       return nullptr;
   }
 
+  // The base is the address the offset is taken from; subtract the image base.
+  if (const auto *CE = dyn_cast_if_present<CallExpr>(base.dyn_cast<const Expr *>()))
+    if (CE->getBuiltinCallee() == Builtin::BI__builtin_imgrel32)
+      return CGM.GetImageRelativeOffset(value, destTy);
+
   // Convert to the appropriate type; this could be an lvalue for
   // an integer.  FIXME: performAddrSpaceCast
   if (isa<llvm::PointerType>(destTy))
@@ -2541,6 +2519,10 @@ ConstantLValueEmitter::VisitAddrLabelExpr(const AddrLabelExpr *E) {
 ConstantLValue
 ConstantLValueEmitter::VisitCallExpr(const CallExpr *E) {
   unsigned builtin = E->getBuiltinCallee();
+  if (builtin == Builtin::BI__builtin_imgrel32)
+    return Emitter.tryEmitPrivateForMemory(E->getArg(0),
+                                           E->getArg(0)->getType());
+
   if (builtin == Builtin::BI__builtin_function_start)
     return CGM.GetFunctionStart(
         E->getArg(0)->getAsBuiltinConstantDeclRef(CGM.getContext()));

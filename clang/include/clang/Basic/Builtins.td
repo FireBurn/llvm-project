@@ -4965,7 +4965,7 @@ def BuiltinFunctionStart : Builtin {
 
 def BuiltinImgrel32 : Builtin {
   let Spellings = ["__builtin_imgrel32"];
-  let Attributes = [NoThrow, Const, CustomTypeChecking];
+  let Attributes = [NoThrow, Const, Constexpr, CustomTypeChecking];
   let Prototype = "unsigned int(void const*)";
 }
 

@@ -327,10 +327,15 @@ static bool BuiltinImgrel32(Sema &S, CallExpr *TheCall) {
     return true;
   TheCall->setArg(0, Arg.get());
 
+  // A dllimport declaration lives in another image and a thread-local variable
+  // has no fixed address, so neither has an offset from this image's base.
   Expr::EvalResult Result;
-  if (!Arg.get()->EvaluateAsRValue(Result, S.Context) ||
-      !Result.Val.isLValue() || !Result.Val.getLValueBase() ||
-      !Result.Val.getLValueBase().is<const ValueDecl *>()) {
+  const auto *D =
+      Arg.get()->EvaluateAsRValue(Result, S.Context) && Result.Val.isLValue()
+          ? Result.Val.getLValueBase().dyn_cast<const ValueDecl *>()
+          : nullptr;
+  if (!D || D->hasAttr<DLLImportAttr>() ||
+      (isa<VarDecl>(D) && cast<VarDecl>(D)->getTLSKind() != VarDecl::TLS_None)) {
     S.Diag(TheCall->getBeginLoc(), diag::err_imgrel32_not_address_constant)
         << TheCall->getSourceRange();
     return true;
