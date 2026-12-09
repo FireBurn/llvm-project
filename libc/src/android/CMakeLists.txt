@@ -481,3 +481,448 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.stdlib.environ_internal
 )
+
+# bionic's checked entry points, which programs built with _FORTIFY_SOURCE call.
+add_header_library(
+  fortify
+  HDRS
+    fortify.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.abort_message
+    libc.src.__support.macros.config
+    libc.src.__support.macros.optimization
+    libc.src.stdlib.abort
+)
+
+add_entrypoint_object(
+  __FD_CLR_chk
+  SRCS
+    __FD_CLR_chk.cpp
+  HDRS
+    __FD_CLR_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.fd_set
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __FD_ISSET_chk
+  SRCS
+    __FD_ISSET_chk.cpp
+  HDRS
+    __FD_ISSET_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.fd_set
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __FD_SET_chk
+  SRCS
+    __FD_SET_chk.cpp
+  HDRS
+    __FD_SET_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.fd_set
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __fgets_chk
+  SRCS
+    __fgets_chk.cpp
+  HDRS
+    __fgets_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.fgets
+)
+
+add_entrypoint_object(
+  __fread_chk
+  SRCS
+    __fread_chk.cpp
+  HDRS
+    __fread_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.fread
+)
+
+add_entrypoint_object(
+  __fwrite_chk
+  SRCS
+    __fwrite_chk.cpp
+  HDRS
+    __fwrite_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.FILE
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.fwrite
+)
+
+add_entrypoint_object(
+  __memcpy_chk
+  SRCS
+    __memcpy_chk.cpp
+  HDRS
+    __memcpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memcpy
+)
+
+add_entrypoint_object(
+  __memmove_chk
+  SRCS
+    __memmove_chk.cpp
+  HDRS
+    __memmove_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memmove
+)
+
+add_entrypoint_object(
+  __memset_chk
+  SRCS
+    __memset_chk.cpp
+  HDRS
+    __memset_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memset
+)
+
+add_entrypoint_object(
+  __open_2
+  SRCS
+    __open_2.cpp
+  HDRS
+    __open_2.h
+  DEPENDS
+    .fortify
+    libc.hdr.fcntl_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.fcntl.open
+)
+
+add_entrypoint_object(
+  __openat_2
+  SRCS
+    __openat_2.cpp
+  HDRS
+    __openat_2.h
+  DEPENDS
+    .fortify
+    libc.hdr.fcntl_macros
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.fcntl.openat
+)
+
+add_entrypoint_object(
+  __poll_chk
+  SRCS
+    __poll_chk.cpp
+  HDRS
+    __poll_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.nfds_t
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_pollfd
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.poll.poll
+)
+
+add_entrypoint_object(
+  __ppoll_chk
+  SRCS
+    __ppoll_chk.cpp
+  HDRS
+    __ppoll_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.nfds_t
+    libc.hdr.types.sigset_t
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_pollfd
+    libc.hdr.types.struct_timespec
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.poll.ppoll
+)
+
+add_entrypoint_object(
+  __pwrite_chk
+  SRCS
+    __pwrite_chk.cpp
+  HDRS
+    __pwrite_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.unistd.pwrite
+)
+
+add_entrypoint_object(
+  __recvfrom_chk
+  SRCS
+    __recvfrom_chk.cpp
+  HDRS
+    __recvfrom_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.hdr.types.socklen_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_sockaddr
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.sys.socket.recvfrom
+)
+
+add_entrypoint_object(
+  __sendto_chk
+  SRCS
+    __sendto_chk.cpp
+  HDRS
+    __sendto_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.hdr.types.socklen_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_sockaddr
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.sys.socket.sendto
+)
+
+add_entrypoint_object(
+  __strcat_chk
+  SRCS
+    __strcat_chk.cpp
+  HDRS
+    __strcat_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strchr_chk
+  SRCS
+    __strchr_chk.cpp
+  HDRS
+    __strchr_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strcpy_chk
+  SRCS
+    __strcpy_chk.cpp
+  HDRS
+    __strcpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strlcat_chk
+  SRCS
+    __strlcat_chk.cpp
+  HDRS
+    __strlcat_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.strlcat
+)
+
+add_entrypoint_object(
+  __strlcpy_chk
+  SRCS
+    __strlcpy_chk.cpp
+  HDRS
+    __strlcpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.strlcpy
+)
+
+add_entrypoint_object(
+  __strlen_chk
+  SRCS
+    __strlen_chk.cpp
+  HDRS
+    __strlen_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strncat_chk
+  SRCS
+    __strncat_chk.cpp
+  HDRS
+    __strncat_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strncpy_chk
+  SRCS
+    __strncpy_chk.cpp
+  HDRS
+    __strncpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strncpy_chk2
+  SRCS
+    __strncpy_chk2.cpp
+  HDRS
+    __strncpy_chk2.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __strrchr_chk
+  SRCS
+    __strrchr_chk.cpp
+  HDRS
+    __strrchr_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __umask_chk
+  SRCS
+    __umask_chk.cpp
+  HDRS
+    __umask_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.mode_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.sys.stat.umask
+)
+
+add_entrypoint_object(
+  __vsnprintf_chk
+  SRCS
+    __vsnprintf_chk.cpp
+  HDRS
+    __vsnprintf_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.vsnprintf
+)
+
+add_entrypoint_object(
+  __vsprintf_chk
+  SRCS
+    __vsprintf_chk.cpp
+  HDRS
+    __vsprintf_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.vsnprintf
+)
+
+add_entrypoint_object(
+  __write_chk
+  SRCS
+    __write_chk.cpp
+  HDRS
+    __write_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.unistd.write
+)

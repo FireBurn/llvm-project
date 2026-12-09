@@ -467,3 +467,501 @@ libc_function(
         "//libc/src/__support:common",
     ],
 )
+
+libc_support_library(
+    name = "fortify",
+    hdrs = [
+        "fortify.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/OSUtil:io",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
+        "//libc/src/__support:abort_message",
+        "//libc/src/stdlib:abort",
+    ],
+)
+
+libc_function(
+    name = "__FD_CLR_chk",
+    srcs = [
+        "__FD_CLR_chk.cpp",
+    ],
+    hdrs = [
+        "__FD_CLR_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:fd_set",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__FD_ISSET_chk",
+    srcs = [
+        "__FD_ISSET_chk.cpp",
+    ],
+    hdrs = [
+        "__FD_ISSET_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:fd_set",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__FD_SET_chk",
+    srcs = [
+        "__FD_SET_chk.cpp",
+    ],
+    hdrs = [
+        "__FD_SET_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:fd_set",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__fgets_chk",
+    srcs = [
+        "__fgets_chk.cpp",
+    ],
+    hdrs = [
+        "__fgets_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/stdio:fgets",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__fread_chk",
+    srcs = [
+        "__fread_chk.cpp",
+    ],
+    hdrs = [
+        "__fread_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/stdio:fread",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__fwrite_chk",
+    srcs = [
+        "__fwrite_chk.cpp",
+    ],
+    hdrs = [
+        "__fwrite_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:FILE",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/stdio:fwrite",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__memcpy_chk",
+    srcs = [
+        "__memcpy_chk.cpp",
+    ],
+    hdrs = [
+        "__memcpy_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:memcpy",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__memmove_chk",
+    srcs = [
+        "__memmove_chk.cpp",
+    ],
+    hdrs = [
+        "__memmove_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:memmove",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__memset_chk",
+    srcs = [
+        "__memset_chk.cpp",
+    ],
+    hdrs = [
+        "__memset_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:memset",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__open_2",
+    srcs = [
+        "__open_2.cpp",
+    ],
+    hdrs = [
+        "__open_2.h",
+    ],
+    deps = [
+        "//libc/hdr:fcntl_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/fcntl:open",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__openat_2",
+    srcs = [
+        "__openat_2.cpp",
+    ],
+    hdrs = [
+        "__openat_2.h",
+    ],
+    deps = [
+        "//libc/hdr:fcntl_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/fcntl:openat",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__poll_chk",
+    srcs = [
+        "__poll_chk.cpp",
+    ],
+    hdrs = [
+        "__poll_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:nfds_t",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_pollfd",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/poll:poll",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__pwrite_chk",
+    srcs = [
+        "__pwrite_chk.cpp",
+    ],
+    hdrs = [
+        "__pwrite_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:off_t",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/unistd:pwrite",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__recvfrom_chk",
+    srcs = [
+        "__recvfrom_chk.cpp",
+    ],
+    hdrs = [
+        "__recvfrom_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:socklen_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/hdr/types:struct_sockaddr",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/sys/socket:recvfrom",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__sendto_chk",
+    srcs = [
+        "__sendto_chk.cpp",
+    ],
+    hdrs = [
+        "__sendto_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:socklen_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/hdr/types:struct_sockaddr",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/sys/socket:sendto",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strcat_chk",
+    srcs = [
+        "__strcat_chk.cpp",
+    ],
+    hdrs = [
+        "__strcat_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strchr_chk",
+    srcs = [
+        "__strchr_chk.cpp",
+    ],
+    hdrs = [
+        "__strchr_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strcpy_chk",
+    srcs = [
+        "__strcpy_chk.cpp",
+    ],
+    hdrs = [
+        "__strcpy_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strlcat_chk",
+    srcs = [
+        "__strlcat_chk.cpp",
+    ],
+    hdrs = [
+        "__strlcat_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:strlcat",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strlcpy_chk",
+    srcs = [
+        "__strlcpy_chk.cpp",
+    ],
+    hdrs = [
+        "__strlcpy_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/string:strlcpy",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strlen_chk",
+    srcs = [
+        "__strlen_chk.cpp",
+    ],
+    hdrs = [
+        "__strlen_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strncat_chk",
+    srcs = [
+        "__strncat_chk.cpp",
+    ],
+    hdrs = [
+        "__strncat_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strncpy_chk",
+    srcs = [
+        "__strncpy_chk.cpp",
+    ],
+    hdrs = [
+        "__strncpy_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strncpy_chk2",
+    srcs = [
+        "__strncpy_chk2.cpp",
+    ],
+    hdrs = [
+        "__strncpy_chk2.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__strrchr_chk",
+    srcs = [
+        "__strrchr_chk.cpp",
+    ],
+    hdrs = [
+        "__strrchr_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__vsnprintf_chk",
+    srcs = [
+        "__vsnprintf_chk.cpp",
+    ],
+    hdrs = [
+        "__vsnprintf_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/stdio:vsnprintf",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__vsprintf_chk",
+    srcs = [
+        "__vsprintf_chk.cpp",
+    ],
+    hdrs = [
+        "__vsprintf_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/stdio:vsnprintf",
+        ":fortify",
+    ],
+)
+
+libc_function(
+    name = "__write_chk",
+    srcs = [
+        "__write_chk.cpp",
+    ],
+    hdrs = [
+        "__write_chk.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        "//libc/src/unistd:write",
+        ":fortify",
+    ],
+)
