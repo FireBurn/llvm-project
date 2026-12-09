@@ -27,6 +27,11 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_mallopt
     libc.src.android.malloc_backtrace
     libc.src.android.__errno
+    libc.src.android.__cmsg_nxthdr
+    libc.src.android.__gnu_basename
+    libc.src.android.__isnormalf
+    libc.src.android.__signbitf
+    libc.src.android._ctype_
     libc.src.android.__cfi_slowpath
     libc.src.android.__cfi_slowpath_diag
     libc.src.android.__FD_CLR_chk
@@ -1960,6 +1965,7 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.stdio.fgetc_unlocked
     libc.src.stdio.fgetpos
     libc.src.stdio.fgets
+    libc.src.stdio.fgets_unlocked
 
     # stdio_ext.h entrypoints
     libc.src.stdio_ext.__fbufsize
