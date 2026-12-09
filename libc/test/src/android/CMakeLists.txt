@@ -175,3 +175,27 @@ add_libc_test(
     libc.src.compiler.__stack_chk_fail
     libc.src.stdlib.exit
 )
+
+add_libc_test(
+  fortify_test
+  SUITE
+    libc-android-tests
+  SRCS
+    fortify_test.cpp
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.fd_set
+    libc.src.android.__FD_CLR_chk
+    libc.src.android.__FD_ISSET_chk
+    libc.src.android.__FD_SET_chk
+    libc.src.android.__memcpy_chk
+    libc.src.android.__strcat_chk
+    libc.src.android.__strchr_chk
+    libc.src.android.__strcpy_chk
+    libc.src.android.__strlen_chk
+    libc.src.android.__strncat_chk
+    libc.src.android.__strncpy_chk2
+    libc.src.android.__strrchr_chk
+    libc.src.android.__umask_chk
+    libc.src.android.__vsprintf_chk
+)
