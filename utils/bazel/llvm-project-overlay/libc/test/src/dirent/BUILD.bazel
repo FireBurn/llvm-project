@@ -108,3 +108,15 @@ libc_test(
         "//libc/src/unistd:close",
     ],
 )
+
+libc_test(
+    name = "scandirat_test",
+    srcs = ["scandirat_test.cpp"],
+    deps = [
+        "//libc/hdr/types:struct_dirent",
+        "//libc/hdr:fcntl_macros",
+        "//libc/src/dirent:scandirat",
+        "//libc/src/fcntl:open",
+        "//libc/src/unistd:close",
+    ],
+)
