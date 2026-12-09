@@ -670,6 +670,19 @@ add_generic_entrypoint_object(
 )
 
 add_generic_entrypoint_object(
+  fgets_unlocked
+  SRCS
+    fgets_unlocked.cpp
+  HDRS
+    ../fgets_unlocked.h
+  DEPENDS
+    .fgets
+    libc.hdr.types.FILE
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_generic_entrypoint_object(
   fgets
   SRCS
     fgets.cpp
