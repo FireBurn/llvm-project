@@ -1021,3 +1021,97 @@ libc_function(
         ":fortify",
     ],
 )
+
+libc_function(
+    name = "__ppoll_chk",
+    srcs = [
+        "__ppoll_chk.cpp",
+    ],
+    hdrs = [
+        "__ppoll_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:nfds_t",
+        "//libc/hdr/types:sigset_t",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_pollfd",
+        "//libc/hdr/types:struct_timespec",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:ppoll",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "__umask_chk",
+    srcs = [
+        "__umask_chk.cpp",
+    ],
+    hdrs = [
+        "__umask_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:mode_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:umask",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "cfi",
+    srcs = [
+        "cfi.cpp",
+    ],
+    hdrs = [
+        "cfi.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/CPP:mutex",
+        "//libc/src/__support/OSUtil:io",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
+        "//libc/src/__support:abort_message",
+        "//libc/src/__support:elf_passive_abi",
+        "//libc/src/dlfcn:dl_internal",
+        "//libc/src/stdlib:abort",
+    ],
+)
+
+libc_function(
+    name = "__cfi_slowpath",
+    srcs = [
+        "__cfi_slowpath.cpp",
+    ],
+    hdrs = [
+        "__cfi_slowpath.h",
+    ],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":cfi",
+    ],
+)
+
+libc_function(
+    name = "__cfi_slowpath_diag",
+    srcs = [
+        "__cfi_slowpath_diag.cpp",
+    ],
+    hdrs = [
+        "__cfi_slowpath_diag.h",
+    ],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":cfi",
+    ],
+)
