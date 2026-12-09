@@ -140,6 +140,14 @@ functions:
     return_type: int
     arguments:
       - type: FILE *
+  - name: fgets_unlocked
+    standards:
+      - gnu
+    return_type: char *
+    arguments:
+      - type: char *__restrict
+      - type: int
+      - type: FILE *__restrict
   - name: fgets
     standards:
       - stdc

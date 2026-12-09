@@ -1019,3 +1019,76 @@ libc_function(
         ":cfi",
     ],
 )
+
+libc_function(
+    name = "__gnu_basename",
+    srcs = [
+        "__gnu_basename.cpp",
+    ],
+    hdrs = [
+        "__gnu_basename.h",
+    ],
+    deps = [
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
+
+libc_function(
+    name = "__isnormalf",
+    srcs = [
+        "__isnormalf.cpp",
+    ],
+    hdrs = [
+        "__isnormalf.h",
+    ],
+    deps = [
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
+
+libc_function(
+    name = "__signbitf",
+    srcs = [
+        "__signbitf.cpp",
+    ],
+    hdrs = [
+        "__signbitf.h",
+    ],
+    deps = [
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
+
+libc_function(
+    name = "__cmsg_nxthdr",
+    srcs = [
+        "__cmsg_nxthdr.cpp",
+    ],
+    hdrs = [
+        "__cmsg_nxthdr.h",
+    ],
+    deps = [
+        "//libc/hdr/types:struct_cmsghdr",
+        "//libc/hdr/types:struct_msghdr",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
+
+libc_function(
+    name = "_ctype_",
+    srcs = [
+        "_ctype_.cpp",
+    ],
+    hdrs = [
+        "_ctype_.h",
+    ],
+    deps = [
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
