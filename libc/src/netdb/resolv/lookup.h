@@ -16,6 +16,8 @@
 
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/size_t.h"
+#include "hdr/netdb_macros.h"
+#include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -42,7 +44,7 @@ struct Address {
 // be tried, and returns how many there are. `family` limits the answer to one
 // kind of address, or is AF_UNSPEC for both.
 //
-// On failure it returns one of getaddrinfo's EAI_ codes, which are negative,
+// On failure it returns swap_eai_sign() of one of getaddrinfo's EAI_ codes,
 // so anything below zero is an error and anything at or above it is a count.
 // `canonical` receives the name the answer really came under, where that
 // differs from the one asked about, and must hold MAX_NAME + 1 bytes. It is
@@ -50,6 +52,12 @@ struct Address {
 // should be tried.
 int lookup_name(const char *name, int family, int flags, Address *out,
                 size_t capacity, char *canonical);
+
+// The negative value lookup_name returns for an EAI_ code, and, applied again,
+// the code it stands for. bionic's codes are positive.
+LIBC_INLINE constexpr int swap_eai_sign(int value) {
+  return EAI_NONAME > 0 ? -value : value;
+}
 
 // Fills `out` with the name the address in `bytes` is known by, looking first
 // in /etc/hosts and then asking the name servers. `family` says whether there

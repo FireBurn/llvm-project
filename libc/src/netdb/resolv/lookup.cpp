@@ -585,9 +585,9 @@ bool lookup_address(const unsigned char *bytes, int family, char *out,
 int lookup_name(const char *name, int family, int flags, Address *out,
                 size_t capacity, char *canonical) {
   if (out == nullptr || capacity == 0)
-    return EAI_SYSTEM;
+    return swap_eai_sign(EAI_SYSTEM);
   if (family != AF_UNSPEC && family != AF_INET && family != AF_INET6)
-    return EAI_FAMILY;
+    return swap_eai_sign(EAI_FAMILY);
 
   size_t count = 0;
   if (canonical != nullptr)
@@ -596,14 +596,14 @@ int lookup_name(const char *name, int family, int flags, Address *out,
   // A name with no name in it means the machine this is running on, which
   // getaddrinfo's caller fills in for itself.
   if (name == nullptr || name[0] == '\0')
-    return EAI_NONAME;
+    return swap_eai_sign(EAI_NONAME);
 
   if (from_numeric(name, family, out, capacity, count) != 0)
     return static_cast<int>(count);
   // Where the caller said the name is written as an address, nothing else is
   // tried: there is nothing to look up.
   if ((flags & AI_NUMERICHOST) != 0)
-    return EAI_NONAME;
+    return swap_eai_sign(EAI_NONAME);
 
   auto files = [&] {
     return from_hosts(name, family, out, capacity, count, canonical) != 0
@@ -650,7 +650,7 @@ int lookup_name(const char *name, int family, int flags, Address *out,
     prefer_newer_addresses(out, count);
     return static_cast<int>(count);
   }
-  return result == nss::TRYAGAIN ? EAI_AGAIN : EAI_NONAME;
+  return swap_eai_sign(result == nss::TRYAGAIN ? EAI_AGAIN : EAI_NONAME);
 }
 
 void prefer_newer_addresses(Address *out, size_t count) {

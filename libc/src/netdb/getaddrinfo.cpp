@@ -160,9 +160,8 @@ LLVM_LIBC_FUNCTION(int, getaddrinfo,
   } else {
     const int looked = resolv::lookup_name(
         nodename, family, flags, found, resolv::MAX_ADDRESSES, canonical_name);
-    // The EAI_ codes are negative, so anything below zero is one of them.
     if (looked < 0)
-      return looked;
+      return resolv::swap_eai_sign(looked);
     count = static_cast<size_t>(looked);
   }
   if (count == 0)

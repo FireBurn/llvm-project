@@ -211,6 +211,7 @@ libc_support_library(
     srcs = ["resolv/lookup.cpp"],
     hdrs = ["resolv/lookup.h"],
     deps = [
+        "//libc/src/__support/macros:attributes",
         ":resolv_dns_message",
         ":resolv_resolv_conf",
         "//libc/hdr/types:size_t",
