@@ -965,3 +965,57 @@ libc_function(
         ":fortify",
     ],
 )
+
+libc_support_library(
+    name = "cfi",
+    srcs = [
+        "cfi.cpp",
+    ],
+    hdrs = [
+        "cfi.h",
+    ],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/CPP:mutex",
+        "//libc/src/__support/OSUtil:io",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
+        "//libc/src/__support:abort_message",
+        "//libc/src/__support:elf_passive_abi",
+        "//libc/src/dlfcn:dl_internal",
+        "//libc/src/stdlib:abort",
+    ],
+)
+
+libc_function(
+    name = "__cfi_slowpath",
+    srcs = [
+        "__cfi_slowpath.cpp",
+    ],
+    hdrs = [
+        "__cfi_slowpath.h",
+    ],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":cfi",
+    ],
+)
+
+libc_function(
+    name = "__cfi_slowpath_diag",
+    srcs = [
+        "__cfi_slowpath_diag.cpp",
+    ],
+    hdrs = [
+        "__cfi_slowpath_diag.h",
+    ],
+    deps = [
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":cfi",
+    ],
+)
