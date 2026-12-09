@@ -18,7 +18,11 @@
 // most architectures including x86_64, aarch64 but have to be adjusted for few
 // architectures MIPS.
 
+#ifdef __ANDROID__
+#define NCCS 19 // bionic's struct termios is the kernel's
+#else
 #define NCCS 32
+#endif
 
 // Bit-masks for the c_iflag field of struct termios.
 #define IGNBRK 0000001  // Ignore break condition
