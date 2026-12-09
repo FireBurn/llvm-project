@@ -198,7 +198,9 @@ TEST_F(LlvmLibcFgetposTest, WideStream) {
   ASSERT_THAT(LIBC_NAMESPACE::fgetpos(file, &pos), Succeeds(0));
   ASSERT_EQ(pos.__pos, off_t(0));
   // Verify initial parse state is recorded
+#ifndef __ANDROID__ // bionic's fpos_t holds only the offset
   ASSERT_NE(LIBC_NAMESPACE::mbsinit(&pos.__state), 0);
+#endif
 
   // Write ASCII wide char (1 byte in UTF-8)
   ASSERT_EQ(LIBC_NAMESPACE::fputwc(L'A', file), static_cast<wint_t>(L'A'));

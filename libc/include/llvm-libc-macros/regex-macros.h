@@ -21,8 +21,13 @@
 // regcomp cflags
 #define REG_EXTENDED 1
 #define REG_ICASE 2
+#ifdef __ANDROID__ // bionic's values
+#define REG_NEWLINE 8
+#define REG_NOSUB 4
+#else
 #define REG_NEWLINE 4
 #define REG_NOSUB 8
+#endif
 #define REG_NOSPEC 16
 
 // regexec eflags

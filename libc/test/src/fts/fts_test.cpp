@@ -211,8 +211,12 @@ TEST_F(LlvmLibcFtsTest, ChildrenListsTheCurrentDirectory) {
 
 TEST_F(LlvmLibcFtsTest, NameOnlyChildrenAreNotStatted) {
   // The value BSD, glibc and fts-standalone give it, which programs built
-  // against any of them pass to fts_children.
+  // against any of them pass to fts_children. bionic's differs.
+#ifdef __ANDROID__
+  EXPECT_EQ(FTS_NAMEONLY, 0x1000);
+#else
   EXPECT_EQ(FTS_NAMEONLY, 0x100);
+#endif
   Tree tree(libc_make_test_file_path("fts_names"));
   char *paths[] = {tree.root, nullptr};
   FTS *fts = LIBC_NAMESPACE::fts_open(paths, FTS_PHYSICAL, by_name);
