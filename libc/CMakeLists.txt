@@ -271,7 +271,13 @@ endif()
 # Bumped when the shared object ABI changes incompatibly, so that programs
 # built before the change keep the library they were built against. 1 is
 # the ABI with glibc's type layouts and constants.
-set(LIBC_ABI_VERSION 1 CACHE STRING
+# Android's shared libraries have no version in their names, and binaries ask
+# for "libc.so".
+set(libc_default_abi_version 1)
+if(LIBC_TARGET_TRIPLE MATCHES "android")
+  set(libc_default_abi_version "")
+endif()
+set(LIBC_ABI_VERSION "${libc_default_abi_version}" CACHE STRING
   "SOVERSION for the LLVM-libc shared objects")
 # Some platforms' libc.so also exports things which are not part of libc, and
 # programs built for them expect to find there: Android's has the unwinder.
