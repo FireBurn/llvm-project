@@ -162,6 +162,7 @@ add_object_library(
   HDRS
     lookup.h
   DEPENDS
+    libc.src.__support.macros.attributes
     .dns_message
     .resolv_conf
     libc.hdr.errno_macros

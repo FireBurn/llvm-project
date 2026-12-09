@@ -23,7 +23,7 @@ LLVM_LIBC_FUNCTION(int, pthread_spin_init,
     return EINVAL;
   if (pshared != PTHREAD_PROCESS_SHARED && pshared != PTHREAD_PROCESS_PRIVATE)
     return EINVAL;
-  cpp::AtomicRef<int>(*lock).store(0, cpp::MemoryOrder::RELEASE);
+  cpp::AtomicRef<int>(*reinterpret_cast<int *>(lock)).store(0, cpp::MemoryOrder::RELEASE);
   return 0;
 }
 

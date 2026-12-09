@@ -17,7 +17,7 @@ LLVM_LIBC_FUNCTION(int, pthread_spin_destroy, (pthread_spinlock_t * lock)) {
   if (!lock)
     return EINVAL;
   int holder = 0;
-  if (cpp::AtomicRef<int>(*lock).compare_exchange_strong(
+  if (cpp::AtomicRef<int>(*reinterpret_cast<int *>(lock)).compare_exchange_strong(
           holder, -1, cpp::MemoryOrder::RELAXED, cpp::MemoryOrder::RELAXED))
     return 0;
   return holder == -1 ? EINVAL : EBUSY;
