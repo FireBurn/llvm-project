@@ -54,6 +54,12 @@ target_compile_options(libc-test-dl-mte PRIVATE
 target_link_options(libc-test-dl-mte PRIVATE -nostdlib
   -Wl,--unresolved-symbols=ignore-all)
 
+# Has a __cfi_check, as code built for cross-library CFI does.
+add_library(libc-test-dl-cfi SHARED dl_cfi_object.cpp)
+target_compile_options(libc-test-dl-cfi PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-cfi PRIVATE -nostdlib)
+
 # Linked with Android's packed relocation tables.
 add_library(libc-test-dl-packed SHARED dl_packed_object.cpp)
 target_compile_options(libc-test-dl-packed PRIVATE
@@ -424,6 +430,19 @@ add_libc_dynamic_test(
   DEPENDS
     libc-test-dl-mte
 )
+
+# Only where the library provides the function, which is on aarch64.
+if("libc.src.android.__cfi_slowpath" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
+  add_libc_dynamic_test(
+    cfi_slowpath_test
+    SRCS
+      cfi_slowpath_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DL_CFI_OBJECT="$<TARGET_FILE:libc-test-dl-cfi>"
+    DEPENDS
+      libc-test-dl-cfi
+  )
+endif()
 
 add_libc_dynamic_test(
   packed_relocs_test
