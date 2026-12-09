@@ -926,3 +926,48 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.unistd.write
 )
+
+add_object_library(
+  cfi
+  SRCS
+    cfi.cpp
+  HDRS
+    cfi.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.src.__support.CPP.mutex
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.abort_message
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.optimization
+    libc.src.dlfcn.dl_internal
+    libc.src.stdlib.abort
+)
+
+add_entrypoint_object(
+  __cfi_slowpath
+  SRCS
+    __cfi_slowpath.cpp
+  HDRS
+    __cfi_slowpath.h
+  DEPENDS
+    .cfi
+    libc.hdr.stdint_proxy
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __cfi_slowpath_diag
+  SRCS
+    __cfi_slowpath_diag.cpp
+  HDRS
+    __cfi_slowpath_diag.h
+  DEPENDS
+    .cfi
+    libc.hdr.stdint_proxy
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)

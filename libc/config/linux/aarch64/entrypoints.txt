@@ -27,6 +27,8 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_mallopt
     libc.src.android.malloc_backtrace
     libc.src.android.__errno
+    libc.src.android.__cfi_slowpath
+    libc.src.android.__cfi_slowpath_diag
     libc.src.android.__FD_CLR_chk
     libc.src.android.__FD_ISSET_chk
     libc.src.android.__FD_SET_chk
