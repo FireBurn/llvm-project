@@ -21,6 +21,8 @@ using LIBC_NAMESPACE::elf::free_tls_block;
 using LIBC_NAMESPACE::elf::load_module;
 using LIBC_NAMESPACE::elf::LoadedModule;
 using LIBC_NAMESPACE::elf::Module;
+using LIBC_NAMESPACE::elf::TLS_BIONIC_SLOTS;
+using LIBC_NAMESPACE::elf::TLS_BIONIC_SLOTS_END;
 using LIBC_NAMESPACE::elf::TLS_STACK_GUARD_OFFSET;
 using LIBC_NAMESPACE::elf::TLS_TCB_BELOW_TP;
 using LIBC_NAMESPACE::elf::TLS_TCB_RESERVE;
@@ -37,15 +39,18 @@ constexpr const char *LIBC_PATH = LIBC_TEST_SHARED_OBJECT;
 TEST(LlvmLibcElfTlsBlockTest, NoModulesMeansNoBlock) {
   auto result = allocate_tls_block(nullptr, 0);
   ASSERT_TRUE(result.has_value());
-  EXPECT_EQ(result.value().storage, static_cast<void *>(nullptr));
-  EXPECT_EQ(result.value().size, size_t(0));
+  // With reserved slots there is something to hold even so.
+  EXPECT_EQ(result.value().storage == nullptr, !TLS_BIONIC_SLOTS);
+  EXPECT_EQ(result.value().size, TLS_BIONIC_SLOTS_END);
+  free_tls_block(result.value());
 }
 
 TEST(LlvmLibcElfTlsBlockTest, ModuleWithoutTlsContributesNothing) {
   Module bare;
   auto result = allocate_tls_block(&bare, 1);
   ASSERT_TRUE(result.has_value());
-  EXPECT_EQ(result.value().size, size_t(0));
+  EXPECT_EQ(result.value().size, TLS_BIONIC_SLOTS_END);
+  free_tls_block(result.value());
 }
 
 TEST(LlvmLibcElfTlsBlockTest, CoversLibcOwnTlsSegment) {
@@ -87,7 +92,7 @@ TEST(LlvmLibcElfTlsBlockTest, CoversLibcOwnTlsSegment) {
 }
 
 TEST(LlvmLibcElfTlsBlockTest, StackGuardIsSeeded) {
-  if (!TLS_VARIANT_2)
+  if (!TLS_VARIANT_2 && !TLS_BIONIC_SLOTS)
     return;
   auto loaded = load_module(LIBC_PATH, PAGE);
   ASSERT_TRUE(loaded.has_value());
