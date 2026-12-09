@@ -42,6 +42,7 @@ int tcgetattr_impl(int fd, termios *t) {
   t->c_lflag = kt.c_lflag;
   t->c_line = kt.c_line;
 
+#ifndef __ANDROID__
   speed_t ospeed_mask = kt.c_cflag & CBAUD;
   speed_t ispeed_mask = (kt.c_cflag & CIBAUD) >> 16;
   if (ispeed_mask == 0)
@@ -49,6 +50,7 @@ int tcgetattr_impl(int fd, termios *t) {
 
   t->c_ospeed = decode_speed(ospeed_mask);
   t->c_ispeed = decode_speed(ispeed_mask);
+#endif
 
   size_t nccs = cpp::min(KERNEL_NCCS, static_cast<size_t>(NCCS));
   for (size_t i = 0; i < nccs; ++i)
