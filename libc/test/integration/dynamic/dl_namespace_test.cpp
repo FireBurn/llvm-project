@@ -127,15 +127,15 @@ extern "C" int main() {
 
   // A namespace shared from the default one counts what is loaded there as
   // loaded in it.
-  void *libc = dlopen("libc.so.1", RTLD_NOW);
+  void *libc = dlopen(LLVM_LIBC_TEST_LIBC_SONAME, RTLD_NOW);
   CHECK(libc != nullptr);
   android_namespace_t *shared = android_create_namespace(
       "shared", nullptr, nullptr,
       ANDROID_NAMESPACE_TYPE_ISOLATED | ANDROID_NAMESPACE_TYPE_SHARED, nullptr,
       android_get_exported_namespace("default"));
   CHECK(shared != nullptr);
-  CHECK(open_in("libc.so.1", shared) == libc);
-  CHECK(open_in("libc.so.1", one) != libc);
+  CHECK(open_in(LLVM_LIBC_TEST_LIBC_SONAME, shared) == libc);
+  CHECK(open_in(LLVM_LIBC_TEST_LIBC_SONAME, one) != libc);
 
   // Extensions other than the namespace are still refused, and so is a
   // namespace that does not exist.
