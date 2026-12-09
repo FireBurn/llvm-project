@@ -106,10 +106,9 @@ public:
 };
 
 template <typename DirType>
-LIBC_INLINE ErrorOr<DirScanResult> scan_impl(
-    const char *name, int (*filter)(const struct dirent *) = nullptr,
-    int (*compare)(const struct dirent **, const struct dirent **) = nullptr) {
-  const auto res_open = DirType::open(name);
+LIBC_INLINE ErrorOr<DirScanResult> scan_opened_impl(
+    ErrorOr<DirType *> res_open, int (*filter)(const struct dirent *),
+    int (*compare)(const struct dirent **, const struct dirent **)) {
   if (LIBC_UNLIKELY(!res_open))
     return LIBC_NAMESPACE::Error(res_open.error());
 
@@ -169,6 +168,14 @@ LIBC_INLINE ErrorOr<DirScanResult> scan_impl(
   }
 
   return DirScanResult{entries.release(), num_entries};
+}
+
+// Scans the directory `name`.
+template <typename DirType>
+LIBC_INLINE ErrorOr<DirScanResult> scan_impl(
+    const char *name, int (*filter)(const struct dirent *) = nullptr,
+    int (*compare)(const struct dirent **, const struct dirent **) = nullptr) {
+  return scan_opened_impl<DirType>(DirType::open(name), filter, compare);
 }
 
 } // namespace internal
