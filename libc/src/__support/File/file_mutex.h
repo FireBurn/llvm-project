@@ -21,7 +21,7 @@
 
 #include "src/__support/macros/properties/os.h"
 
-#ifdef LIBC_TARGET_OS_IS_LINUX
+#if defined(LIBC_TARGET_OS_IS_LINUX) || defined(LIBC_TARGET_OS_IS_ANDROID)
 
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/pid_t.h"
@@ -220,7 +220,7 @@ public:
 
 } // namespace LIBC_NAMESPACE_DECL
 
-#endif // LIBC_TARGET_OS_IS_LINUX
+#endif // LIBC_TARGET_OS_IS_LINUX || LIBC_TARGET_OS_IS_ANDROID
 
 #elif LIBC_THREAD_MODE == LIBC_THREAD_MODE_SINGLE
 
