@@ -23,8 +23,14 @@ struct addrinfo {
   int ai_socktype;
   int ai_protocol;
   socklen_t ai_addrlen;
+#ifdef __ANDROID__
+  // bionic has these two the BSD way round.
+  char *ai_canonname;
+  struct sockaddr *ai_addr;
+#else
   struct sockaddr *ai_addr;
   char *ai_canonname;
+#endif
   struct addrinfo *ai_next;
 };
 
