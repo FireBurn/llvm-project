@@ -180,3 +180,20 @@ add_libc_test(
     libc.test.UnitTest.ErrnoSetterMatcher
 )
 
+
+add_libc_test(
+  scandirat_test
+  SUITE
+    libc-dirent-tests
+  SRCS
+    scandirat_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.hdr.func.free
+    libc.hdr.types.struct_dirent
+    libc.src.dirent.scandirat
+    libc.src.fcntl.open
+    libc.src.unistd.close
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.ErrnoSetterMatcher
+)
