@@ -18,6 +18,7 @@
 #include "src/__support/OSUtil/linux/auxv.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/exit_group.h"
 #include "src/__support/OSUtil/syscall.h"
+#include "src/__support/elf/finalise.h"
 #include "src/__support/elf/module.h"
 #include "src/__support/elf/passive_abi.h"
 #include "src/__support/macros/config.h"
@@ -87,48 +88,13 @@ static void call_init_array_callbacks(int argc, char **argv, char **env) {
     reinterpret_cast<InitCallback *>(__init_array_start[i])(argc, argv, env);
 }
 
-// Runs the finalisers of modules[first, count) in the reverse of the order
-// they were initialised in, leaving out the executable and anything closed.
-static void finalise_range(const elf::ModuleSet &set, size_t first,
-                           size_t count) {
-  constexpr size_t MAX_ORDERED = 256;
-  if (count <= first)
-    return;
-  if (count - first > MAX_ORDERED) {
-    for (size_t i = count; i > first; --i)
-      if (i - 1 != 0 && set.references[i - 1] != 0)
-        elf::run_fini_array(set.modules[i - 1]);
-    return;
-  }
-  size_t order[MAX_ORDERED];
-  bool visited[MAX_ORDERED];
-  elf::init_order(set.modules, first, count, order, visited);
-  for (size_t i = count - first; i > 0; --i) {
-    size_t index = order[i - 1];
-    if (index != 0 && set.references[index] != 0)
-      elf::run_fini_array(set.modules[index]);
-  }
-}
-
-// The finalisers of the shared objects still loaded, which run after the
-// executable's own, as glibc runs them: those opened later and never closed
-// first, then those loaded at startup, each in the reverse of the order they
-// were initialised in.
-static void call_module_finalisers() {
-  elf::ModuleSet *set = elf::process_modules();
-  if (set == nullptr || !set->linked)
-    return;
-  finalise_range(*set, set->static_count, set->count);
-  finalise_range(*set, 0, set->static_count);
-}
-
 static void call_fini_array_callbacks() {
   size_t fini_array_size = __fini_array_end - __fini_array_start;
   for (size_t i = fini_array_size; i > 0; --i)
     reinterpret_cast<FiniCallback *>(__fini_array_start[i - 1])();
   if (_fini)
     _fini();
-  call_module_finalisers();
+  elf::call_module_finalisers();
 }
 
 static ThreadAttributes main_thread_attrib;
@@ -249,10 +215,10 @@ static TLSDescriptor tls;
   // process asks for it.
   constexpr unsigned long LIBC_HWCAP2_MTE = 1UL << 18;
   if (hwcap2 & LIBC_HWCAP2_MTE)
-    LIBC_NAMESPACE::syscall_impl<long>(
-        SYS_prctl, PR_SET_TAGGED_ADDR_CTRL,
-        PR_TAGGED_ADDR_ENABLE | PR_MTE_TCF_NONE | (0xfffeUL << PR_MTE_TAG_SHIFT),
-        0, 0, 0);
+    LIBC_NAMESPACE::syscall_impl<long>(SYS_prctl, PR_SET_TAGGED_ADDR_CTRL,
+                                       PR_TAGGED_ADDR_ENABLE | PR_MTE_TCF_NONE |
+                                           (0xfffeUL << PR_MTE_TAG_SHIFT),
+                                       0, 0, 0);
 #endif
 
   // Process IRELATIVE relocations (ifunc resolvers).

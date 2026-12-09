@@ -27,6 +27,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_mallopt
     libc.src.android.malloc_backtrace
     libc.src.android.__errno
+    libc.src.android.__libc_init
     libc.src.android.__sF
     libc.src.android.__cmsg_nxthdr
     libc.src.android.__gnu_basename

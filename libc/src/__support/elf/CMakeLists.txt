@@ -350,3 +350,13 @@ add_object_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
 )
+
+add_header_library(
+  finalise
+  HDRS
+    finalise.h
+  DEPENDS
+    .passive_abi
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)

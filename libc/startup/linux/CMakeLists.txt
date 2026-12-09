@@ -133,6 +133,7 @@ add_object_library(
     libc.src.__support.OSUtil.linux.auxv
     libc.src.__support.OSUtil.linux.syscall_wrappers.exit_group
     libc.src.__support.OSUtil.osutil
+    libc.src.__support.elf.finalise
     libc.src.__support.threads.stack_size
     libc.src.__support.elf.module
     libc.src.__support.elf.passive_abi
