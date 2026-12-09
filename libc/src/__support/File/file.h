@@ -138,7 +138,7 @@ private:
   // cost every program a call, including those that never print, so the
   // question is put off until the first write and this records that it is
   // still owed.
-  bool bufmode_unsettled;
+  bool bufmode_unsettled : 1;
 
   // If own_buf is true, the |buf| is owned by the stream and will be
   // free-ed when close method is called on the stream.
@@ -150,7 +150,8 @@ private:
   // Whether the caller has said it will take the lock itself, which is what
   // __fsetlocking asks for. A stream in that state does not lock on every
   // call, which is the whole point of asking.
-  bool caller_locking = false;
+  bool caller_locking : 1;
+
   bool eof : 1;
   bool err : 1;
 
@@ -202,7 +203,7 @@ public:
         bufmode(static_cast<int8_t>(buffer_mode)), prev_op(FileOp::NONE),
         orientation(Orientation::UNORIENTED),
         bufmode_unsettled(settle_buffer_mode), own_buf(owned),
-        own_file(owned_file), eof(false), err(false) {
+        own_file(owned_file), caller_locking(false), eof(false), err(false) {
     adjust_buf();
   }
 

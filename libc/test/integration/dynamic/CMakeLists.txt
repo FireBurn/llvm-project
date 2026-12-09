@@ -332,6 +332,14 @@ add_libc_dynamic_test(
     libc-test-dl-mte
 )
 
+if("libc.src.android.__sF" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
+  add_libc_dynamic_test(
+    bionic_sf_test
+    SRCS
+      bionic_sf_test.cpp
+  )
+endif()
+
 add_libc_dynamic_test(
   atfork_dlclose_test
   SRCS

@@ -93,15 +93,26 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.shell_fork
 )
 
+# Where the target has bionic's __sF, the standard streams are its elements.
+set(standard_stream_deps "")
+set(standard_stream_options "")
+if("libc.src.android.__sF" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
+  set(standard_stream_deps libc.src.android.__sF)
+  set(standard_stream_options -DLIBC_COPT_STDIO_IN_SF)
+endif()
+
 add_entrypoint_object(
   stdin
   SRCS
     stdin.cpp
   HDRS
     ../stdin.h
+  COMPILE_OPTIONS
+    ${standard_stream_options}
   DEPENDS
     libc.hdr.types.FILE
     libc.src.__support.File.platform_file
+    ${standard_stream_deps}
 )
 
 add_entrypoint_object(
@@ -110,9 +121,12 @@ add_entrypoint_object(
     stdout.cpp
   HDRS
     ../stdout.h
+  COMPILE_OPTIONS
+    ${standard_stream_options}
   DEPENDS
     libc.hdr.types.FILE
     libc.src.__support.File.platform_file
+    ${standard_stream_deps}
 )
 
 add_entrypoint_object(
@@ -121,9 +135,12 @@ add_entrypoint_object(
     stderr.cpp
   HDRS
     ../stderr.h
+  COMPILE_OPTIONS
+    ${standard_stream_options}
   DEPENDS
     libc.hdr.types.FILE
     libc.src.__support.File.platform_file
+    ${standard_stream_deps}
 )
 
 add_entrypoint_object(
