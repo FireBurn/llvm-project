@@ -16,7 +16,7 @@
 
 #include "src/__support/macros/properties/os.h"
 
-#if defined(LIBC_TARGET_OS_IS_LINUX)
+#if defined(LIBC_TARGET_OS_IS_LINUX) || defined(LIBC_TARGET_OS_IS_ANDROID)
 #include "src/__support/threads/linux/tcb.h"
 #else
 #error "Unsupported OS for Thread Control Block"
