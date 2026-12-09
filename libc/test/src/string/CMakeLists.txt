@@ -451,6 +451,17 @@ add_libc_test(
 
 
 add_libc_test(
+  strerrordesc_np_test
+  SUITE
+    libc-string-tests
+  SRCS
+    strerrordesc_np_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.src.string.strerrordesc_np
+)
+
+add_libc_test(
   strerrorname_np_test
   SUITE
     libc-string-tests
