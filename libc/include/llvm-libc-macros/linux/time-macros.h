@@ -29,6 +29,9 @@
 #define CLOCKS_PER_SEC 1000000
 
 // timer flags
+// <linux/time.h>, which Android takes its time structures from, has it too.
+#ifndef TIMER_ABSTIME
 #define TIMER_ABSTIME 1
+#endif
 
 #endif // LLVM_LIBC_MACROS_LINUX_TIME_MACROS_H
