@@ -10,6 +10,10 @@
 #define LLVM_LIBC_TYPES_PTHREAD_SPINLOCK_T_H
 
 // The thread id of the holder, or zero when free. glibc's type is an int.
+#ifdef __ANDROID__
+typedef long pthread_spinlock_t; // bionic's size
+#else
 typedef int pthread_spinlock_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_SPINLOCK_T_H

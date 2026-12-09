@@ -200,6 +200,12 @@ add_object_library(
   HDRS
     lookup.h
   DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.ssize_t
+    libc.src.__support.CPP.span
+    libc.src.__support.dynamic_buffer
+    libc.src.__support.macros.attributes
+    .ask_server
     .dns_message
     .resolv_conf
     libc.hdr.netdb_macros
