@@ -340,6 +340,14 @@ if("libc.src.android.__sF" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
   )
 endif()
 
+if(LIBC_CONF_BIONIC_TLS_SLOTS)
+  add_libc_dynamic_test(
+    bionic_tls_slots_test
+    SRCS
+      bionic_tls_slots_test.cpp
+  )
+endif()
+
 add_libc_dynamic_test(
   atfork_dlclose_test
   SRCS

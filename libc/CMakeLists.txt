@@ -278,6 +278,12 @@ set(LIBC_ABI_VERSION 1 CACHE STRING
 set(LIBC_SHARED_WHOLE_ARCHIVES "" CACHE STRING
   "Static libraries to include whole in the shared libc and export from it")
 
+option(LIBC_CONF_BIONIC_TLS_SLOTS
+  "Keep the thread-local words bionic reserves free, for Android binaries" OFF)
+if(LIBC_CONF_BIONIC_TLS_SLOTS)
+  add_compile_definitions(LIBC_COPT_BIONIC_TLS_SLOTS)
+endif()
+
 if(LIBC_ENABLE_SHARED)
   set(libc_builtins_target "")
   if(CMAKE_C_COMPILER_TARGET)
