@@ -31,6 +31,10 @@ const char *get_error_cstring(int err_num, cpp::span<char> buffer);
 
 cpp::optional<cpp::string_view> try_get_errno_name(int err_num);
 
+// The description of a known error, stored with its terminator. Needs no
+// buffer.
+cpp::optional<cpp::string_view> try_get_error_description(int err_num);
+
 } // namespace LIBC_NAMESPACE_DECL
 
 #endif // LLVM_LIBC_SRC___SUPPORT_STRINGUTIL_ERROR_TO_STRING_H

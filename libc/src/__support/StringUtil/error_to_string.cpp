@@ -100,4 +100,8 @@ cpp::optional<cpp::string_view> try_get_errno_name(int err_num) {
   return ERRNO_NAME_MAPPER.get_str(err_num);
 }
 
+cpp::optional<cpp::string_view> try_get_error_description(int err_num) {
+  return ERROR_MAPPER.get_str(err_num);
+}
+
 } // namespace LIBC_NAMESPACE_DECL
