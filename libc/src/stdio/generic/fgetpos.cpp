@@ -49,8 +49,10 @@ LLVM_LIBC_FUNCTION(int, fgetpos,
   }
   File::Position fpos = result.value();
   pos->__pos = fpos.offset;
+#ifndef __ANDROID__
   inline_memset(&pos->__state, 0, sizeof(mbstate_t));
   inline_memcpy(&pos->__state, &fpos.state, sizeof(internal::mbstate));
+#endif
   return 0;
 }
 
