@@ -669,6 +669,7 @@ libc_function(
     srcs = ["generic/fgets.cpp"],
     hdrs = ["fgets.h"],
     deps = [
+        ":fgets_unlocked_impl",
         ":stdio_fgets",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:common",
@@ -1299,3 +1300,14 @@ libc_support_library(
     ],
 )
 
+libc_support_library(
+    name = "fgets_unlocked_impl",
+    srcs = ["generic/fgets_unlocked_impl.cpp"],
+    hdrs = ["generic/fgets_unlocked_impl.h"],
+    deps = [
+        "//libc/hdr/types:FILE",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/File:file",
+        "//libc/src/__support/macros:config",
+    ],
+)
