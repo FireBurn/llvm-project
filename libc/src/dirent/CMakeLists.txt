@@ -90,6 +90,27 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  scandirat
+  SRCS
+    scandirat.cpp
+  HDRS
+    scandirat.h
+  DEPENDS
+    libc.src.__support.macros.config
+    libc.src.__support.File.dir_scan_impl
+    libc.hdr.fcntl_macros
+    libc.hdr.types.struct_dirent
+    libc.src.__support.File.dir
+    libc.src.__support.File.platform_dir
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.openat
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.null_check
+    libc.src.__support.macros.optimization
+)
+
+add_entrypoint_object(
   scandir
   SRCS
     scandir.cpp
