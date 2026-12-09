@@ -9,6 +9,7 @@
 #include "config/app.h"
 #include "hdr/sys_mman_macros.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/exit.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/getrandom.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/mmap.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/munmap.h"
 #include "src/__support/OSUtil/syscall.h"
@@ -69,6 +70,8 @@ LIBC_INLINE bool init_tls_from_modules(TLSDescriptor &tls_descriptor) {
     padding += (ALIGNMENT_MASK - diff) + 1;
 
   uintptr_t alloc_size = TCB_SIZE + padding + app.tls.size;
+  if (alloc_size < elf::TLS_BIONIC_SLOTS_END)
+    alloc_size = elf::TLS_BIONIC_SLOTS_END;
 
   ErrorOr<void *> mmap_ret =
       linux_syscalls::mmap(nullptr, alloc_size, PROT_READ | PROT_WRITE,
@@ -80,6 +83,14 @@ LIBC_INLINE bool init_tls_from_modules(TLSDescriptor &tls_descriptor) {
   inline_memcpy(reinterpret_cast<char *>(tls_addr),
                 reinterpret_cast<const char *>(app.tls.address),
                 app.tls.init_size);
+  // Code built for Android reads its stack guard from a fixed word here. A
+  // failed read leaves it zero, which still compares equal to itself.
+  if (elf::TLS_BIONIC_SLOTS) {
+    auto *guard = reinterpret_cast<uintptr_t *>(thread_ptr +
+                                                elf::TLS_STACK_GUARD_OFFSET);
+    if (!linux_syscalls::getrandom(guard, sizeof(uintptr_t), 0).has_value())
+      *guard = 0;
+  }
   tls_descriptor.size = alloc_size;
   tls_descriptor.addr = thread_ptr;
   tls_descriptor.tp = thread_ptr;
