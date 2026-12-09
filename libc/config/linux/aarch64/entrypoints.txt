@@ -2,6 +2,8 @@ set(TARGET_LIBC_ENTRYPOINTS
     # Android entrypoints which no header declares
     libc.src.android.android_mallopt
     libc.src.android.android_reset_stack_guards
+    libc.src.android.__cfi_slowpath
+    libc.src.android.__cfi_slowpath_diag
     libc.src.android.__FD_CLR_chk
     libc.src.android.__FD_ISSET_chk
     libc.src.android.__FD_SET_chk
