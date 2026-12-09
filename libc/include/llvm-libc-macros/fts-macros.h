@@ -53,6 +53,10 @@
 #define FTS_OPTIONMASK 0x00ff
 
 // Option for fts_children.
+#ifdef __ANDROID__ // bionic's values
+#define FTS_NAMEONLY 4096
+#else
 #define FTS_NAMEONLY 0x100
+#endif
 
 #endif // LLVM_LIBC_MACROS_FTS_MACROS_H

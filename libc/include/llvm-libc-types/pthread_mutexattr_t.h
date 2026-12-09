@@ -11,6 +11,10 @@
 
 // pthread_mutexattr_t is a collection bit mapped flags. The mapping is internal
 // detail of the libc implementation.
+#ifdef __ANDROID__
+typedef unsigned long pthread_mutexattr_t; // bionic's size
+#else
 typedef unsigned int pthread_mutexattr_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_MUTEXATTR_T_H

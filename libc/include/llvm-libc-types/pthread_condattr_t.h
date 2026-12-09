@@ -15,6 +15,9 @@
 // src/pthread/pthread_condattr_bits.h.
 typedef struct {
   unsigned int __value;
+#ifdef __ANDROID__
+  unsigned int __padding; // bionic's size
+#endif
 } pthread_condattr_t;
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_CONDATTR_T_H

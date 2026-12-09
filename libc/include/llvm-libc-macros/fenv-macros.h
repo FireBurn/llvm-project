@@ -25,21 +25,36 @@
 #define FE_ALL_EXCEPT                                                          \
   (FE_DIVBYZERO | FE_INEXACT | FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW)
 #else
+#ifdef __LLVM_LIBC_FENV_BIONIC_ARM
+#define FE_INVALID 0x1
+#define FE_DIVBYZERO 0x2
+#define FE_OVERFLOW 0x4
+#define FE_UNDERFLOW 0x8
+#define FE_INEXACT 0x10
+#define FE_DENORM 0x80
+#else
 #define FE_DIVBYZERO 0x1
 #define FE_INEXACT 0x2
 #define FE_INVALID 0x4
 #define FE_OVERFLOW 0x8
 #define FE_UNDERFLOW 0x10
 #define FE_DENORM 0x20
+#endif
 #define FE_ALL_EXCEPT                                                          \
   (FE_DIVBYZERO | FE_INEXACT | FE_INVALID | FE_OVERFLOW | FE_UNDERFLOW |       \
    FE_DENORM)
 #endif
 
-#define FE_DOWNWARD 0x400
 #define FE_TONEAREST 0
+#ifdef __LLVM_LIBC_FENV_BIONIC_ARM
+#define FE_UPWARD 0x1
+#define FE_DOWNWARD 0x2
+#define FE_TOWARDZERO 0x3
+#else
+#define FE_DOWNWARD 0x400
 #define FE_TOWARDZERO 0xC00
 #define FE_UPWARD 0x800
+#endif
 
 #define FE_DFL_ENV ((fenv_t *)-1)
 

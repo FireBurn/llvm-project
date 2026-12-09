@@ -44,8 +44,13 @@
 #define PTHREAD_SCOPE_SYSTEM 0
 #define PTHREAD_SCOPE_PROCESS 1
 
+#ifdef __ANDROID__ // bionic's values
+#define PTHREAD_INHERIT_SCHED 1
+#define PTHREAD_EXPLICIT_SCHED 0
+#else
 #define PTHREAD_INHERIT_SCHED 0
 #define PTHREAD_EXPLICIT_SCHED 1
+#endif
 // What a mutex does about the priority of whoever holds it. Only the first
 // is on offer here; see pthread_mutexattr_setprotocol.
 #define PTHREAD_PRIO_NONE 0
