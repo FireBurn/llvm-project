@@ -172,6 +172,7 @@ if(TARGET libc.src.__support.threads.${LIBC_TARGET_OS}.futex_utils)
     HDRS
       fork_callbacks.h
     DEPENDS
+      libc.hdr.types.size_t
       .mutex
       libc.src.__support.CPP.mutex
   )

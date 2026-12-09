@@ -961,3 +961,20 @@ libc_function(
         "//libc/src/__support/threads:thread_headers",
     ],
 )
+
+libc_function(
+    name = "__register_atfork",
+    srcs = [
+        "__register_atfork.cpp",
+    ],
+    hdrs = [
+        "__register_atfork.h",
+    ],
+    deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:pthread_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:fork_callbacks",
+        "//libc/src/__support:common",
+    ],
+)

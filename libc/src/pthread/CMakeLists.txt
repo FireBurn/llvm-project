@@ -1409,6 +1409,20 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  __register_atfork
+  SRCS
+    __register_atfork.cpp
+  HDRS
+    __register_atfork.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.include.pthread
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.threads.fork_callbacks
+)
+
+add_entrypoint_object(
   pthread_atfork
   SRCS
     pthread_atfork.cpp

@@ -13,6 +13,7 @@
 #include "src/__support/elf/map_segments.h"
 #include "src/__support/elf/passive_abi.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/fork_callbacks.h"
 #include "src/dlfcn/dl_internal.h"
 #include "src/link/link_maps.h"
 #include "src/stdlib/exit_handler.h"
@@ -53,6 +54,8 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
     elf::run_fini_array(set.modules[index]);
     call_exit_callbacks_in(set.mappings[index].reservation,
                            set.mappings[index].reservation_size);
+    unregister_atfork_callbacks_in(set.mappings[index].reservation,
+                                   set.mappings[index].reservation_size);
     link::announce_link_maps(r_debug::RT_DELETE);
     // Whatever walks the modules without the load lock has to be out of this
     // one before it is unmapped, and cannot get in again once it is gone.

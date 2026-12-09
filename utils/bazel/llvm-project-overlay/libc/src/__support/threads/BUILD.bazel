@@ -445,6 +445,7 @@ libc_support_library(
     srcs = ["fork_callbacks.cpp"],
     hdrs = ["fork_callbacks.h"],
     deps = [
+        "//libc/hdr/types:size_t",
         ":mutex",
         "//libc/src/__support/CPP:mutex",
         "//libc/src/__support/macros:config",

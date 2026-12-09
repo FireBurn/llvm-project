@@ -47,6 +47,13 @@ target_compile_options(libc-test-dl-mte PRIVATE
 target_link_options(libc-test-dl-mte PRIVATE -nostdlib
   -Wl,--unresolved-symbols=ignore-all)
 
+# Registers fork handlers; the program provides what they call.
+add_library(libc-test-dl-atfork SHARED dl_atfork_object.cpp)
+target_compile_options(libc-test-dl-atfork PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-atfork PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
+
 # Has a __cfi_check, as code built for cross-library CFI does.
 add_library(libc-test-dl-cfi SHARED dl_cfi_object.cpp)
 target_compile_options(libc-test-dl-cfi PRIVATE
@@ -323,6 +330,18 @@ add_libc_dynamic_test(
     -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-mte>
   DEPENDS
     libc-test-dl-mte
+)
+
+add_libc_dynamic_test(
+  atfork_dlclose_test
+  SRCS
+    atfork_dlclose_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_ATFORK_OBJECT="$<TARGET_FILE:libc-test-dl-atfork>"
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+  DEPENDS
+    libc-test-dl-atfork
 )
 
 add_libc_dynamic_test(

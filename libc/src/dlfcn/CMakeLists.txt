@@ -84,6 +84,7 @@ add_entrypoint_object(
     libc.src.__support.CPP.mutex
     libc.src.__support.elf.map_segments
     libc.src.__support.elf.passive_abi
+    libc.src.__support.threads.fork_callbacks
     libc.src.__support.threads.mutex
     libc.src.dlfcn.dl_internal
     libc.src.link.link_maps

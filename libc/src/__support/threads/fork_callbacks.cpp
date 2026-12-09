@@ -13,6 +13,7 @@
 #include "src/__support/threads/mutex.h"
 
 #include <stddef.h> // For size_t
+#include <stdint.h> // For uintptr_t
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -22,10 +23,11 @@ struct ForkCallbackTriple {
   ForkCallback *prepare = nullptr;
   ForkCallback *parent = nullptr;
   ForkCallback *child = nullptr;
+  const void *dso = nullptr;
 };
 
 class AtForkCallbackManager {
-  static constexpr size_t CALLBACK_SIZE = 32;
+  static constexpr size_t CALLBACK_SIZE = 128;
   // TODO: Replace this with block store when integration tests
   // can use allocators.
   ForkCallbackTriple list[CALLBACK_SIZE];
@@ -45,6 +47,27 @@ public:
     list[next_index] = triple;
     ++next_index;
     return true;
+  }
+
+  // Keeps the remaining handlers in the order they were registered.
+  void unregister_in(const void *start, size_t size) {
+    const uintptr_t base = reinterpret_cast<uintptr_t>(start);
+    const auto inside = [base, size](const void *p) {
+      return reinterpret_cast<uintptr_t>(p) - base < size;
+    };
+    const auto code = [](ForkCallback *f) {
+      return reinterpret_cast<const void *>(f);
+    };
+    cpp::lock_guard lock(mtx);
+    size_t kept = 0;
+    for (size_t i = 0; i < next_index; ++i) {
+      const ForkCallbackTriple &t = list[i];
+      if (inside(t.dso) || inside(code(t.prepare)) || inside(code(t.parent)) ||
+          inside(code(t.child)))
+        continue;
+      list[kept++] = t;
+    }
+    next_index = kept;
   }
 
   // The lock is taken here and held across the fork itself, so that two
@@ -93,9 +116,13 @@ AtForkCallbackManager cb_manager;
 } // Anonymous namespace
 
 bool register_atfork_callbacks(ForkCallback *prepare_cb,
-                               ForkCallback *parent_cb,
-                               ForkCallback *child_cb) {
-  return cb_manager.register_triple({prepare_cb, parent_cb, child_cb});
+                               ForkCallback *parent_cb, ForkCallback *child_cb,
+                               const void *dso) {
+  return cb_manager.register_triple({prepare_cb, parent_cb, child_cb, dso});
+}
+
+void unregister_atfork_callbacks_in(const void *start, size_t size) {
+  cb_manager.unregister_in(start, size);
 }
 
 void invoke_child_callbacks() { cb_manager.invoke_child(); }
