@@ -80,14 +80,13 @@ namespace LIBC_NAMESPACE_DECL {
         mov x0, #0
       )"
 
-#if (__ARM_FEATURE_PAC_DEFAULT & 7) == 5
-      // Authenticate the return address using the PAC A key, since the
-      // compilation options ask for PAC protection even on leaf functions.
+// setjmp signed lr above in order to save it signed, so it has to be put back
+// before returning, whether or not leaf functions are otherwise protected.
+#if __ARM_FEATURE_PAC_DEFAULT & 1
       R"(
         autiasp
       )"
-#elif (__ARM_FEATURE_PAC_DEFAULT & 7) == 6
-      // Same, but using the PAC B key.
+#elif __ARM_FEATURE_PAC_DEFAULT & 2
       R"(
         autibsp
       )"
