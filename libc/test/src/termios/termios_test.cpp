@@ -95,6 +95,7 @@ TEST_F(LlvmLibcTermiosTest, TcGetSidSmokeTest) {
   ASSERT_THAT(LIBC_NAMESPACE::close(fd), Succeeds(0));
 }
 
+#ifndef __ANDROID__ // bionic keeps one speed for both directions
 TEST_F(LlvmLibcTermiosTest, SplitSpeedTest) {
   int fd = LIBC_NAMESPACE::open("/dev/ptmx", O_RDWR);
   if (fd < 0) {
@@ -130,3 +131,4 @@ TEST_F(LlvmLibcTermiosTest, SplitSpeedTest) {
 
   ASSERT_THAT(LIBC_NAMESPACE::close(fd), Succeeds(0));
 }
+#endif // __ANDROID__

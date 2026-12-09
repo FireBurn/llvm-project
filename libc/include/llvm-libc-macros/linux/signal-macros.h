@@ -98,7 +98,12 @@
 // of which the kernel reads the first NSIG - 1. The first macro is the size
 // of the array in long words, the second what the kernel is told the size of
 // a signal set is, in bytes.
+#ifdef __ANDROID__
+// bionic's LP64 sigset_t is the kernel's: one word of 64 signals.
+#define __NSIGSET_WORDS 1
+#else
 #define __NSIGSET_WORDS (1024 / (sizeof(unsigned long) * 8))
+#endif
 #define __KERNEL_SIGSET_BYTES ((NSIG - 1) / 8)
 
 #define SIG_BLOCK 0   // For blocking signals
