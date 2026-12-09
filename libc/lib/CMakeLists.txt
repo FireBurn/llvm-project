@@ -117,6 +117,19 @@ foreach(archive IN ZIP_LISTS
     list(APPEND added_bitcode_targets ${archive_1}bitcode)
   endif()
 endforeach()
+
+# bionic has the dlfcn functions in a library of their own, which Android
+# binaries name. Ours are in libc, so this one only has to bring libc with it.
+if(TARGET libc-shared AND LIBC_TARGET_TRIPLE MATCHES "android")
+  add_library(libdl-shared SHARED libdl.cpp)
+  set_target_properties(libdl-shared PROPERTIES
+    OUTPUT_NAME dl
+    LIBRARY_OUTPUT_DIRECTORY ${LIBC_LIBRARY_DIR})
+  target_link_options(libdl-shared PRIVATE -nostdlib -Wl,--no-as-needed)
+  target_link_libraries(libdl-shared PRIVATE libc-shared)
+  list(APPEND added_shared_targets libdl-shared)
+endif()
+
 # Everything is in libc, but a great deal of software still asks for the
 # separate libraries it used to be split across, and a link that names one
 # fails if there is nothing of that name to find. Empty archives are what
