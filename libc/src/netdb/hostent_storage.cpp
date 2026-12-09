@@ -53,7 +53,8 @@ struct hostent *fill_hostent(const char *name, int family,
                                         resolv::MAX_ADDRESSES, canonical);
   if (count <= 0) {
     // The codes these report are their own, not getaddrinfo's.
-    error = count == EAI_AGAIN ? TRY_AGAIN : HOST_NOT_FOUND;
+    error =
+        count == resolv::swap_eai_sign(EAI_AGAIN) ? TRY_AGAIN : HOST_NOT_FOUND;
     return nullptr;
   }
 

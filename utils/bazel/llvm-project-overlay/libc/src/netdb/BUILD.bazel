@@ -253,6 +253,13 @@ libc_support_library(
     srcs = ["resolv/lookup.cpp"],
     hdrs = ["resolv/lookup.h"],
     deps = [
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support/CPP:span",
+        "//libc/src/__support:dynamic_buffer",
+        ":numeric_address",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/macros:attributes",
+        ":resolv_ask_server",
         ":resolv_dns_message",
         ":resolv_resolv_conf",
         "//libc/hdr/types:size_t",
