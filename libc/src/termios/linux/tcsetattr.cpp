@@ -51,11 +51,15 @@ int tcsetattr_impl(int fd, int actions, const termios *t) {
   kt.c_iflag = t->c_iflag;
   kt.c_oflag = t->c_oflag;
 
+#ifdef __ANDROID__
+  kt.c_cflag = t->c_cflag;
+#else
   speed_t ospeed = encode_speed(t->c_ospeed);
   speed_t ispeed = t->c_ispeed == 0 ? ospeed : encode_speed(t->c_ispeed);
 
   constexpr speed_t NOT_SPEED_MASK = ~static_cast<speed_t>(CBAUD | CIBAUD);
   kt.c_cflag = (t->c_cflag & NOT_SPEED_MASK) | ospeed | (ispeed << 16);
+#endif
 
   kt.c_lflag = t->c_lflag;
   kt.c_line = t->c_line;

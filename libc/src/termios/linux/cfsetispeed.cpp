@@ -32,7 +32,12 @@ int cfsetispeed_impl(termios *t, speed_t speed) {
     return -1;
   }
 
+#ifdef __ANDROID__
+  // As bionic: there is one speed, in the control flags.
+  t->c_cflag = (t->c_cflag & ~static_cast<tcflag_t>(CBAUD)) | encoded;
+#else
   t->c_ispeed = speed;
+#endif
   return 0;
 }
 
