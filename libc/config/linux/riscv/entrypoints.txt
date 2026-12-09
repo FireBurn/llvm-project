@@ -341,6 +341,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.string.strerror
     libc.src.string.strerror_l
     libc.src.string.strerror_r
+    libc.src.string.strerrordesc_np
     libc.src.string.strerrorname_np
     libc.src.string.strlcat
     libc.src.string.strlcpy
