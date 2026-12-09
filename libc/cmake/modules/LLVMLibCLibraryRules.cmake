@@ -198,7 +198,8 @@ function(add_entrypoint_library target_name)
   )
   set_target_properties(${target_name}
     PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${LIBC_LIBRARY_DIR})
-  if(NOT ENTRYPOINT_LIBRARY_SOVERSION STREQUAL "")
+  if(DEFINED ENTRYPOINT_LIBRARY_SOVERSION AND
+     NOT ENTRYPOINT_LIBRARY_SOVERSION STREQUAL "")
     set_target_properties(${target_name}
       PROPERTIES SOVERSION ${ENTRYPOINT_LIBRARY_SOVERSION})
   endif()

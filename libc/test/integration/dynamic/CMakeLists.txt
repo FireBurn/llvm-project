@@ -537,6 +537,7 @@ add_libc_dynamic_test(
     -DLLVM_LIBC_TEST_NS_ONE="$<TARGET_FILE_DIR:libc-test-dl-ns-1>"
     -DLLVM_LIBC_TEST_NS_TWO="$<TARGET_FILE_DIR:libc-test-dl-ns-2>"
     -DLLVM_LIBC_TEST_NS_USER="$<TARGET_FILE_DIR:libc-test-dl-ns-user>"
+    -DLLVM_LIBC_TEST_LIBC_SONAME="$<TARGET_SONAME_FILE_NAME:libc-shared>"
   DEPENDS
     libc-test-dl-ns-1
     libc-test-dl-ns-2
