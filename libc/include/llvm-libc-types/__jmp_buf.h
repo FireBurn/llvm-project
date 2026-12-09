@@ -96,7 +96,15 @@ typedef struct {
   sigset_t sigmask;
 #endif
 #endif
+#if defined(__ANDROID__) && defined(__aarch64__)
+  // Up to the size of bionic's jmp_buf, long[32].
+  long __padding[7];
+#endif
 } __jmp_buf;
+#if defined(__ANDROID__) && defined(__aarch64__) && defined(__cplusplus)
+static_assert(sizeof(__jmp_buf) == 32 * sizeof(long),
+              "jmp_buf must be bionic's size");
+#endif
 
 #undef __LIBC_HAS_SIGJMP_BUF
 

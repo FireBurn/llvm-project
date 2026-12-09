@@ -20,12 +20,18 @@
 // The same layout as struct sigaction, which is how bionic has it on a 64 bit
 // target.
 struct sigaction64 {
+#if defined(__ANDROID__) && defined(__LP64__)
+  // bionic puts the flags first.
+  int sa_flags;
+#endif
   union {
     void (*sa_handler)(int);
     void (*sa_sigaction)(int, siginfo_t *, void *);
   };
   sigset64_t sa_mask;
+#if !(defined(__ANDROID__) && defined(__LP64__))
   int sa_flags;
+#endif
   void (*sa_restorer)(void);
 };
 

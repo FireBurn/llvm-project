@@ -12,6 +12,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/termios/cfgetospeed.h"
+#include "hdr/termios_macros.h"
 #include "hdr/types/speed_t.h"
 #include "hdr/types/struct_termios.h"
 #include "src/__support/common.h"
@@ -21,7 +22,11 @@ namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(speed_t, cfgetospeed, (const termios *t)) {
   LIBC_CRASH_ON_NULLPTR(t);
+#ifdef __ANDROID__
+  return t->c_cflag & CBAUD;
+#else
   return t->c_ospeed;
+#endif
 }
 
 } // namespace LIBC_NAMESPACE_DECL
