@@ -1043,3 +1043,26 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_entrypoint_object(
+  __libc_init
+  SRCS
+    __libc_init.cpp
+  HDRS
+    __libc_init.h
+  DEPENDS
+    libc.config.app_h
+    libc.hdr.elf_proxy
+    libc.src.__support.OSUtil.linux.auxv
+    libc.src.__support.OSUtil.osutil
+    libc.src.__support.common
+    libc.src.__support.elf.finalise
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.macros.config
+    libc.src.__support.threads.linux.futex_utils
+    libc.src.__support.threads.thread
+    libc.src.compat.__llvm_libc_init_main_thread
+    libc.src.stdlib.atexit
+    libc.src.stdlib.exit
+    libc.src.unistd.environ
+)

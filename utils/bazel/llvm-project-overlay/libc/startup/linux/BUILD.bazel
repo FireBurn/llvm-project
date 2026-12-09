@@ -49,6 +49,7 @@ libc_startup_library(
         "do_start.h",
     ],
     deps = [
+        "//libc/src/__support:elf_finalise",
         ":gnu_property_section",
         ":irelative_hdr",
         "//libc/config:app_h",
