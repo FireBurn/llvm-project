@@ -280,6 +280,18 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  strerrordesc_np
+  SRCS
+    strerrordesc_np.cpp
+  HDRS
+    strerrordesc_np.h
+  DEPENDS
+    libc.src.__support.StringUtil.error_to_string
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
   strerrorname_np
   SRCS
     strerrorname_np.cpp

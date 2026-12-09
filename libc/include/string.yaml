@@ -223,6 +223,12 @@ functions:
       - type: int
       - type: char *
       - type: size_t
+  - name: strerrordesc_np
+    standards:
+      - gnu
+    return_type: const char *
+    arguments:
+      - type: int
   - name: strerrorname_np
     standards:
       - gnu
