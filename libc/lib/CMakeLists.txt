@@ -88,6 +88,11 @@ foreach(archive IN ZIP_LISTS
       add_dependencies(${archive_1}-shared libc-startup)
     endif()
     set(app_object libc.startup.${LIBC_TARGET_OS}.app)
+    if(archive_1 STREQUAL "libc" AND LIBC_SHARED_WHOLE_ARCHIVES)
+      target_link_libraries(${archive_1}-shared PRIVATE
+        -Wl,--whole-archive ${LIBC_SHARED_WHOLE_ARCHIVES}
+        -Wl,--no-whole-archive)
+    endif()
     if(archive_1 STREQUAL "libc")
       if(TARGET ${app_object})
         target_sources(${archive_1}-shared
