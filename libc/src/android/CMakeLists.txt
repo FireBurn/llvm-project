@@ -1092,3 +1092,20 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_entrypoint_object(
+  __sF
+  SRCS
+    __sF.cpp
+  HDRS
+    __sF.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.src.__support.File.file
+    libc.src.__support.File.linux.file
+    libc.hdr.stdio_macros
+    libc.hdr.types.size_t
+    libc.src.__support.File.platform_file
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
