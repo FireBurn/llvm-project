@@ -135,3 +135,17 @@ if(LIBC_TARGET_ARCHITECTURE_IS_AARCH64)
       libc.src.sys.auxv.getauxval
   )
 endif()
+
+if(LIBC_CONF_BIONIC_TLS_SLOTS)
+  add_integration_test(
+    startup_bionic_tls_slots_test
+    SUITE libc-startup-tests
+    SRCS
+      bionic_tls_slots_test.cpp
+    DEPENDS
+      libc.hdr.stdint_proxy
+      libc.include.pthread
+      libc.src.pthread.pthread_create
+      libc.src.pthread.pthread_join
+  )
+endif()

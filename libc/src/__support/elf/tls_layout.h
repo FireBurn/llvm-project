@@ -57,6 +57,22 @@ constexpr size_t TLS_TCB_RESERVE = 64;
 constexpr size_t TLS_TCB_RESERVE = TLS_TCB_SIZE;
 #endif
 
+// bionic gives code fixed words at the thread pointer, which Android binaries
+// use directly: the stack guard in the sixth, and others owned by ART and the
+// graphics drivers. They make up the first 64 bytes. An Android executable
+// aligns its thread locals to 64 so that its own start after them; shared
+// objects have to be kept clear of them here.
+#if defined(LIBC_COPT_BIONIC_TLS_SLOTS)
+#if !defined(LIBC_TARGET_ARCH_IS_AARCH64)
+#error "bionic TLS slots are only supported on AArch64"
+#endif
+constexpr bool TLS_BIONIC_SLOTS = true;
+constexpr size_t TLS_BIONIC_SLOTS_END = 64;
+#else
+constexpr bool TLS_BIONIC_SLOTS = false;
+constexpr size_t TLS_BIONIC_SLOTS_END = 0;
+#endif
+
 // Where the stack guard sits, relative to the thread pointer, for code built
 // with -fstack-protector.
 constexpr size_t TLS_STACK_GUARD_OFFSET = 0x28;
@@ -79,7 +95,10 @@ public:
   // Adds one module's PT_TLS and returns its offset from the thread pointer.
   // Under variant 2 the returned value is subtracted from the thread pointer;
   // under variant 1 it is added. A module with no TLS should not be added.
-  LIBC_INLINE intptr_t add(size_t memsz, size_t alignment) {
+  // The static linker has already fixed where the executable's block goes, so
+  // `is_executable` exempts it from keeping clear of reserved words.
+  LIBC_INLINE intptr_t add(size_t memsz, size_t alignment,
+                           bool is_executable = false) {
     if (alignment == 0)
       alignment = 1;
     if (alignment > max_align_)
@@ -97,6 +116,8 @@ public:
       offset_ = round_up(TLS_TCB_BELOW_TP ? 0 : TLS_TCB_SIZE, alignment);
     else
       offset_ = round_up(offset_, alignment);
+    if (TLS_BIONIC_SLOTS && !is_executable && offset_ < TLS_BIONIC_SLOTS_END)
+      offset_ = round_up(TLS_BIONIC_SLOTS_END, alignment);
     const size_t here = offset_;
     offset_ += memsz;
     ++count_;
@@ -107,7 +128,7 @@ public:
   LIBC_INLINE constexpr size_t size() const {
     if (TLS_VARIANT_2)
       return offset_ + TLS_TCB_RESERVE;
-    return offset_;
+    return offset_ < TLS_BIONIC_SLOTS_END ? TLS_BIONIC_SLOTS_END : offset_;
   }
 
   LIBC_INLINE constexpr size_t alignment() const { return max_align_; }

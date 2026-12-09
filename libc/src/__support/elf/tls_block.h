@@ -84,12 +84,12 @@ LIBC_INLINE ErrorOr<TlsBlock> allocate_tls_block(const Module *modules,
   for (size_t i = 0; i < count; ++i) {
     const ElfW(Phdr) *tls = modules[i].tls();
     if (tls != nullptr)
-      layout.add(tls->p_memsz, tls->p_align);
+      layout.add(tls->p_memsz, tls->p_align, /*is_executable=*/i == 0);
   }
 
   // Under variant 2 an empty layout still reports the control block size, so
   // the module count is what says whether anything needs allocating.
-  if (layout.module_count() == 0) {
+  if (layout.module_count() == 0 && !TLS_BIONIC_SLOTS) {
     for (size_t i = 0; i < count; ++i)
       if (offsets != nullptr)
         offsets[i] = 0;
@@ -131,7 +131,7 @@ LIBC_INLINE ErrorOr<TlsBlock> allocate_tls_block(const Module *modules,
   // from the thread pointer, so every thread needs one before any such code
   // runs. A failed read leaves the value at zero, which still compares equal
   // to itself and so costs correctness nothing.
-  if (TLS_VARIANT_2) {
+  if (TLS_VARIANT_2 || TLS_BIONIC_SLOTS) {
     auto *guard = reinterpret_cast<uintptr_t *>(tp + TLS_STACK_GUARD_OFFSET);
     if (!linux_syscalls::getrandom(guard, sizeof(uintptr_t), 0).has_value())
       *guard = 0;
@@ -145,7 +145,8 @@ LIBC_INLINE ErrorOr<TlsBlock> allocate_tls_block(const Module *modules,
         offsets[i] = 0;
       continue;
     }
-    const intptr_t offset = again.add(tls->p_memsz, tls->p_align);
+    const intptr_t offset =
+        again.add(tls->p_memsz, tls->p_align, /*is_executable=*/i == 0);
     if (offsets != nullptr)
       offsets[i] = offset;
     if (!copy_images || tls->p_filesz == 0)
