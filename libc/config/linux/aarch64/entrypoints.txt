@@ -27,6 +27,36 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_mallopt
     libc.src.android.malloc_backtrace
     libc.src.android.__errno
+    libc.src.android.__FD_CLR_chk
+    libc.src.android.__FD_ISSET_chk
+    libc.src.android.__FD_SET_chk
+    libc.src.android.__fgets_chk
+    libc.src.android.__fread_chk
+    libc.src.android.__fwrite_chk
+    libc.src.android.__memcpy_chk
+    libc.src.android.__memmove_chk
+    libc.src.android.__memset_chk
+    libc.src.android.__open_2
+    libc.src.android.__openat_2
+    libc.src.android.__poll_chk
+    libc.src.android.__ppoll_chk
+    libc.src.android.__pwrite_chk
+    libc.src.android.__recvfrom_chk
+    libc.src.android.__sendto_chk
+    libc.src.android.__strcat_chk
+    libc.src.android.__strchr_chk
+    libc.src.android.__strcpy_chk
+    libc.src.android.__strlcat_chk
+    libc.src.android.__strlcpy_chk
+    libc.src.android.__strlen_chk
+    libc.src.android.__strncat_chk
+    libc.src.android.__strncpy_chk
+    libc.src.android.__strncpy_chk2
+    libc.src.android.__strrchr_chk
+    libc.src.android.__umask_chk
+    libc.src.android.__vsnprintf_chk
+    libc.src.android.__vsprintf_chk
+    libc.src.android.__write_chk
     libc.src.android.android_reset_stack_guards
     libc.src.android.android_update_LD_LIBRARY_PATH
     libc.src.android.android_get_LD_LIBRARY_PATH
