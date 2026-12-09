@@ -105,6 +105,16 @@ functions:
       - type: struct dirent ***
       - type: int (*)(const struct dirent *)
       - type: int (*)(const struct dirent **, const struct dirent **)
+  - name: scandirat
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: int
+      - type: const char *
+      - type: struct dirent ***
+      - type: int (*)(const struct dirent *)
+      - type: int (*)(const struct dirent **, const struct dirent **)
   - name: readdir_r
     standards:
       - posix
