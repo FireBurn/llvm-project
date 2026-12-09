@@ -62,4 +62,7 @@ LLVM_LIBC_FUNCTION(int, b64_ntop,
   return static_cast<int>(out);
 }
 
+// The name bionic and BIND export it under.
+LLVM_LIBC_ADD_FUNCTION_C_ALIAS(b64_ntop, __b64_ntop);
+
 } // namespace LIBC_NAMESPACE_DECL

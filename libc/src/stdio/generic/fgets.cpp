@@ -18,14 +18,13 @@ namespace LIBC_NAMESPACE_DECL {
 
 namespace internal {
 
-char *fgets_impl(char *__restrict str, int count,
-                 ::FILE *__restrict raw_stream) {
+char *fgets_unlocked_impl(char *__restrict str, int count,
+                          ::FILE *__restrict raw_stream) {
   if (count < 1)
     return nullptr;
 
   unsigned char c = '\0';
   auto stream = reinterpret_cast<LIBC_NAMESPACE::File *__restrict>(raw_stream);
-  File::FileLock lock(stream);
 
   // i is an int because it's frequently compared to count, which is also int.
   int i = 0;
@@ -53,6 +52,13 @@ char *fgets_impl(char *__restrict str, int count,
 
   str[i] = '\0';
   return str;
+}
+
+char *fgets_impl(char *__restrict str, int count,
+                 ::FILE *__restrict raw_stream) {
+  File::FileLock lock(
+      reinterpret_cast<LIBC_NAMESPACE::File *__restrict>(raw_stream));
+  return fgets_unlocked_impl(str, count, raw_stream);
 }
 
 } // namespace internal

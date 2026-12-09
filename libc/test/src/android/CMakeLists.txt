@@ -199,3 +199,26 @@ add_libc_test(
     libc.src.android.__umask_chk
     libc.src.android.__vsprintf_chk
 )
+
+add_libc_test(
+  bionic_compat_test
+  SUITE
+    libc-android-tests
+  SRCS
+    bionic_compat_test.cpp
+  DEPENDS
+    libc.src.android.__cmsg_nxthdr
+    libc.src.android.__gnu_basename
+    libc.src.android.__isnormalf
+    libc.src.android.__signbitf
+    libc.src.android._ctype_
+    libc.src.ctype.isalpha
+    libc.src.ctype.isblank
+    libc.src.ctype.iscntrl
+    libc.src.ctype.isdigit
+    libc.src.ctype.islower
+    libc.src.ctype.ispunct
+    libc.src.ctype.isspace
+    libc.src.ctype.isupper
+    libc.src.ctype.isxdigit
+)

@@ -19,6 +19,9 @@ char *fgets(char *__restrict str, int count, ::FILE *__restrict raw_stream);
 namespace internal {
 char *fgets_impl(char *__restrict str, int count,
                  ::FILE *__restrict raw_stream);
+// For a caller which already holds the stream's lock.
+char *fgets_unlocked_impl(char *__restrict str, int count,
+                          ::FILE *__restrict raw_stream);
 } // namespace internal
 
 } // namespace LIBC_NAMESPACE_DECL

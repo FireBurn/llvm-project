@@ -971,3 +971,61 @@ add_entrypoint_object(
     libc.src.__support.common
     libc.src.__support.macros.config
 )
+
+add_entrypoint_object(
+  __gnu_basename
+  SRCS
+    __gnu_basename.cpp
+  HDRS
+    __gnu_basename.h
+  DEPENDS
+    libc.src.__support.CPP.string_view
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __isnormalf
+  SRCS
+    __isnormalf.cpp
+  HDRS
+    __isnormalf.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __signbitf
+  SRCS
+    __signbitf.cpp
+  HDRS
+    __signbitf.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __cmsg_nxthdr
+  SRCS
+    __cmsg_nxthdr.cpp
+  HDRS
+    __cmsg_nxthdr.h
+  DEPENDS
+    libc.hdr.types.struct_cmsghdr
+    libc.hdr.types.struct_msghdr
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  _ctype_
+  SRCS
+    _ctype_.cpp
+  HDRS
+    _ctype_.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
