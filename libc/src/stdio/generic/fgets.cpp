@@ -7,60 +7,27 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/stdio/fgets.h"
-#include "src/__support/File/file.h"
 
 #include "hdr/types/FILE.h"
+#include "src/__support/File/file.h"
+#include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
-#include <stddef.h>
+#include "src/stdio/generic/fgets_unlocked_impl.h"
 
 namespace LIBC_NAMESPACE_DECL {
-
-namespace internal {
-
-char *fgets_impl(char *__restrict str, int count,
-                 ::FILE *__restrict raw_stream) {
-  if (count < 1)
-    return nullptr;
-
-  unsigned char c = '\0';
-  auto stream = reinterpret_cast<LIBC_NAMESPACE::File *__restrict>(raw_stream);
-  File::FileLock lock(stream);
-
-  // i is an int because it's frequently compared to count, which is also int.
-  int i = 0;
-
-  // TODO: rewrite this logic. If there's an error it should return nullptr. See
-  // fgetws for example.
-  for (; i < (count - 1) && c != '\n'; ++i) {
-    auto result = stream->read_unlocked(&c, 1);
-    size_t r = result.value;
-    if (result.has_error())
-      libc_errno = result.error;
-
-    if (r != 1)
-      break;
-    str[i] = c;
-  }
-
-  bool has_error = stream->error_unlocked();
-  bool has_eof = stream->iseof_unlocked();
-
-  // If the requested read size makes no sense, an error occurred, or no bytes
-  // were read due to an EOF, then return nullptr and don't write the null byte.
-  if (has_error || (i == 0 && has_eof))
-    return nullptr;
-
-  str[i] = '\0';
-  return str;
-}
-
-} // namespace internal
 
 LLVM_LIBC_FUNCTION(char *, fgets,
                    (char *__restrict str, int count,
                     ::FILE *__restrict raw_stream)) {
-  return internal::fgets_impl(str, count, raw_stream);
+  File::FileLock lock(
+      reinterpret_cast<LIBC_NAMESPACE::File *__restrict>(raw_stream));
+  auto line = internal::fgets_unlocked_impl(str, count, raw_stream);
+  if (!line) {
+    libc_errno = line.error();
+    return nullptr;
+  }
+  return line.value();
 }
 
 } // namespace LIBC_NAMESPACE_DECL
