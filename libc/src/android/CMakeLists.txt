@@ -575,7 +575,10 @@ add_entrypoint_object(
     libc.hdr.types.size_t
     libc.src.__support.common
     libc.src.__support.macros.config
-    libc.src.stdio.fgets
+    libc.src.__support.File.file
+    libc.src.stdio.generic.fgets_unlocked_impl
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
 )
 
 add_entrypoint_object(
@@ -1028,6 +1031,64 @@ add_entrypoint_object(
   DEPENDS
     .cfi
     libc.hdr.stdint_proxy
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __gnu_basename
+  SRCS
+    __gnu_basename.cpp
+  HDRS
+    __gnu_basename.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __isnormalf
+  SRCS
+    __isnormalf.cpp
+  HDRS
+    __isnormalf.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __signbitf
+  SRCS
+    __signbitf.cpp
+  HDRS
+    __signbitf.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __cmsg_nxthdr
+  SRCS
+    __cmsg_nxthdr.cpp
+  HDRS
+    __cmsg_nxthdr.h
+  DEPENDS
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_cmsghdr
+    libc.hdr.types.struct_msghdr
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  _ctype_
+  SRCS
+    _ctype_.cpp
+  HDRS
+    _ctype_.h
+  DEPENDS
     libc.src.__support.common
     libc.src.__support.macros.config
 )

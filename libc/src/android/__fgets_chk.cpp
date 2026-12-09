@@ -17,7 +17,7 @@
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/android/fortify.h"
-#include "src/stdio/fgets.h"
+#include "src/stdio/generic/fgets_unlocked_impl.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -27,7 +27,13 @@ LLVM_LIBC_FUNCTION(char *, __fgets_chk,
     fortify::fail("fgets: negative buffer size");
   fortify::check_access("fgets: prevented write past end of buffer",
                         static_cast<size_t>(size), dst_len);
-  return LIBC_NAMESPACE::fgets(dst, size, stream);
+  File::FileLock lock(reinterpret_cast<LIBC_NAMESPACE::File *>(stream));
+  auto line = internal::fgets_unlocked_impl(dst, size, stream);
+  if (!line) {
+    libc_errno = line.error();
+    return nullptr;
+  }
+  return line.value();
 }
 
 } // namespace LIBC_NAMESPACE_DECL
