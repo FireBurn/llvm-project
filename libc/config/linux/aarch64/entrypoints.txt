@@ -1070,6 +1070,13 @@ if (LIBC_TYPES_HAS_NATIVE_FLOAT128)
   )
 endif()
 
+if(LIBC_TARGET_TRIPLE MATCHES "android")
+  list(APPEND TARGET_LIBC_ENTRYPOINTS
+    # The startup files of Android programs call it
+    libc.src.android.__libc_init
+  )
+endif()
+
 if(LLVM_LIBC_INCLUDE_SCUDO)
   list(APPEND TARGET_LIBC_ENTRYPOINTS
     libc.src.stdlib.mallinfo2
