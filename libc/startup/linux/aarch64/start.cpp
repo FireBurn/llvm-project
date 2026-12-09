@@ -7,6 +7,17 @@
 //===----------------------------------------------------------------------===//
 
 #include "startup/linux/do_start.h"
+
+#ifdef LIBC_COPT_BIONIC_TLS_SLOTS
+// The static linker puts the executable's thread locals at the first multiple
+// of their alignment past the two words of the thread control block. Align
+// them so that they start after bionic's reserved words, as bionic's startup
+// objects do.
+asm(".section .tdata,\"awT\",%progbits\n"
+    ".p2align 6\n"
+    ".previous\n");
+#endif
+
 extern "C" [[noreturn]] void _start() {
   // Skip the Frame Pointer and the Link Register
   // https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst
