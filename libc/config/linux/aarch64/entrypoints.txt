@@ -25,6 +25,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.__pwrite_chk
     libc.src.android.__recvfrom_chk
     libc.src.android.__sendto_chk
+    libc.src.android.__sF
     libc.src.android.__signbitf
     libc.src.android.__strcat_chk
     libc.src.android.__strchr_chk

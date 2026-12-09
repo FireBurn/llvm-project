@@ -1189,3 +1189,23 @@ libc_function(
         "//libc/src/__support:common",
     ],
 )
+
+libc_function(
+    name = "__sF",
+    srcs = [
+        "__sF.cpp",
+    ],
+    hdrs = [
+        "__sF.h",
+    ],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/File:file",
+        "//libc/hdr:stdio_macros",
+        "//libc/src/__support/File:platform_file",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+    ],
+)
