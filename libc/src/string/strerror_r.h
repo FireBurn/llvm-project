@@ -10,11 +10,17 @@
 #define LLVM_LIBC_SRC_STRING_STRERROR_R_H
 
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 #include <stddef.h>
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+// bionic's is the POSIX one.
+int strerror_r(int err_num, char *buf, size_t buflen);
+#else
 char *strerror_r(int err_num, char *buf, size_t buflen);
+#endif
 
 } // namespace LIBC_NAMESPACE_DECL
 
