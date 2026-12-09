@@ -24,7 +24,8 @@ struct termios {
 #endif         // __linux__
   // NCCS is defined in llvm-libc-macros/termios-macros.h.
   cc_t c_cc[NCCS]; // Control characters
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
+  // bionic keeps the speed only in c_cflag.
   speed_t c_ispeed; // Input speed
   speed_t c_ospeed; // output speed
 #endif              // __linux__
