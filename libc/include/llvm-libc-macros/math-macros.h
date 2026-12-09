@@ -11,10 +11,19 @@
 
 #include "limits-macros.h"
 
+#ifdef __ANDROID__ // bionic's values
+#define FP_NAN 2
+#else
 #define FP_NAN 0
+#endif
 #define FP_INFINITE 1
+#ifdef __ANDROID__ // bionic's values
+#define FP_ZERO 16
+#define FP_SUBNORMAL 8
+#else
 #define FP_ZERO 2
 #define FP_SUBNORMAL 3
+#endif
 #define FP_NORMAL 4
 
 #define FP_INT_UPWARD 0

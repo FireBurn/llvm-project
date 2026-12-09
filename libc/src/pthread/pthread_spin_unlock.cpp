@@ -17,7 +17,7 @@ namespace LIBC_NAMESPACE_DECL {
 LLVM_LIBC_FUNCTION(int, pthread_spin_unlock, (pthread_spinlock_t * lock)) {
   if (!lock)
     return EINVAL;
-  cpp::AtomicRef<int> word(*lock);
+  cpp::AtomicRef<int> word(*reinterpret_cast<int *>(lock));
   int holder = word.load(cpp::MemoryOrder::RELAXED);
   if (holder == -1)
     return EINVAL;

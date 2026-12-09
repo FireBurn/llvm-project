@@ -37,7 +37,12 @@ extern FILE *stderr;
 #define EOF (-1)
 #endif
 
+#ifdef __ANDROID__
+// setbuf takes a caller's buffer of this size, so it has to be bionic's.
+#define BUFSIZ 1024
+#else
 #define BUFSIZ 8192
+#endif
 
 // The C standard requires these but LLVM-libc did not define them, which
 // meant a translation unit could compile against stdio.h and still fail on

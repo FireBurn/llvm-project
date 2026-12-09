@@ -17,15 +17,40 @@
 #define AI_PASSIVE 0x0001
 #define AI_CANONNAME 0x0002
 #define AI_NUMERICHOST 0x0004
+#ifdef __ANDROID__ // bionic's values
+#define AI_V4MAPPED 2048
+#define AI_ALL 256
+#define AI_ADDRCONFIG 1024
+#define AI_NUMERICSERV 8
+#else
 #define AI_V4MAPPED 0x0008
 #define AI_ALL 0x0010
 #define AI_ADDRCONFIG 0x0020
 #define AI_NUMERICSERV 0x0400
+#endif
 
 // The AI_ flags getaddrinfo accepts in its hints.
 #define AI_MASK                                                                \
   (AI_PASSIVE | AI_CANONNAME | AI_NUMERICHOST | AI_NUMERICSERV | AI_ADDRCONFIG)
 
+#ifdef __ANDROID__
+// bionic keeps the BSD values, which are positive.
+#define EAI_BADFLAGS 3
+#define EAI_NONAME 8
+#define EAI_AGAIN 2
+#define EAI_FAIL 4
+#define EAI_FAMILY 5
+#define EAI_SOCKTYPE 10
+#define EAI_SERVICE 9
+#define EAI_MEMORY 6
+#define EAI_SYSTEM 11
+#define EAI_OVERFLOW 14
+#define EAI_BADHINTS 12
+#define EAI_PROTOCOL 13
+#define EAI_NODATA 7
+#define EAI_ADDRFAMILY 1
+#define EAI_MAX 15
+#else
 #define EAI_BADFLAGS -1
 #define EAI_NONAME -2
 #define EAI_AGAIN -3
@@ -47,13 +72,22 @@
 
 // One past the last of the EAI_ values, for code that sizes a table by them.
 #define EAI_MAX 15
+#endif // __ANDROID__
 
 // Flags for getnameinfo.
+#ifdef __ANDROID__
+#define NI_NOFQDN 0x00000001
+#define NI_NUMERICHOST 0x00000002
+#define NI_NAMEREQD 0x00000004
+#define NI_NUMERICSERV 0x00000008
+#define NI_DGRAM 0x00000010
+#else
 #define NI_NUMERICHOST 1
 #define NI_NUMERICSERV 2
 #define NI_NOFQDN 4
 #define NI_NAMEREQD 8
 #define NI_DGRAM 16
+#endif // __ANDROID__
 #define NI_NUMERICSCOPE 256
 
 // How much room getnameinfo may need for what it writes.

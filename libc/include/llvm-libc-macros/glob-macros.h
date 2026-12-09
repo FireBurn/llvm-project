@@ -15,28 +15,53 @@
 #define LLVM_LIBC_MACROS_GLOB_MACROS_H
 
 // Flags for the third argument of glob.
+#ifdef __ANDROID__ // bionic's values
+#define GLOB_ERR 4
+#define GLOB_MARK 8
+#define GLOB_NOSORT 32
+#define GLOB_DOOFFS 2
+#else
 #define GLOB_ERR (1 << 0)
 #define GLOB_MARK (1 << 1)
 #define GLOB_NOSORT (1 << 2)
 #define GLOB_DOOFFS (1 << 3)
+#endif
 #define GLOB_NOCHECK (1 << 4)
+#ifdef __ANDROID__ // bionic's values
+#define GLOB_APPEND 1
+#define GLOB_NOESCAPE 8192
+#else
 #define GLOB_APPEND (1 << 5)
 #define GLOB_NOESCAPE (1 << 6)
+#endif
 
 // The flags past what POSIX names, which glob() here takes too.
 #define GLOB_PERIOD (1 << 7)
 #define GLOB_MAGCHAR (1 << 8)
+#ifdef __ANDROID__ // bionic's values
+#define GLOB_ALTDIRFUNC 64
+#define GLOB_BRACE 128
+#define GLOB_NOMAGIC 512
+#define GLOB_TILDE 2048
+#else
 #define GLOB_ALTDIRFUNC (1 << 9)
 #define GLOB_BRACE (1 << 10)
 #define GLOB_NOMAGIC (1 << 11)
 #define GLOB_TILDE (1 << 12)
+#endif
 #define GLOB_ONLYDIR (1 << 13)
 #define GLOB_TILDE_CHECK (1 << 14)
 
 // Return values.
+#ifdef __ANDROID__ // bionic's values
+#define GLOB_NOSPACE (-1)
+#define GLOB_ABORTED (-2)
+#define GLOB_NOMATCH (-3)
+#else
 #define GLOB_NOSPACE 1
 #define GLOB_ABORTED 2
 #define GLOB_NOMATCH 3
+#endif
 #define GLOB_NOSYS 4
 #define GLOB_ABEND GLOB_ABORTED
 
