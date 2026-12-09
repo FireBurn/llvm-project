@@ -13,11 +13,20 @@
 
 #ifdef LIBC_FULL_BUILD
 
+#ifdef LIBC_COPT_STDIO_IN_SF
+#include "src/android/__sF.h"
+#endif
 #include "src/__support/File/linux/file.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 
 namespace LIBC_NAMESPACE_DECL {
+
+#ifdef LIBC_COPT_STDIO_IN_SF
+
+LLVM_LIBC_VARIABLE(FILE *, stdout) = reinterpret_cast<FILE *>(&__sF[1]);
+
+#else
 
 constexpr size_t STDOUT_BUFFER_SIZE = 1024;
 uint8_t stdout_buffer[STDOUT_BUFFER_SIZE];
@@ -29,6 +38,8 @@ static LinuxFile StdOut(1, stdout_buffer, STDOUT_BUFFER_SIZE, _IOFBF, false,
                         /*settle_buffer_mode=*/true);
 
 LLVM_LIBC_VARIABLE(FILE *, stdout) = reinterpret_cast<FILE *>(&StdOut);
+
+#endif // LIBC_COPT_STDIO_IN_SF
 
 } // namespace LIBC_NAMESPACE_DECL
 
