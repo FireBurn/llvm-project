@@ -273,6 +273,11 @@ endif()
 # the ABI with glibc's type layouts and constants.
 set(LIBC_ABI_VERSION 1 CACHE STRING
   "SOVERSION for the LLVM-libc shared objects")
+# Some platforms' libc.so also exports things which are not part of libc, and
+# programs built for them expect to find there: Android's has the unwinder.
+set(LIBC_SHARED_WHOLE_ARCHIVES "" CACHE STRING
+  "Static libraries to include whole in the shared libc and export from it")
+
 if(LIBC_ENABLE_SHARED)
   set(libc_builtins_target "")
   if(CMAKE_C_COMPILER_TARGET)
