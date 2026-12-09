@@ -15,6 +15,8 @@
 #include "test/UnitTest/Test.h"
 
 using LIBC_NAMESPACE::elf::round_up;
+using LIBC_NAMESPACE::elf::TLS_BIONIC_SLOTS;
+using LIBC_NAMESPACE::elf::TLS_BIONIC_SLOTS_END;
 using LIBC_NAMESPACE::elf::TLS_TCB_BELOW_TP;
 using LIBC_NAMESPACE::elf::TLS_TCB_RESERVE;
 using LIBC_NAMESPACE::elf::TLS_TCB_SIZE;
@@ -38,7 +40,19 @@ TEST(LlvmLibcElfTlsLayoutTest, EmptyLayout) {
   if (TLS_VARIANT_2)
     EXPECT_EQ(layout.size(), TLS_TCB_RESERVE);
   else
-    EXPECT_EQ(layout.size(), size_t(0));
+    EXPECT_EQ(layout.size(), TLS_BIONIC_SLOTS_END);
+}
+
+TEST(LlvmLibcElfTlsLayoutTest, SharedObjectsKeepClearOfReservedSlots) {
+  if (!TLS_BIONIC_SLOTS)
+    return;
+  TlsLayout without_executable_tls;
+  EXPECT_EQ(without_executable_tls.add(8, 8), intptr_t(64));
+  // The executable's block stays where its static linker expects it.
+  TlsLayout with_executable_tls;
+  EXPECT_EQ(with_executable_tls.add(8, 8, /*is_executable=*/true),
+            intptr_t(16));
+  EXPECT_EQ(with_executable_tls.add(8, 8), intptr_t(64));
 }
 
 TEST(LlvmLibcElfTlsLayoutTest, OffsetsAreOnTheRightSide) {
