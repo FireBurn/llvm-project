@@ -1141,6 +1141,7 @@ add_libc_test(
     libc.include.unistd
     libc.hdr.fcntl_macros
     libc.include.sys_syscall
+    libc.src.__support.macros.properties.architectures
     libc.src.unistd.getpid
     libc.src.unistd.syscall
     libc.test.UnitTest.ErrnoCheckingTest

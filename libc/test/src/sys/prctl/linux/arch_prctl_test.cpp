@@ -12,6 +12,7 @@
 #include "test/UnitTest/Test.h"
 
 #include <asm/prctl.h>
+#include <stdint.h>
 
 using LlvmLibcArchPrctlTest = LIBC_NAMESPACE::testing::ErrnoCheckingTest;
 using LIBC_NAMESPACE::testing::ErrnoSetterMatcher::Fails;
@@ -38,6 +39,23 @@ TEST_F(LlvmLibcArchPrctlTest, SettingTheGsBaseIsReadBack) {
               Succeeds());
   EXPECT_EQ(now, 0x10000UL);
   ASSERT_THAT(LIBC_NAMESPACE::arch_prctl(ARCH_SET_GS, old_gs), Succeeds());
+}
+
+TEST_F(LlvmLibcArchPrctlTest, SettingTheFsBaseReturns) {
+  unsigned long old_fs = 0;
+  ASSERT_THAT(LIBC_NAMESPACE::arch_prctl(ARCH_GET_FS, (unsigned long)&old_fs),
+              Succeeds());
+
+  // A thread area with another stack canary at %fs:0x28.
+  alignas(64) static uintptr_t area[16];
+  area[0] = reinterpret_cast<uintptr_t>(area);
+  area[5] = ~reinterpret_cast<uintptr_t *>(old_fs)[5];
+
+  // Nothing that uses TLS may run until the old thread pointer is back.
+  int set = LIBC_NAMESPACE::arch_prctl(ARCH_SET_FS, area[0]);
+  int restore = LIBC_NAMESPACE::arch_prctl(ARCH_SET_FS, old_fs);
+  ASSERT_EQ(set, 0);
+  ASSERT_EQ(restore, 0);
 }
 
 TEST_F(LlvmLibcArchPrctlTest, UnknownCodeFails) {
