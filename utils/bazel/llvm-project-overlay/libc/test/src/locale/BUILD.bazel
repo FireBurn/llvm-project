@@ -23,6 +23,15 @@ libc_test(
 )
 
 libc_test(
+    name = "glibc_ctype_test",
+    srcs = ["glibc_ctype_test.cpp"],
+    deps = [
+        "//libc/hdr:locale_macros",
+        "//libc/src/locale:newlocale",
+    ],
+)
+
+libc_test(
     name = "locale_test",
     srcs = ["locale_test.cpp"],
     deps = [

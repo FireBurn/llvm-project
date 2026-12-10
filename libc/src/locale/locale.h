@@ -18,6 +18,7 @@
 
 #include "hdr/types/locale_t.h"
 #include "src/__support/macros/config.h"
+#include "src/locale/glibc_ctype_tables.h"
 #include "src/locale/locale_data.h"
 
 // Defined in the global namespace to match the forward declaration in
@@ -26,6 +27,17 @@ struct __locale_t
     : LIBC_NAMESPACE::LocaleStorage<LIBC_NAMESPACE::ENABLE_RUNTIME_LOCALE> {
   using LIBC_NAMESPACE::LocaleStorage<
       LIBC_NAMESPACE::ENABLE_RUNTIME_LOCALE>::LocaleStorage;
+
+  // A libc++ built against glibc reads the tables straight from the object, so
+  // they are where glibc's __locale_struct has them, after 13 pointers.
+  const void *reserved[LIBC_NAMESPACE::ENABLE_RUNTIME_LOCALE ? 7 : 13] = {};
+  const unsigned short *ctype_b =
+      LIBC_NAMESPACE::GLIBC_CTYPE_TABLES.classes -
+      LIBC_NAMESPACE::GlibcCtypeTables::FIRST;
+  const int *ctype_tolower = LIBC_NAMESPACE::GLIBC_CTYPE_TABLES.lower -
+                             LIBC_NAMESPACE::GlibcCtypeTables::FIRST;
+  const int *ctype_toupper = LIBC_NAMESPACE::GLIBC_CTYPE_TABLES.upper -
+                             LIBC_NAMESPACE::GlibcCtypeTables::FIRST;
 };
 
 namespace LIBC_NAMESPACE_DECL {
