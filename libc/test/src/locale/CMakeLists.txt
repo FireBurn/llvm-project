@@ -14,6 +14,17 @@ add_libc_test(
 )
 
 add_libc_test(
+  glibc_ctype_test
+  SUITE
+    libc-locale-tests
+  SRCS
+    glibc_ctype_test.cpp
+  DEPENDS
+    libc.hdr.locale_macros
+    libc.src.locale.newlocale
+)
+
+add_libc_test(
   locale_test
   SUITE
     libc-locale-tests

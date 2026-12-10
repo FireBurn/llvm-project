@@ -8,6 +8,16 @@ add_header_library(
     libc.src.__support.macros.config
 )
 
+add_header_library(
+  glibc_ctype_tables
+  HDRS
+    glibc_ctype_tables.h
+  DEPENDS
+    libc.src.__support.ctype_utils
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
 add_object_library(
   locale
   SRCS
@@ -24,6 +34,7 @@ add_object_library(
     libc.src.__support.macros.config
     libc.src.stdlib.environ_internal
     libc.src.stdlib.mb_cur_max
+    .glibc_ctype_tables
     .locale_data
 )
 
@@ -50,8 +61,8 @@ add_entrypoint_object(
   DEPENDS
     .localeconv_impl
     libc.include.locale
-  CXX_STANDARD
-    20 # For designated initializers
+    libc.src.__support.common
+    libc.src.__support.macros.config
 )
 
 add_entrypoint_object(
