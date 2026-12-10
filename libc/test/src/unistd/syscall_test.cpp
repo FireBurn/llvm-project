@@ -11,6 +11,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
+#include "src/__support/macros/properties/architectures.h"
 #include "src/unistd/getpid.h"
 #include "src/unistd/syscall.h"
 #include "test/UnitTest/ErrnoCheckingTest.h"
@@ -22,6 +23,11 @@
 #include "hdr/sys_stat_macros.h" // For S_* flags.
 #include <sys/syscall.h>         // For syscall numbers.
 #include <unistd.h>
+
+#ifdef LIBC_TARGET_ARCH_IS_X86_64
+#include <asm/prctl.h>
+#include <stdint.h>
+#endif
 
 using LIBC_NAMESPACE::testing::ErrnoSetterMatcher::Fails;
 using LlvmLibcSyscallTest = LIBC_NAMESPACE::testing::ErrnoCheckingTest;
@@ -35,6 +41,25 @@ TEST_F(LlvmLibcSyscallTest, GetPid) {
             static_cast<long>(LIBC_NAMESPACE::getpid()));
   ASSERT_ERRNO_SUCCESS();
 }
+
+#ifdef LIBC_TARGET_ARCH_IS_X86_64
+// A caller may move the thread pointer to a thread area with another stack
+// canary, as Wine does, so syscall must not compare canaries across the call.
+TEST_F(LlvmLibcSyscallTest, SetThreadPointer) {
+  uintptr_t old_fs = 0;
+  ASSERT_EQ(LIBC_NAMESPACE::syscall(SYS_arch_prctl, ARCH_GET_FS, &old_fs), 0L);
+
+  alignas(64) static uintptr_t area[16];
+  area[0] = reinterpret_cast<uintptr_t>(area);
+  area[5] = ~reinterpret_cast<uintptr_t *>(old_fs)[5]; // %fs:0x28
+
+  // Nothing that uses TLS may run until the old thread pointer is back.
+  long set = LIBC_NAMESPACE::syscall(SYS_arch_prctl, ARCH_SET_FS, area);
+  long restore = LIBC_NAMESPACE::syscall(SYS_arch_prctl, ARCH_SET_FS, old_fs);
+  ASSERT_EQ(set, 0L);
+  ASSERT_EQ(restore, 0L);
+}
+#endif
 
 TEST_F(LlvmLibcSyscallTest, InvalidSyscallNumber) {
   // Use an out-of-range positive syscall number below 0x0f0000
