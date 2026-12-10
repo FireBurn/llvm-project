@@ -20,6 +20,7 @@ libc_support_library(
     srcs = ["locale.cpp"],
     hdrs = ["locale.h"],
     deps = [
+        ":glibc_ctype_tables",
         ":locale_data",
         "//libc/config:app_h",
         "//libc/hdr:locale_macros",
@@ -104,6 +105,16 @@ libc_support_library(
     hdrs = ["locale_data.h"],
     deps = [
         "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
+    name = "glibc_ctype_tables",
+    hdrs = ["glibc_ctype_tables.h"],
+    deps = [
+        "//libc/src/__support:ctype_utils",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
     ],
