@@ -487,6 +487,7 @@ libc_test(
         "//libc/hdr:errno_macros",
         "//libc/hdr:fcntl_macros",
         "//libc/hdr:sys_stat_macros",
+        "//libc/src/__support/macros/properties:architectures",
         "//libc/src/unistd:__llvm_libc_syscall",
         "//libc/src/unistd:getpid",
     ],
