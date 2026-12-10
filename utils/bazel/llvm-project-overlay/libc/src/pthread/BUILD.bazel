@@ -24,6 +24,7 @@ libc_support_library(
         "//libc/hdr:sched_macros",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:stack_size",
         "//libc/src/__support/threads:thread",
         "//libc/src/__support/threads:thread_headers",
     ],
