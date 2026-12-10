@@ -40,7 +40,10 @@ LIBC_NO_SANITIZE_OOB_ACCESS LIBC_INLINE long next_syscall_arg(va_list *vlist) {
 
 } // namespace
 
-LLVM_LIBC_FUNCTION(long, syscall, (long number, ...)) {
+// No stack protector: the caller may use this to move the thread pointer, and
+// with it the canary.
+[[gnu::no_stack_protector]] LLVM_LIBC_FUNCTION(long, syscall,
+                                               (long number, ...)) {
   va_list vlist;
   va_start(vlist, number);
 
