@@ -68,6 +68,13 @@ target_link_options(libc-test-dl-packed PRIVATE -nostdlib
   -Wl,--pack-dyn-relocs=android+relr -Wl,--use-android-relr-tags
   -Wl,--unresolved-symbols=ignore-all)
 
+# Only a DT_HASH table, which is all some vendor builds carry.
+add_library(libc-test-dl-sysv SHARED dl_sysv_object.cpp)
+target_compile_options(libc-test-dl-sysv PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-sysv PRIVATE -nostdlib
+  -Wl,--hash-style=sysv)
+
 # B needs A. The programs below load A before B, which a walk of the load
 # order backwards would initialise the wrong way round.
 add_library(libc-test-dl-order-a SHARED dl_order_a.cpp)
@@ -380,6 +387,17 @@ add_libc_dynamic_test(
     -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-packed>
   DEPENDS
     libc-test-dl-packed
+)
+
+add_libc_dynamic_test(
+  sysv_hash_test
+  SRCS
+    sysv_hash_test.cpp
+  LINK_OPTIONS
+    $<TARGET_FILE:libc-test-dl-sysv>
+    -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-sysv>
+  DEPENDS
+    libc-test-dl-sysv
 )
 
 add_libc_dynamic_test(
