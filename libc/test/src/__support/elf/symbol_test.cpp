@@ -15,6 +15,7 @@
 #include "test/UnitTest/Test.h"
 
 using LIBC_NAMESPACE::elf::GnuSymbolTable;
+using LIBC_NAMESPACE::elf::sysv_hash;
 
 namespace {
 
@@ -201,4 +202,84 @@ TEST(LlvmLibcElfSymbolTest, RequestedVersionIsHonoured) {
   const ElfW(Sym) *other = table.lookup("snd_rate", "OTHER_9");
   ASSERT_TRUE(other != nullptr);
   EXPECT_EQ(other->st_value, ElfW(Addr)(0x2000));
+}
+
+namespace {
+
+// A DT_HASH section over a symbol table of five definitions and one undefined
+// reference to "free", which a DT_HASH lists and a GNU hash table does not.
+// Symbols: 1 strlen, 2 printf, 3 malloc, 4 free (undefined), 5 free, 6 fopen.
+//
+// Buckets are by hash modulo 3: strlen and both frees in 1, printf, malloc and
+// fopen in 2. A chain links each symbol to the next one in its bucket, and the
+// undefined free comes before the definition.
+struct SysvTable {
+  uint32_t nbucket = 3;
+  uint32_t nchain = 7;
+  uint32_t buckets[3] = {0, 1, 2};
+  uint32_t chain[7] = {0, 4, 3, 6, 5, 0, 0};
+};
+
+const SysvTable SYSV;
+
+const char SYSVSTRTAB[] = "\0strlen\0printf\0malloc\0free\0fopen";
+
+ElfW(Sym) make_undef(uint32_t name_offset) {
+  ElfW(Sym) s = make_sym(name_offset, 0);
+  s.st_shndx = SHN_UNDEF;
+  return s;
+}
+
+const ElfW(Sym) SYSVSYMTAB[] = {
+    make_sym(0, 0),       make_sym(1, 0x1000), make_sym(8, 0x2000),
+    make_sym(15, 0x3000), make_undef(22),      make_sym(22, 0x4000),
+    make_sym(27, 0x5000),
+};
+
+GnuSymbolTable sysv_table() {
+  return GnuSymbolTable::from_sysv_hash(&SYSV, SYSVSYMTAB, SYSVSTRTAB);
+}
+
+} // anonymous namespace
+
+TEST(LlvmLibcElfSymbolTest, SysvHashFindsEverySymbol) {
+  GnuSymbolTable t = sysv_table();
+  ASSERT_FALSE(t.empty());
+  EXPECT_EQ(t.count(), 7u);
+  ASSERT_TRUE(t.lookup("strlen") != nullptr);
+  EXPECT_EQ(t.lookup("strlen")->st_value, ElfW(Addr)(0x1000));
+  ASSERT_TRUE(t.lookup("printf") != nullptr);
+  EXPECT_EQ(t.lookup("printf")->st_value, ElfW(Addr)(0x2000));
+  ASSERT_TRUE(t.lookup("malloc") != nullptr);
+  EXPECT_EQ(t.lookup("malloc")->st_value, ElfW(Addr)(0x3000));
+  ASSERT_TRUE(t.lookup("fopen") != nullptr);
+  EXPECT_EQ(t.lookup("fopen")->st_value, ElfW(Addr)(0x5000));
+}
+
+TEST(LlvmLibcElfSymbolTest, SysvHashSkipsUndefinedReferences) {
+  GnuSymbolTable t = sysv_table();
+  const ElfW(Sym) *sym = t.lookup("free");
+  ASSERT_TRUE(sym != nullptr);
+  EXPECT_EQ(sym->st_value, ElfW(Addr)(0x4000));
+}
+
+TEST(LlvmLibcElfSymbolTest, SysvHashMissingNamesReturnNull) {
+  GnuSymbolTable t = sysv_table();
+  EXPECT_EQ(t.lookup("calloc"), static_cast<const ElfW(Sym) *>(nullptr));
+  EXPECT_EQ(t.lookup("print"), static_cast<const ElfW(Sym) *>(nullptr));
+  EXPECT_EQ(t.lookup(""), static_cast<const ElfW(Sym) *>(nullptr));
+}
+
+TEST(LlvmLibcElfSymbolTest, SysvHashWithoutTableIsEmpty) {
+  GnuSymbolTable t =
+      GnuSymbolTable::from_sysv_hash(nullptr, SYSVSYMTAB, SYSVSTRTAB);
+  EXPECT_TRUE(t.empty());
+  EXPECT_EQ(t.lookup("strlen"), static_cast<const ElfW(Sym) *>(nullptr));
+}
+
+TEST(LlvmLibcElfSymbolTest, SysvHashAgreesWithTheHashFunction) {
+  // The table above is laid out by hand from these values.
+  EXPECT_EQ(sysv_hash("strlen"), 0x7ab92beu);
+  EXPECT_EQ(sysv_hash("free"), 0x6d8b5u);
+  EXPECT_EQ(sysv_hash("fopen") % 3, 2u);
 }
