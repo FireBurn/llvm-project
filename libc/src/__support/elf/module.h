@@ -112,7 +112,8 @@ public:
 
   LIBC_INLINE GnuSymbolTable symbols() const {
     auto hash = dynamic_.address(DT_GNU_HASH);
-    if (!hash)
+    auto sysv = dynamic_.address(DT_HASH);
+    if (!hash && !sysv)
       return GnuSymbolTable();
     const uint16_t *versym = nullptr;
     if (auto addr = dynamic_.address(DT_VERSYM))
@@ -120,6 +121,10 @@ public:
     const ElfW(Verdef) *verdef = nullptr;
     if (auto addr = dynamic_.address(DT_VERDEF))
       verdef = reinterpret_cast<const ElfW(Verdef) *>(*addr);
+    if (!hash)
+      return GnuSymbolTable::from_sysv_hash(
+          reinterpret_cast<const void *>(*sysv), symtab(), strtab(), versym,
+          verdef);
     return GnuSymbolTable(reinterpret_cast<const void *>(*hash), symtab(),
                           strtab(), versym, verdef);
   }

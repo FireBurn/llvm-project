@@ -39,11 +39,15 @@ struct GnuHashHeader {
   uint32_t bloom_shift;
 };
 
-// Looks names up in one module's .dynsym using its DT_GNU_HASH table.
+// Looks names up in one module's .dynsym using its DT_GNU_HASH table, or its
+// DT_HASH table when that is all it has. Prebuilt libraries made with
+// --hash-style=sysv, as some vendor builds of the JDK are, carry only the
+// latter.
 //
-// The Bloom filter is checked first. It can only give a false positive, never
-// a false negative, so a miss there is conclusive and skips the chain walk
-// entirely. That is the whole reason GNU hash is faster than DT_HASH.
+// With a GNU hash the Bloom filter is checked first. It can only give a false
+// positive, never a false negative, so a miss there is conclusive and skips the
+// chain walk entirely. That is the whole reason GNU hash is faster than
+// DT_HASH.
 class GnuSymbolTable {
 public:
   LIBC_INLINE constexpr GnuSymbolTable() = default;
@@ -60,7 +64,26 @@ public:
     chain_ = buckets_ + header_->nbuckets;
   }
 
-  LIBC_INLINE constexpr bool empty() const { return header_ == nullptr; }
+  // A table over a DT_HASH section: nbucket and nchain, then the buckets and
+  // the chains, all 32 bits wide.
+  LIBC_INLINE static GnuSymbolTable
+  from_sysv_hash(const void *hash_table, const ElfW(Sym) * symtab,
+                 const char *strtab, const uint16_t *versym = nullptr,
+                 const ElfW(Verdef) *verdef = nullptr) {
+    GnuSymbolTable table(nullptr, symtab, strtab, versym, verdef);
+    if (hash_table == nullptr)
+      return table;
+    const auto *words = static_cast<const uint32_t *>(hash_table);
+    table.sysv_nbuckets_ = words[0];
+    table.sysv_nchain_ = words[1];
+    table.buckets_ = words + 2;
+    table.chain_ = table.buckets_ + words[0];
+    return table;
+  }
+
+  LIBC_INLINE constexpr bool empty() const {
+    return header_ == nullptr && buckets_ == nullptr;
+  }
 
   // Returns the matching symbol, or nullptr. Defined only for names this
   // module actually exports; callers walk modules in search order themselves.
@@ -79,9 +102,11 @@ public:
   //
   // `exact` is for a request which asks for that version and nothing else, as
   // dlvsym does. Then a definition under another version does not stand in.
-  LIBC_INLINE const ElfW(Sym) *
-      lookup(const char *name, const char *version = nullptr,
-             bool exact = false) const {
+  LIBC_INLINE const ElfW(Sym) * lookup(const char *name,
+                                       const char *version = nullptr,
+                                       bool exact = false) const {
+    if (buckets_ != nullptr && header_ == nullptr)
+      return lookup_sysv(name, version, exact);
     if (header_ == nullptr || header_->nbuckets == 0)
       return nullptr;
 
@@ -93,32 +118,16 @@ public:
     if (index < header_->symoffset)
       return nullptr;
 
-    const ElfW(Sym) *hidden = nullptr;
-    const ElfW(Sym) *fallback = nullptr;
+    Candidates found;
     for (;; ++index) {
       const uint32_t entry = chain_[index - header_->symoffset];
       // The low bit is the end-of-chain marker, so it is masked out of the
       // comparison rather than being part of the hash.
-      if ((entry | 1) == (hash | 1) && matches(index, name)) {
-        if (version != nullptr && versym_ != nullptr && verdef_ != nullptr &&
-            version_is(versym_[index] & ~VERSYM_HIDDEN, version))
-          return &symtab_[index];
-        const bool versioned =
-            version != nullptr && versym_ != nullptr && verdef_ != nullptr;
-        // Another version stands in only for a reference that can take one.
-        if (!(exact && versioned)) {
-          if (versym_ == nullptr || (versym_[index] & VERSYM_HIDDEN) == 0) {
-            if (!versioned)
-              return &symtab_[index];
-            if (fallback == nullptr)
-              fallback = &symtab_[index];
-          } else if (hidden == nullptr) {
-            hidden = &symtab_[index];
-          }
-        }
-      }
+      if ((entry | 1) == (hash | 1) && matches(index, name))
+        if (const ElfW(Sym) *symbol = consider(index, version, exact, found))
+          return symbol;
       if (entry & 1)
-        return fallback != nullptr ? fallback : hidden;
+        return found.fallback != nullptr ? found.fallback : found.hidden;
     }
   }
 
@@ -128,7 +137,7 @@ public:
   // index there is.
   LIBC_INLINE uint32_t count() const {
     if (header_ == nullptr)
-      return 0;
+      return buckets_ != nullptr ? sysv_nchain_ : 0;
     uint32_t last = header_->symoffset;
     for (uint32_t i = 0; i < header_->nbuckets; ++i)
       if (buckets_[i] > last)
@@ -152,6 +161,51 @@ public:
   }
 
 private:
+  struct Candidates {
+    const ElfW(Sym) *hidden = nullptr;
+    const ElfW(Sym) *fallback = nullptr;
+  };
+
+  // Weighs one symbol whose name matched. Returns it when it is the answer,
+  // and otherwise notes it in `found` as something to fall back on.
+  LIBC_INLINE const ElfW(Sym) * consider(uint32_t index, const char *version,
+                                         bool exact, Candidates &found) const {
+    if (version != nullptr && versym_ != nullptr && verdef_ != nullptr &&
+        version_is(versym_[index] & ~VERSYM_HIDDEN, version))
+      return &symtab_[index];
+    const bool versioned =
+        version != nullptr && versym_ != nullptr && verdef_ != nullptr;
+    // Another version stands in only for a reference that can take one.
+    if (!(exact && versioned)) {
+      if (versym_ == nullptr || (versym_[index] & VERSYM_HIDDEN) == 0) {
+        if (!versioned)
+          return &symtab_[index];
+        if (found.fallback == nullptr)
+          found.fallback = &symtab_[index];
+      } else if (found.hidden == nullptr) {
+        found.hidden = &symtab_[index];
+      }
+    }
+    return nullptr;
+  }
+
+  // The DT_HASH walk. Unlike a GNU hash table, this one lists every symbol,
+  // the undefined references among them, and those are not definitions.
+  LIBC_INLINE const ElfW(Sym) *
+      lookup_sysv(const char *name, const char *version, bool exact) const {
+    if (sysv_nbuckets_ == 0)
+      return nullptr;
+    Candidates found;
+    for (uint32_t index = buckets_[sysv_hash(name) % sysv_nbuckets_];
+         index != STN_UNDEF && index < sysv_nchain_; index = chain_[index]) {
+      if (symtab_[index].st_shndx == SHN_UNDEF || !matches(index, name))
+        continue;
+      if (const ElfW(Sym) *symbol = consider(index, version, exact, found))
+        return symbol;
+    }
+    return found.fallback != nullptr ? found.fallback : found.hidden;
+  }
+
   // Whether version number `ndx` of this module is the one called `version`.
   LIBC_INLINE bool version_is(uint16_t ndx, const char *version) const {
     if (ndx < 2)
@@ -198,6 +252,9 @@ private:
   const ElfW(Addr) *bloom_ = nullptr;
   const uint32_t *buckets_ = nullptr;
   const uint32_t *chain_ = nullptr;
+  // Set instead of header_ and bloom_ when the module has only DT_HASH.
+  uint32_t sysv_nbuckets_ = 0;
+  uint32_t sysv_nchain_ = 0;
   const ElfW(Sym) *symtab_ = nullptr;
   const char *strtab_ = nullptr;
   const uint16_t *versym_ = nullptr;
