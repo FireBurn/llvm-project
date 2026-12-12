@@ -9,6 +9,10 @@
 #ifndef LLVM_LIBC_TYPES_NFDS_T_H
 #define LLVM_LIBC_TYPES_NFDS_T_H
 
+#ifdef __ANDROID__
+typedef unsigned int nfds_t; // bionic's width, which its binaries pass
+#else
 typedef unsigned long nfds_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_NFDS_T_H

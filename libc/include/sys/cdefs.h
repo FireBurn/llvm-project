@@ -46,7 +46,14 @@
 #define __PMT(args) args
 #endif
 #ifndef __CONCAT
+#ifdef __ANDROID__
+// bionic's expands its arguments before joining them.
+#define __CONCAT1(x, y) x##y
+#define __CONCAT(x, y) __CONCAT1(x, y)
+#define ___STRING(x) __STRING(x)
+#else
 #define __CONCAT(x, y) x##y
+#endif
 #endif
 #ifndef __STRING
 #define __STRING(x) #x
@@ -125,14 +132,19 @@
 #endif
 
 #ifndef __always_inline
+#ifdef __ANDROID__
+// bionic's is the attribute alone, and Android sources write "inline" too.
+#define __always_inline __attribute__((__always_inline__))
+#else
 #define __always_inline __inline __attribute__((__always_inline__))
+#endif
 #endif
 #ifndef __extern_inline
 #define __extern_inline extern __inline __attribute__((__gnu_inline__))
 #endif
 #ifndef __extern_always_inline
 #define __extern_always_inline                                                 \
-  extern __always_inline __attribute__((__gnu_inline__))
+  extern __inline __attribute__((__always_inline__, __gnu_inline__))
 #endif
 #ifndef __fortify_function
 #define __fortify_function __extern_always_inline __attribute_artificial__
@@ -154,29 +166,7 @@
 #define __BIONIC__ 1
 #endif
 
-// Android headers mark each declaration with the API level that introduced it.
-// Everything here exists at every level, so the marks have no effect.
-#ifndef __BIONIC_AVAILABILITY
-#define __BIONIC_AVAILABILITY(__what, ...)
-#endif
-#ifndef __BIONIC_AVAILABILITY_GUARD
-#define __BIONIC_AVAILABILITY_GUARD(api_level) 1
-#endif
-#ifndef __INTRODUCED_IN
-#define __INTRODUCED_IN(api_level)
-#endif
-#ifndef __DEPRECATED_IN
-#define __DEPRECATED_IN(api_level, msg)
-#endif
-#ifndef __REMOVED_IN
-#define __REMOVED_IN(api_level, msg)
-#endif
-#ifndef __INTRODUCED_IN_32
-#define __INTRODUCED_IN_32(api_level)
-#endif
-#ifndef __INTRODUCED_IN_64
-#define __INTRODUCED_IN_64(api_level)
-#endif
+#include "../llvm-libc-macros/android-versioning-macros.h"
 
 // bionic's names for giving a declaration another symbol, which the NDK
 // headers use for the calls that take an off_t. Every off_t is 64 bits wide
@@ -188,19 +178,10 @@
 #define __RENAME_IF_FILE_OFFSET64(func)
 #endif
 
-// Android code expects the API level macros from any header, and the kernel's
-// fixed width types, off64_t and the fcntl constants that bionic's
-// <sys/types.h>, <sys/socket.h> and <unistd.h> bring with them.
+// Android code expects the API level macros from any header.
+#ifndef __ASSEMBLER__
 #include <android/api-level.h>
-#include <linux/posix_types.h>
-// bionic's <time.h> brings in struct __kernel_timespec, which liburing and
-// other users of the kernel's time interfaces expect.
-#include <linux/time_types.h>
-#include <linux/types.h>
-#include "../llvm-libc-macros/fcntl-macros.h"
-// bionic's <sys/time.h> brings in the CLOCK_* ids through <linux/time.h>.
-#include "../llvm-libc-macros/time-macros.h"
-#include "../llvm-libc-types/off64_t.h"
+#endif
 
 // bionic's <sys/cdefs.h> defines this for the code written against it.
 #ifndef __unused
@@ -263,6 +244,14 @@
 #endif
 #ifndef __predict_false
 #define __predict_false(exp) __builtin_expect((exp) != 0, 0)
+#endif
+
+// The strings BSD sources carry about themselves, which are not wanted.
+#ifndef __RCSID
+#define __IDSTRING(_prefix, _s)
+#define __COPYRIGHT(_s)
+#define __FBSDID(_s)
+#define __RCSID(_s)
 #endif
 
 // Android's own headers mark what the library keeps to itself with this.
