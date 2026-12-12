@@ -32,6 +32,7 @@ types:
   - type_name: lldiv_t
   - type_name: locale_t
   - type_name: rsize_t
+  - type_name: struct_random_data
   - type_name: size_t
   - type_name: wchar_t
 enums: []
@@ -320,6 +321,36 @@ functions:
     return_type: char *
     arguments:
       - type: char *
+  - name: random_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct random_data *__restrict
+      - type: int32_t *__restrict
+  - name: srandom_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: unsigned int
+      - type: struct random_data *
+  - name: initstate_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: unsigned int
+      - type: char *__restrict
+      - type: size_t
+      - type: struct random_data *__restrict
+  - name: setstate_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: char *__restrict
+      - type: struct random_data *__restrict
   - name: mktemp
     standards:
       - gnu

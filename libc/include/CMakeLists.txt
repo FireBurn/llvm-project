@@ -745,6 +745,7 @@ add_header_macro(
     .llvm-libc-types.locale_t
     .llvm-libc-types.rsize_t
     .llvm-libc-types.size_t
+    .llvm-libc-types.struct_random_data
     .llvm-libc-types.wchar_t
     .llvm_libc_common_h
     .llvm-libc-macros.lfs64_macros
