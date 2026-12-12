@@ -77,6 +77,7 @@ libc_function(
     srcs = ["pthread_barrierattr_init.cpp"],
     hdrs = ["pthread_barrierattr_init.h"],
     deps = [
+        "//libc/src/__support/threads:pthread_attr_bits",
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",
     ],
@@ -97,6 +98,7 @@ libc_function(
     srcs = ["pthread_barrierattr_getpshared.cpp"],
     hdrs = ["pthread_barrierattr_getpshared.h"],
     deps = [
+        "//libc/src/__support/threads:pthread_attr_bits",
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",
     ],
@@ -107,6 +109,7 @@ libc_function(
     srcs = ["pthread_barrierattr_setpshared.cpp"],
     hdrs = ["pthread_barrierattr_setpshared.h"],
     deps = [
+        "//libc/src/__support/threads:pthread_attr_bits",
         "//libc/hdr:errno_macros",
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",
@@ -722,6 +725,7 @@ libc_function(
     srcs = ["__pthread_cleanup_pop.cpp"],
     hdrs = ["__pthread_cleanup_pop.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr/types:struct___pthread_cleanup_frame",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/threads:thread",
@@ -797,6 +801,7 @@ libc_function(
     srcs = ["pthread_rwlock_init.cpp"],
     hdrs = ["pthread_rwlock_init.h"],
     deps = [
+        "//libc/src/__support/threads:pthread_attr_bits",
         "//libc/src/__support:common",
         "//libc/src/__support:libc_assert",
         "//libc/src/__support/CPP:new",
