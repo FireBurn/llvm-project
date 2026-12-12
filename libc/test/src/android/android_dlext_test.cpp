@@ -23,6 +23,7 @@
 #include "src/android/android_set_16kb_appcompat_mode.h"
 #include "src/android/android_update_LD_LIBRARY_PATH.h"
 #include "src/dlfcn/dlerror.h"
+#include "src/dlfcn/namespace_types.h"
 #include "src/stdlib/getenv.h"
 #include "test/UnitTest/Test.h"
 
