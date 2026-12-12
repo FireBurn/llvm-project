@@ -14,6 +14,7 @@
 
 #include "check.h"
 
+#include "src/dlfcn/namespace_types.h"
 #include <android/dlext.h>
 #include <dlfcn.h>
 

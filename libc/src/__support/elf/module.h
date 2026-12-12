@@ -391,6 +391,14 @@ LIBC_INLINE void init_order(const Module *modules, size_t first, size_t count,
                                  emitted);
 }
 
+// Whether an entry of an initialiser or finaliser array is a function. Zero
+// and all ones are markers: toolchains which delimit the arrays with them, as
+// Android's does, rely on both being passed over.
+LIBC_INLINE bool is_structor(const void *entry) {
+  return entry != nullptr &&
+         reinterpret_cast<uintptr_t>(entry) != ~uintptr_t(0);
+}
+
 // Runs a module's DT_INIT, the single initialiser that came before
 // DT_INIT_ARRAY. It runs first, as it does with glibc.
 LIBC_INLINE void run_init_function(const Module &module) {
@@ -406,7 +414,7 @@ LIBC_INLINE void run_fini_array(const Module &module) {
   if (array && size) {
     auto **functions = reinterpret_cast<void (**)()>(*array);
     for (size_t i = *size / sizeof(void *); i > 0; --i)
-      if (functions[i - 1] != nullptr)
+      if (is_structor(reinterpret_cast<void *>(functions[i - 1])))
         functions[i - 1]();
   }
   if (auto fini = module.dynamic().address(DT_FINI))
