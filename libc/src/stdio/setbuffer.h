@@ -17,10 +17,15 @@
 #include "hdr/types/FILE.h"
 #include "hdr/types/size_t.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+void setbuffer(::FILE *stream, char *buf, int size);
+#else
 void setbuffer(::FILE *stream, char *buf, size_t size);
+#endif
 
 } // namespace LIBC_NAMESPACE_DECL
 

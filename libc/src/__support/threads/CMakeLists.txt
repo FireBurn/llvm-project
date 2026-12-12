@@ -63,6 +63,18 @@ add_header_library(
     libc.hdr.types.timer_t
 )
 
+add_header_library(
+  pthread_attr_bits
+  HDRS
+    pthread_attr_bits.h
+  DEPENDS
+    libc.hdr.types.pthread_barrierattr_t
+    libc.hdr.types.pthread_rwlockattr_t
+    libc.include.pthread
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${LIBC_TARGET_OS})
   add_subdirectory(${LIBC_TARGET_OS})
 endif()

@@ -50,9 +50,15 @@ struct stat {
   dev_t st_rdev;
   unsigned long __pad1;
   off_t st_size;
+#ifdef __ANDROID__
+  int st_blksize; // narrower than bionic's blksize_t, as its struct has it
+  int __pad2;
+  long st_blocks;
+#else
   blksize_t st_blksize;
   int __pad2;
   blkcnt_t st_blocks;
+#endif
   struct timespec st_atim;
   struct timespec st_mtim;
   struct timespec st_ctim;

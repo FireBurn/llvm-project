@@ -1,4 +1,10 @@
 header: resolv.h
+android_includes:
+  - netinet/in.h
+  - stdio.h
+  - sys/param.h
+  - sys/socket.h
+  - sys/types.h
 header_template: resolv.h.def
 standards:
   - bsd

@@ -1,4 +1,6 @@
 header: netinet/ip.h
+android_includes:
+  - netinet/in_systm.h
 standards:
   - bsd
 public_includes:

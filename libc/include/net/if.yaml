@@ -1,4 +1,6 @@
 header: net/if.h
+android_includes:
+  - linux/if.h
 public_includes:
   # glibc's <net/if.h> pulls in <sys/socket.h> and callers use AF_INET and
   # SOCK_DGRAM on the strength of it.

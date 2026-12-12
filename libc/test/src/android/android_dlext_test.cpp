@@ -23,6 +23,7 @@
 #include "src/android/android_set_16kb_appcompat_mode.h"
 #include "src/android/android_update_LD_LIBRARY_PATH.h"
 #include "src/dlfcn/dlerror.h"
+#include "src/dlfcn/namespace_types.h"
 #include "src/stdlib/getenv.h"
 #include "test/UnitTest/Test.h"
 
@@ -73,7 +74,7 @@ TEST(LlvmLibcAndroidDlextTest, TheDefaultNamespaceIsExported) {
 TEST(LlvmLibcAndroidDlextTest, CreatedNamespacesAreNotExported) {
   struct android_namespace_t *ns = LIBC_NAMESPACE::android_create_namespace(
       "test_private", "/lib", nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   ASSERT_TRUE(ns != nullptr);
   EXPECT_TRUE(LIBC_NAMESPACE::android_get_exported_namespace("test_private") ==
               nullptr);

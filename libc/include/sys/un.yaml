@@ -1,4 +1,6 @@
 header: sys/un.h
+android_includes:
+  - string.h
 standards:
   - posix
 macros:

@@ -9,6 +9,10 @@
 #ifndef LLVM_LIBC_TYPES_PTHREAD_KEY_T_H
 #define LLVM_LIBC_TYPES_PTHREAD_KEY_T_H
 
+#ifdef __ANDROID__
+typedef int pthread_key_t; // bionic's
+#else
 typedef unsigned int pthread_key_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_KEY_T_H

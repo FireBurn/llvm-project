@@ -1,4 +1,7 @@
 header: sys/pidfd.h
+android_includes:
+  - limits.h
+  - sys/types.h
 standards:
   - linux
 macros:

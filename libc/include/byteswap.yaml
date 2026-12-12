@@ -1,4 +1,5 @@
 header: byteswap.h
+header_template: byteswap.h.def
 standards:
   - linux
 macros:

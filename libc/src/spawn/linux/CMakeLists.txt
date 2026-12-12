@@ -49,5 +49,7 @@ add_entrypoint_object(
     libc.src.__support.str_to_integer
     libc.src.errno.errno
     libc.src.signal.linux.signal_utils
+    libc.src.spawn.file_actions
+    libc.src.spawn.spawn_object
     libc.src.unistd.linux.exec_utils
 )

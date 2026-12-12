@@ -9,6 +9,10 @@
 #ifndef LLVM_LIBC_TYPES_BLKCNT_T_H
 #define LLVM_LIBC_TYPES_BLKCNT_T_H
 
+#ifdef __ANDROID__
+typedef __UINTPTR_TYPE__ blkcnt_t; // bionic's
+#else
 typedef __INTPTR_TYPE__ blkcnt_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_BLKCNT_T_H

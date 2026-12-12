@@ -40,6 +40,7 @@
 #include "src/__support/str_to_integer.h"
 #include "src/spawn/file_actions.h"
 #include "src/spawn/posix_spawnp.h"
+#include "src/spawn/spawn_object.h"
 #include "src/unistd/linux/exec_utils.h"
 
 #include "hdr/errno_macros.h"
@@ -53,7 +54,6 @@
 #include "hdr/types/struct_dirent.h"
 #include "hdr/unistd_macros.h"
 #include "src/signal/linux/signal_utils.h"
-#include "src/signal/sigismember.h"
 #include <spawn.h>
 #include <sys/syscall.h> // For syscall numbers.
 
@@ -145,9 +145,9 @@ ErrorOr<int> close_listed_on_exec() {
 // by the exec except for what the exec keeps: the ids, the process group,
 // the session, the signal dispositions and mask, and the scheduling.
 void apply_attributes(const posix_spawnattr_t *attr) {
-  if (attr == nullptr || attr->__flags == 0)
+  if (attr == nullptr || internal::spawn_object(attr)->__flags == 0)
     return;
-  const short flags = attr->__flags;
+  const short flags = internal::spawn_object(attr)->__flags;
 
   // Before anything that opens or duplicates a descriptor, so that only the
   // descriptors the file actions arrange stay open across the exec.
@@ -168,7 +168,8 @@ void apply_attributes(const posix_spawnattr_t *attr) {
   }
 
   if (flags & POSIX_SPAWN_SETPGROUP) {
-    ErrorOr<int> result = linux_syscalls::setpgid(0, attr->__pgroup);
+    ErrorOr<int> result =
+        linux_syscalls::setpgid(0, internal::spawn_object(attr)->__pgroup);
     if (!result)
       exit(result.error());
   }
@@ -190,7 +191,8 @@ void apply_attributes(const posix_spawnattr_t *attr) {
     // ignored is, so the ones named here are put back to the default.
     KernelSigaction action{}; // All zero is SIG_DFL.
     for (int sig = 1; sig < NSIG; ++sig) {
-      if (!LIBC_NAMESPACE::sigismember(&attr->__sigdefault, sig))
+      if (signals::is_member(internal::spawn_object(attr)->__sigdefault, sig)
+              .value() == 0)
         continue;
       linux_syscalls::rt_sigaction(sig, &action, nullptr);
     }
@@ -198,12 +200,13 @@ void apply_attributes(const posix_spawnattr_t *attr) {
 
   if (flags & POSIX_SPAWN_SETSCHEDULER) {
     ErrorOr<int> result = linux_syscalls::sched_setscheduler(
-        0, attr->__policy, &attr->__schedparam);
+        0, internal::spawn_object(attr)->__policy,
+        &internal::spawn_object(attr)->__schedparam);
     if (!result)
       exit(result.error());
   } else if (flags & POSIX_SPAWN_SETSCHEDPARAM) {
-    ErrorOr<int> result =
-        linux_syscalls::sched_setparam(0, &attr->__schedparam);
+    ErrorOr<int> result = linux_syscalls::sched_setparam(
+        0, &internal::spawn_object(attr)->__schedparam);
     if (!result)
       exit(result.error());
   }
@@ -211,8 +214,8 @@ void apply_attributes(const posix_spawnattr_t *attr) {
   // The mask goes last, so that anything above which needed a signal
   // through still had one.
   if (flags & POSIX_SPAWN_SETSIGMASK) {
-    ErrorOr<int> result =
-        linux_syscalls::rt_sigprocmask(SIG_SETMASK, &attr->__sigmask, nullptr);
+    ErrorOr<int> result = linux_syscalls::rt_sigprocmask(
+        SIG_SETMASK, &internal::spawn_object(attr)->__sigmask, nullptr);
     if (!result)
       exit(result.error());
   }
@@ -226,7 +229,8 @@ void child_process(const char *__restrict path,
   apply_attributes(attr);
 
   if (file_actions != nullptr) {
-    auto *act = reinterpret_cast<BaseSpawnFileAction *>(file_actions->__front);
+    auto *act = reinterpret_cast<BaseSpawnFileAction *>(
+        internal::spawn_object(file_actions)->__front);
     while (act != nullptr) {
       switch (act->type) {
       case BaseSpawnFileAction::OPEN: {

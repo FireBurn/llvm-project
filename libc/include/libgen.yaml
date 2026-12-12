@@ -1,20 +1,23 @@
 header: libgen.h
+android_includes:
+  - sys/types.h
+header_template: libgen.h.def
 standards:
   - posix
-macros:
-  - macro_name: basename
-    macro_value: __xpg_basename
+macros: []
 types: []
 enums: []
 objects: []
 functions:
   - name: dirname
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: char *
     arguments:
       - type: char *
   - name: __xpg_basename
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: char *

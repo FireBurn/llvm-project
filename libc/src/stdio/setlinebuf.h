@@ -16,10 +16,15 @@
 
 #include "hdr/types/FILE.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+int setlinebuf(::FILE *stream);
+#else
 void setlinebuf(::FILE *stream);
+#endif
 
 } // namespace LIBC_NAMESPACE_DECL
 

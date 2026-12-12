@@ -16,6 +16,11 @@
 
 #include "../llvm-libc-macros/stdint-macros.h"
 
+#ifdef __ANDROID__
+#include "Elf32_Word.h"
+typedef Elf32_Word Elf32_Relr; // as bionic has it
+#else
 typedef uint32_t Elf32_Relr;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF32_RELR_H

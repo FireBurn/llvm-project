@@ -20,7 +20,13 @@
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+// bionic's is given the frame, which is the one on top of the stack.
+LLVM_LIBC_FUNCTION(void, __pthread_cleanup_pop,
+                   (__pthread_cleanup_frame *, int execute)) {
+#else
 LLVM_LIBC_FUNCTION(void, __pthread_cleanup_pop, (int execute)) {
+#endif
   __pthread_cleanup_frame *frame = current_thread().attrib->cleanup_stack.pop();
   LIBC_ASSERT(frame);
 
