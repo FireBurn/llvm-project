@@ -1,4 +1,5 @@
 header: malloc.h
+header_template: malloc.h.def
 standards:
   - gnu
 merge_yaml_files:
@@ -89,6 +90,7 @@ functions:
     arguments:
       - type: size_t
   - name: malloc_usable_size
+    guard: "!__ANDROID__"
     standards:
       - gnu
     return_type: size_t

@@ -20,6 +20,13 @@
 #undef assert
 #ifdef NDEBUG
 #define assert(...) ((void)0)
+#elif defined(__ANDROID__)
+#ifdef __cplusplus
+extern "C"
+#endif
+_Noreturn void __assert2(const char *, int, const char *, const char *) __NOEXCEPT;
+#define assert(...)  \
+  ((__VA_ARGS__) ? ((void)0) : __assert2(__FILE__, __LINE__, __PRETTY_FUNCTION__, #__VA_ARGS__))
 #else
 #ifdef __cplusplus
 extern "C"

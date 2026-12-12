@@ -1,0 +1,33 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header malloc.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_MALLOC_H
+#define _LLVM_LIBC_MALLOC_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// bionic's brings these, and Android code gets snprintf through <stdlib.h>.
+#include <errno.h>
+#include <stdio.h>
+#endif
+
+#ifdef __ANDROID__
+__BEGIN_C_DECLS
+size_t malloc_usable_size(const void *) __NOEXCEPT; // bionic's takes const
+__END_C_DECLS
+#endif
+
+#endif // _LLVM_LIBC_MALLOC_H

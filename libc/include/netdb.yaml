@@ -1,4 +1,5 @@
 header: netdb.h
+header_template: netdb.h.def
 public_includes:
   # POSIX allows <netdb.h> to make the symbols of <netinet/in.h> visible.
   - netinet/in.h
@@ -223,6 +224,7 @@ functions:
       - type: struct hostent **
       - type: int *
   - name: getnameinfo
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: int

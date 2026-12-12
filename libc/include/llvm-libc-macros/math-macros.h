@@ -41,7 +41,11 @@
 #define INFINITY __builtin_inff()
 #define NAN __builtin_nanf("")
 
+#ifdef __ANDROID__ // bionic's value
+#define FP_ILOGB0 (-INT_MAX)
+#else
 #define FP_ILOGB0 (-INT_MAX - 1)
+#endif
 #define FP_LLOGB0 (-LONG_MAX - 1)
 
 // x86 gives the same value for NaN as for zero, which is what its FXTRACT
