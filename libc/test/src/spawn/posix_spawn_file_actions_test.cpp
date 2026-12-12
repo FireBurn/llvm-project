@@ -16,6 +16,7 @@
 #include "src/spawn/posix_spawn_file_actions_addopen.h"
 #include "src/spawn/posix_spawn_file_actions_destroy.h"
 #include "src/spawn/posix_spawn_file_actions_init.h"
+#include "src/spawn/spawn_object.h"
 #include "test/UnitTest/Test.h"
 
 #include <spawn.h>
@@ -24,12 +25,18 @@ TEST(LlvmLibcPosixSpawnFileActionsTest, AddActions) {
   posix_spawn_file_actions_t actions;
   ASSERT_EQ(LIBC_NAMESPACE::posix_spawn_file_actions_init(&actions), 0);
 
-  ASSERT_EQ(uintptr_t(actions.__front), uintptr_t(nullptr));
-  ASSERT_EQ(uintptr_t(actions.__back), uintptr_t(nullptr));
+  ASSERT_EQ(
+      uintptr_t(LIBC_NAMESPACE::internal::spawn_object(&actions)->__front),
+      uintptr_t(nullptr));
+  ASSERT_EQ(uintptr_t(LIBC_NAMESPACE::internal::spawn_object(&actions)->__back),
+            uintptr_t(nullptr));
 
   ASSERT_EQ(LIBC_NAMESPACE::posix_spawn_file_actions_addclose(&actions, 10), 0);
-  ASSERT_NE(uintptr_t(actions.__front), uintptr_t(nullptr));
-  ASSERT_NE(uintptr_t(actions.__back), uintptr_t(nullptr));
+  ASSERT_NE(
+      uintptr_t(LIBC_NAMESPACE::internal::spawn_object(&actions)->__front),
+      uintptr_t(nullptr));
+  ASSERT_NE(uintptr_t(LIBC_NAMESPACE::internal::spawn_object(&actions)->__back),
+            uintptr_t(nullptr));
 
   ASSERT_EQ(LIBC_NAMESPACE::posix_spawn_file_actions_adddup2(&actions, 11, 12),
             0);
@@ -41,7 +48,8 @@ TEST(LlvmLibcPosixSpawnFileActionsTest, AddActions) {
   path[0] = 'X';
 
   LIBC_NAMESPACE::BaseSpawnFileAction *act =
-      reinterpret_cast<LIBC_NAMESPACE::BaseSpawnFileAction *>(actions.__front);
+      reinterpret_cast<LIBC_NAMESPACE::BaseSpawnFileAction *>(
+          LIBC_NAMESPACE::internal::spawn_object(&actions)->__front);
   int action_count = 0;
   while (act != nullptr) {
     ++action_count;
@@ -117,8 +125,8 @@ TEST(LlvmLibcPosixSpawnFileActionsTest, ChangingDirectory) {
             0);
 
   int action_count = 0;
-  auto *act =
-      reinterpret_cast<LIBC_NAMESPACE::BaseSpawnFileAction *>(actions.__front);
+  auto *act = reinterpret_cast<LIBC_NAMESPACE::BaseSpawnFileAction *>(
+      LIBC_NAMESPACE::internal::spawn_object(&actions)->__front);
   while (act != nullptr) {
     ++action_count;
     if (action_count == 1)
