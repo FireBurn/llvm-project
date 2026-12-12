@@ -95,6 +95,18 @@ add_entrypoint_object(
     libc.src.__support.macros.attributes
 )
 
+add_entrypoint_object(
+  __get_h_errno
+  SRCS
+    __get_h_errno.cpp
+  HDRS
+    __get_h_errno.h
+  DEPENDS
+    .__h_errno_location
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
 add_object_library(
   hostent_storage
   SRCS
