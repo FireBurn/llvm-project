@@ -10,6 +10,7 @@
 
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 
 #include <pthread.h> // pthread_rwlockattr_t
 
@@ -17,7 +18,7 @@ namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, pthread_rwlockattr_getpshared,
                    (const pthread_rwlockattr_t *attr, int *pshared)) {
-  *pshared = attr->pshared;
+  *pshared = rwlockattr::pshared(*attr);
   return 0;
 }
 

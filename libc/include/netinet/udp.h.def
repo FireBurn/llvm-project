@@ -1,0 +1,26 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// Linux header netinet/udp.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_NETINET_UDP_H
+#define _LLVM_LIBC_NETINET_UDP_H
+
+#include "../__llvm-libc-common.h"
+
+#ifdef __ANDROID__
+// bionic's brings the socket options, which code tests for with #ifdef.
+#include <linux/udp.h>
+#endif
+
+%%public_api()
+
+#endif // _LLVM_LIBC_NETINET_UDP_H

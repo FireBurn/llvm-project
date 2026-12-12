@@ -16,9 +16,21 @@ package(
 licenses(["notice"])
 
 libc_support_library(
+    name = "spawn_object",
+    hdrs = ["spawn_object.h"],
+    deps = [
+        "//libc/src/__support/macros/properties:os",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "file_actions",
     hdrs = ["file_actions.h"],
     deps = [
+        ":spawn_object",
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr/types:size_t",
         "//libc/hdr:stdint_proxy",
         "//libc/src/__support/CPP:new",
@@ -38,6 +50,11 @@ libc_function(
     srcs = ["posix_spawn_file_actions_init.cpp"],
     hdrs = ["posix_spawn_file_actions_init.h"],
     deps = [
+        "//libc/hdr:errno_macros",
+        "//libc/src/__support:alloc_checker",
+        "//libc/src/__support/CPP:new",
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/src/__support/macros:config",
         "//libc/src/__support:common",
     ],
@@ -48,6 +65,8 @@ libc_function(
     srcs = ["posix_spawn_file_actions_destroy.cpp"],
     hdrs = ["posix_spawn_file_actions_destroy.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         ":file_actions",
         "//libc/hdr:errno_macros",
         "//libc/src/__support/CPP:new",
@@ -149,6 +168,9 @@ libc_function(
     srcs = ["posix_spawnattr_init.cpp"],
     hdrs = ["posix_spawnattr_init.h"],
     deps = [
+        "//libc/src/__support:alloc_checker",
+        "//libc/src/__support/CPP:new",
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -165,6 +187,8 @@ libc_function(
     srcs = ["posix_spawnattr_destroy.cpp"],
     hdrs = ["posix_spawnattr_destroy.h"],
     deps = [
+        "//libc/src/__support/CPP:new",
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -181,6 +205,8 @@ libc_function(
     srcs = ["posix_spawnattr_getflags.cpp"],
     hdrs = ["posix_spawnattr_getflags.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -197,6 +223,8 @@ libc_function(
     srcs = ["posix_spawnattr_setflags.cpp"],
     hdrs = ["posix_spawnattr_setflags.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -213,6 +241,8 @@ libc_function(
     srcs = ["posix_spawnattr_getpgroup.cpp"],
     hdrs = ["posix_spawnattr_getpgroup.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -229,6 +259,8 @@ libc_function(
     srcs = ["posix_spawnattr_setpgroup.cpp"],
     hdrs = ["posix_spawnattr_setpgroup.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -245,6 +277,8 @@ libc_function(
     srcs = ["posix_spawnattr_getsigdefault.cpp"],
     hdrs = ["posix_spawnattr_getsigdefault.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -261,6 +295,8 @@ libc_function(
     srcs = ["posix_spawnattr_setsigdefault.cpp"],
     hdrs = ["posix_spawnattr_setsigdefault.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -277,6 +313,8 @@ libc_function(
     srcs = ["posix_spawnattr_getsigmask.cpp"],
     hdrs = ["posix_spawnattr_getsigmask.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -293,6 +331,8 @@ libc_function(
     srcs = ["posix_spawnattr_setsigmask.cpp"],
     hdrs = ["posix_spawnattr_setsigmask.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -309,6 +349,8 @@ libc_function(
     srcs = ["posix_spawnattr_getschedpolicy.cpp"],
     hdrs = ["posix_spawnattr_getschedpolicy.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -325,6 +367,8 @@ libc_function(
     srcs = ["posix_spawnattr_setschedpolicy.cpp"],
     hdrs = ["posix_spawnattr_setschedpolicy.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -341,6 +385,8 @@ libc_function(
     srcs = ["posix_spawnattr_getschedparam.cpp"],
     hdrs = ["posix_spawnattr_getschedparam.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -357,6 +403,8 @@ libc_function(
     srcs = ["posix_spawnattr_setschedparam.cpp"],
     hdrs = ["posix_spawnattr_setschedparam.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        ":spawn_object",
         "//libc/hdr/types:pid_t",
         "//libc/hdr/types:posix_spawnattr_t",
         "//libc/hdr/types:sigset_t",
@@ -373,6 +421,15 @@ libc_function(
     srcs = ["linux/posix_spawn.cpp"],
     hdrs = ["posix_spawn.h", "posix_spawnp.h"],
     deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_dirent",
+        "//libc/hdr:errno_macros",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:getdents64",
+        "//libc/src/__support/OSUtil:linux_sigmask",
+        "//libc/src/__support/macros/properties:os",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support:str_to_integer",
+        ":spawn_object",
         ":file_actions",
         "//libc/hdr/types:mode_t",
         "//libc/hdr/types:sigset_t",

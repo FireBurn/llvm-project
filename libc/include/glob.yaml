@@ -1,4 +1,6 @@
 header: glob.h
+android_includes:
+  - sys/types.h
 standards:
   - posix
 macros:

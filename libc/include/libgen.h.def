@@ -1,0 +1,32 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// POSIX header libgen.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_LIBGEN_H
+#define _LLVM_LIBC_LIBGEN_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// bionic's, which leave their argument alone.
+__BEGIN_C_DECLS
+char *__posix_basename(const char *) __NOEXCEPT __asm__("basename");
+char *dirname(const char *) __NOEXCEPT;
+__END_C_DECLS
+#define basename __posix_basename
+#else
+#define basename __xpg_basename
+#endif
+
+#endif // _LLVM_LIBC_LIBGEN_H

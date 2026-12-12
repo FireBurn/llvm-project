@@ -1,4 +1,6 @@
 header: sys/xattr.h
+android_includes:
+  - sys/types.h
 header_template: xattr.h.def
 standards:
   - linux

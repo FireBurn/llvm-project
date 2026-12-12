@@ -1,0 +1,29 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header strings.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_STRINGS_H
+#define _LLVM_LIBC_STRINGS_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// bionic's name for clearing memory, which Android sources use directly.
+static __inline __attribute__((__always_inline__)) void
+__bionic_bzero(void *__s, __SIZE_TYPE__ __n) {
+  __builtin_memset(__s, 0, __n);
+}
+#endif
+
+#endif // _LLVM_LIBC_STRINGS_H

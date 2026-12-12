@@ -450,30 +450,34 @@ add_libc_test(
     libc.include.wchar
 )
 
-add_libc_test(
-  android_versioning_test
-  SUITE
-    libc-include-tests
-  SRCS
-    android_versioning_test.cpp
-  DEPENDS
-    libc.include.android_api_level
-    libc.include.llvm-libc-macros.fcntl_macros
-    libc.include.llvm-libc-types.off64_t
+if(LIBC_TARGET_TRIPLE MATCHES "android")
+  add_libc_test(
+    android_versioning_test
+    SUITE
+      libc-include-tests
+    SRCS
+      android_versioning_test.cpp
+    DEPENDS
+      libc.include.android_api_level
+      libc.include.llvm-libc-macros.fcntl_macros
+      libc.include.llvm-libc-types.off64_t
 
-)
+  )
+endif()
 
-add_libc_test(
-  android_headers_test
-  SUITE
-    libc-include-tests
-  SRCS
-    android_headers_test.cpp
-  DEPENDS
-    libc.include.stdio
-    libc.include.unistd
+if(LIBC_TARGET_TRIPLE MATCHES "android")
+  add_libc_test(
+    android_headers_test
+    SUITE
+      libc-include-tests
+    SRCS
+      android_headers_test.cpp
+    DEPENDS
+      libc.include.stdio
+      libc.include.unistd
 
-)
+  )
+endif()
 
 add_libc_test(
   android_iovec_test
@@ -583,6 +587,16 @@ add_libc_test(
     android_sys_eventfd_test.cpp
   DEPENDS
     libc.include.llvm-libc-macros.sys_eventfd_macros
+)
+
+add_libc_test(
+  android_xlocale_test
+  SUITE
+    libc-include-tests
+  SRCS
+    android_xlocale_test.cpp
+  DEPENDS
+    libc.include.xlocale
 )
 
 add_libc_test(

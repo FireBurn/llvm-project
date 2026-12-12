@@ -14,6 +14,7 @@
 
 #include "check.h"
 
+#include "src/dlfcn/namespace_types.h"
 #include <android/dlext.h>
 #include <dlfcn.h>
 
@@ -40,10 +41,10 @@ extern "C" int main() {
 
   android_namespace_t *one = android_create_namespace(
       "one", LLVM_LIBC_TEST_NS_ONE, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   android_namespace_t *two = android_create_namespace(
       "two", LLVM_LIBC_TEST_NS_TWO, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   CHECK(one != nullptr);
   CHECK(two != nullptr);
 
@@ -70,7 +71,7 @@ extern "C" int main() {
   CHECK(dlerror() != nullptr);
   android_namespace_t *wide =
       android_create_namespace("wide", LLVM_LIBC_TEST_NS_ONE, nullptr,
-                               ANDROID_NAMESPACE_TYPE_ISOLATED,
+                               LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED,
                                LLVM_LIBC_TEST_NS_TWO, nullptr);
   CHECK(wide != nullptr);
   void *by_path = open_in(LLVM_LIBC_TEST_NS_TWO "/libnstest.so", wide);
@@ -79,7 +80,7 @@ extern "C" int main() {
     CHECK(call(by_path, "llvm_libc_ns_which") == 2);
   // A namespace that is not isolated takes it from anywhere.
   android_namespace_t *loose = android_create_namespace(
-      "open", nullptr, nullptr, ANDROID_NAMESPACE_TYPE_REGULAR,
+      "open", nullptr, nullptr, LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_REGULAR,
       nullptr, nullptr);
   CHECK(loose != nullptr);
   CHECK(open_in(LLVM_LIBC_TEST_NS_TWO "/libnstest.so", loose) != nullptr);
@@ -88,7 +89,7 @@ extern "C" int main() {
   // names listed and no others.
   android_namespace_t *linked = android_create_namespace(
       "linked", nullptr, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   CHECK(linked != nullptr);
   CHECK(open_in("libnstest.so", linked) == nullptr);
   CHECK(android_link_namespaces(linked, one, "libother.so"));
@@ -100,10 +101,10 @@ extern "C" int main() {
   // user is built against the copy answering 1.
   android_namespace_t *user_one = android_create_namespace(
       "user_one", LLVM_LIBC_TEST_NS_USER ":" LLVM_LIBC_TEST_NS_ONE, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   android_namespace_t *user_two = android_create_namespace(
       "user_two", LLVM_LIBC_TEST_NS_USER ":" LLVM_LIBC_TEST_NS_TWO, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   CHECK(user_one != nullptr);
   CHECK(user_two != nullptr);
   void *user_in_one = open_in("libnsuser.so", user_one);
@@ -117,7 +118,7 @@ extern "C" int main() {
   // A library whose need is nowhere in its namespace does not load.
   android_namespace_t *bare = android_create_namespace(
       "bare", LLVM_LIBC_TEST_NS_USER, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED, nullptr, nullptr);
   CHECK(bare != nullptr);
   CHECK(open_in("libnsuser.so", bare) == nullptr);
   CHECK(dlerror() != nullptr);
@@ -128,8 +129,8 @@ extern "C" int main() {
   CHECK(libc != nullptr);
   android_namespace_t *shared = android_create_namespace(
       "shared", nullptr, nullptr,
-      ANDROID_NAMESPACE_TYPE_ISOLATED |
-          ANDROID_NAMESPACE_TYPE_SHARED,
+      LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_ISOLATED |
+          LIBC_NAMESPACE::ANDROID_NAMESPACE_TYPE_SHARED,
       nullptr, android_get_exported_namespace("default"));
   CHECK(shared != nullptr);
   CHECK(open_in(LLVM_LIBC_TEST_LIBC_SONAME, shared) == libc);
