@@ -9,8 +9,14 @@
 #ifndef LLVM_LIBC_TYPES_ELF64_VERSYM_H
 #define LLVM_LIBC_TYPES_ELF64_VERSYM_H
 
+#ifdef __ANDROID__
+// As bionic, which takes this from the kernel: the tag and the underlying type
+// are part of C++ names in Android's binaries.
+#include <linux/elf.h>
+#else
 #include "Elf64_Half.h"
 
 typedef Elf64_Half Elf64_Versym;
+#endif
 
 #endif // NLLVM_LIBC_TYPES_ELF64_VERSYM_H

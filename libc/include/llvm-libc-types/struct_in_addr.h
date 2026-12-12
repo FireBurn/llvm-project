@@ -15,7 +15,9 @@
 // The kernel defines this too, in <linux/in.h>. Leaving it to the
 // kernel is right only where that header has been read and its
 // guard says the definition is the kernel's.
-#if !(defined(__UAPI_DEF_IN_ADDR) && __UAPI_DEF_IN_ADDR && defined(_LINUX_IN_H))
+#if !(defined(__UAPI_DEF_IN_ADDR) && __UAPI_DEF_IN_ADDR &&                     \
+      (defined(_LINUX_IN_H) || defined(_UAPI_LINUX_IN_H))) ||                  \
+    defined(__LLVM_LIBC_BITS_IN)
 struct in_addr {
   in_addr_t s_addr;
 };

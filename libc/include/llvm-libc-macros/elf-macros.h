@@ -9,14 +9,27 @@
 #ifndef LLVM_LIBC_MACROS_ELF_MACROS_H
 #define LLVM_LIBC_MACROS_ELF_MACROS_H
 
+#ifdef __ANDROID__
+// Read first, as bionic's <elf.h> does, so that what it defines stands.
+#include <linux/elf.h>
+#endif
+
 // Symbol Table
 
+#ifndef ELF32_ST_BIND
 #define ELF32_ST_BIND(i) ((i) >> 4)
+#endif
+#ifndef ELF32_ST_TYPE
 #define ELF32_ST_TYPE(i) ((i) & 0xf)
+#endif
 #define ELF32_ST_INFO(b, t) (((b) << 4) + ((t) & 0xf))
 
+#ifndef ELF64_ST_BIND
 #define ELF64_ST_BIND(i) ((i) >> 4)
+#endif
+#ifndef ELF64_ST_TYPE
 #define ELF64_ST_TYPE(i) ((i) & 0xf)
+#endif
 #define ELF64_ST_INFO(b, t) (((b) << 4) + ((t) & 0xf))
 
 #define ELF32_ST_VISIBILITY(o) ((o) & 0x3)
@@ -31,8 +44,12 @@
    (ehdr).e_ident[EI_MAG2] == ELFMAG2 && (ehdr).e_ident[EI_MAG3] == ELFMAG3)
 #endif
 
+#ifndef ELF32_R_SYM
 #define ELF32_R_SYM(i) ((i) >> 8)
+#endif
+#ifndef ELF32_R_TYPE
 #define ELF32_R_TYPE(i) ((unsigned char)(i))
+#endif
 #define ELF32_R_INFO(s, t) (((s) << 8) + (unsigned char)(t))
 
 #define ELF64_R_SYM(i) ((i) >> 32)
@@ -239,7 +256,6 @@
 #define ELFOSABI_HPUX 1
 #define ELFOSABI_NETBSD 2
 #define ELFOSABI_GNU 3
-#define ELFOSABI_LINUX ELFOSABI_GNU
 #define ELFOSABI_SOLARIS 6
 #define ELFOSABI_AIX 7
 #define ELFOSABI_IRIX 8
@@ -301,8 +317,12 @@
 
 #ifdef __ANDROID__
 // bionic's names for the parts of st_info and the way to build it.
+#ifndef ELF_ST_BIND
 #define ELF_ST_BIND(i) ((i) >> 4)
+#endif
+#ifndef ELF_ST_TYPE
 #define ELF_ST_TYPE(i) ((i) & 0xf)
+#endif
 #define ELF_ST_INFO(b, t) (((b) << 4) + ((t) & 0xf))
 #endif
 

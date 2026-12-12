@@ -1,4 +1,6 @@
 header: limits.h
+android_includes:
+  - linux/limits.h
 header_template: limits.h.def
 standards:
   - stdc

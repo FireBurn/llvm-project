@@ -1,4 +1,7 @@
 header: poll.h
+android_includes:
+  - signal.h
+  - time.h
 standards:
   - posix
 macros:
