@@ -739,3 +739,104 @@ libc_function(
         "//libc/src/errno:errno",
     ],
 )
+
+libc_function(
+    name = "sighold",
+    srcs = ["linux/sighold.cpp"],
+    hdrs = ["sighold.h"],
+    full_build_only = True,
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":sigaddset",
+        ":sigemptyset",
+        ":sigprocmask",
+    ],
+)
+
+libc_function(
+    name = "sigrelse",
+    srcs = ["linux/sigrelse.cpp"],
+    hdrs = ["sigrelse.h"],
+    full_build_only = True,
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":sigaddset",
+        ":sigemptyset",
+        ":sigprocmask",
+    ],
+)
+
+libc_function(
+    name = "sigignore",
+    srcs = ["linux/sigignore.cpp"],
+    hdrs = ["sigignore.h"],
+    full_build_only = True,
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr/types:struct_sigaction",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":sigaction",
+    ],
+)
+
+libc_function(
+    name = "sigpause",
+    srcs = ["linux/sigpause.cpp"],
+    hdrs = ["sigpause.h"],
+    full_build_only = True,
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":sigdelset",
+        ":sigprocmask",
+        ":sigsuspend",
+    ],
+)
+
+libc_function(
+    name = "sigset",
+    srcs = ["linux/sigset.cpp"],
+    hdrs = ["sigset.h"],
+    full_build_only = True,
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr/types:sigset_t",
+        "//libc/hdr/types:struct_sigaction",
+        "//libc/hdr:signal_macros",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
+        ":sigaction",
+        ":sigaddset",
+        ":sigemptyset",
+        ":sigismember",
+        ":sigprocmask",
+    ],
+)
