@@ -1692,6 +1692,18 @@ functions:
     return_type: int
     arguments:
       - type: double
+  - name: finite
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: double
+  - name: finitef
+    standards:
+      - bsd
+    return_type: int
+    arguments:
+      - type: float
   - name: isnanf
     standards:
       - bsd
