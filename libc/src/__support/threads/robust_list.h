@@ -50,14 +50,30 @@ LIBC_INLINE Node *untagged(Node *node) {
 // the updates only have to be ordered against this thread's own code.
 LIBC_INLINE void order() { __atomic_signal_fence(__ATOMIC_SEQ_CST); }
 
-// Tells the kernel where this thread's list is. The list is empty.
-LIBC_INLINE void register_list(ThreadAttributes *attrib) {
+// Tells the kernel where the calling thread's list is, if it has not been told.
+// To be done before anything is put in the head, `pending` included.
+LIBC_INLINE void ensure_registered(Head &head) {
+  if (head.futex_offset != 0)
+    return;
+  head.futex_offset = FUTEX_OFFSET;
+  order();
+  linux_syscalls::set_robust_list(&head, sizeof(Head));
+}
+
+// Makes this thread's list an empty one and, as glibc does for every thread,
+// tells the kernel where it is. Android is the exception: its programs confine
+// themselves with seccomp filters which do not allow set_robust_list, so there
+// the kernel is told when the thread first takes a robust mutex. A futex offset
+// of zero marks a list the kernel does not have.
+LIBC_INLINE void init_list(ThreadAttributes *attrib) {
   Head &head = attrib->robust_list;
   head.next = reinterpret_cast<Node *>(&head);
-  head.futex_offset = FUTEX_OFFSET;
+  head.futex_offset = 0;
   head.pending = nullptr;
   prev_of(reinterpret_cast<Node *>(&head)) = reinterpret_cast<Node *>(&head);
-  linux_syscalls::set_robust_list(&head, sizeof(Head));
+#if !defined(__ANDROID__)
+  ensure_registered(head);
+#endif
 }
 
 // Puts the node at the front of the list.
@@ -87,12 +103,13 @@ LIBC_INLINE void dequeue([[maybe_unused]] Head &head, Node *node) {
 }
 
 // The child of a fork has one thread, a copy of the one which forked, with a
-// new id and no list registered. Registers it, and gives the mutexes the list
-// holds, which the child owns now, its id.
+// new id and no list registered. Registers it if the parent had, and gives the
+// mutexes the list holds, which the child owns now, its id.
 LIBC_INLINE void reset_after_fork(ThreadAttributes *attrib, uint32_t parent_tid,
                                   uint32_t child_tid) {
   Head &head = attrib->robust_list;
-  linux_syscalls::set_robust_list(&head, sizeof(Head));
+  if (head.futex_offset != 0)
+    linux_syscalls::set_robust_list(&head, sizeof(Head));
   for (Node *node = untagged(head.next);
        node != reinterpret_cast<Node *>(&head); node = untagged(node->next)) {
     auto *word = reinterpret_cast<cpp::Atomic<uint32_t> *>(

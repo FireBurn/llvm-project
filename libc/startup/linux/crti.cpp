@@ -36,6 +36,9 @@ asm(R"(
   .hidden _init
   .type _init,%function
 _init:
+  // Reached by an indirect branch, so it needs a landing pad where BTI is
+  // enforced. Spelled as a hint so that any assembler takes it.
+  hint #34 // bti c
   stp x29, x30, [sp, -16]!
   mov x29, sp
 
@@ -44,6 +47,9 @@ _init:
   .hidden _fini
   .type _fini,%function
 _fini:
+  // Reached by an indirect branch, so it needs a landing pad where BTI is
+  // enforced. Spelled as a hint so that any assembler takes it.
+  hint #34 // bti c
   stp x29, x30, [sp, -16]!
   mov x29, sp
 )");
