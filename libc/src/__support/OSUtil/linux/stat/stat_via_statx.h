@@ -15,6 +15,7 @@
 #define LLVM_LIBC_SRC___SUPPORT_OSUTIL_LINUX_STAT_STAT_VIA_STATX_H
 
 #include "hdr/errno_macros.h"
+#include "hdr/fcntl_macros.h"
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/struct_stat.h"
 #include "src/__support/OSUtil/linux/stat/kernel_statx_types.h"
@@ -86,7 +87,15 @@ LIBC_INLINE ErrorOr<void> stat_via_newfstatat(int dirfd,
                                               int flags,
                                               struct stat *__restrict statbuf) {
   kernel_stat kst;
-  int ret = syscall_impl<int>(SYS_newfstatat, dirfd, path, &kst, flags);
+  int ret;
+#ifdef SYS_fstat
+  // A stat of an open file is asked for as fstat where there is one: it is the
+  // call bionic makes, and so the one Android's seccomp policies allow.
+  if (flags == AT_EMPTY_PATH && dirfd >= 0 && path[0] == '\0')
+    ret = syscall_impl<int>(SYS_fstat, dirfd, &kst);
+  else
+#endif
+    ret = syscall_impl<int>(SYS_newfstatat, dirfd, path, &kst, flags);
   if (ret < 0)
     return Error(-ret);
 
