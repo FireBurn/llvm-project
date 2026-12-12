@@ -114,6 +114,9 @@ struct alignas(STACK_ALIGNMENT) ThreadAttributes {
   ThreadReturnValue retval;
   void *platform_data;
   cpp::Atomic<ThreadAttributes *> joiner;
+  // The reservation holding the shadow call stack, where this library made
+  // one for the thread. See shadow_call_stack.h.
+  void *shadow_call_stack;
   // The robust mutexes this thread holds, which the kernel reads when it
   // exits. See robust_list.h. The word before the head is where a node
   // before it would keep its `prev`, as in glibc, and code that checks the
@@ -138,7 +141,8 @@ struct alignas(STACK_ALIGNMENT) ThreadAttributes {
       : detach_state(uint32_t(DetachState::DETACHED)), stack(nullptr),
         stacksize(0), guardsize(0), tls(0), tls_size(0), owned_stack(false),
         tid(-1), style(ThreadStyle::POSIX), retval(), platform_data(nullptr),
-        joiner(nullptr), robust_prev(nullptr), robust_list{nullptr, 0, nullptr},
+        joiner(nullptr), shadow_call_stack(nullptr), robust_prev(nullptr),
+        robust_list{nullptr, 0, nullptr},
         cancel_state(uint32_t(CancelState::ENABLE)), cancel_requested(0),
         cancel_type(uint32_t(CancelType::DEFERRED)), in_cancellable_call(0),
         cancel_timer_running(0), cancel_timer() {}

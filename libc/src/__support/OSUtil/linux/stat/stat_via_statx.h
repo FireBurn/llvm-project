@@ -14,7 +14,6 @@
 #ifndef LLVM_LIBC_SRC___SUPPORT_OSUTIL_LINUX_STAT_STAT_VIA_STATX_H
 #define LLVM_LIBC_SRC___SUPPORT_OSUTIL_LINUX_STAT_STAT_VIA_STATX_H
 
-#include "hdr/errno_macros.h"
 #include "hdr/stdint_proxy.h"
 #include "hdr/types/struct_stat.h"
 #include "src/__support/OSUtil/linux/dev_encoding.h"

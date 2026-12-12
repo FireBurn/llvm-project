@@ -206,6 +206,9 @@ asm(R"(
   .hidden __llvm_libc_dl_lazy_entry
   .type __llvm_libc_dl_lazy_entry, %function
 __llvm_libc_dl_lazy_entry:
+  // Reached by an indirect branch, so it needs a landing pad where BTI is
+  // enforced. Spelled as a hint so that any assembler takes it.
+  hint #34 // bti c
   sub sp, sp, #208
   stp x0, x1, [sp, #0]
   stp x2, x3, [sp, #16]
@@ -251,6 +254,9 @@ asm(R"(
   .hidden __llvm_libc_tlsdesc_dynamic
   .type __llvm_libc_tlsdesc_dynamic, %function
 __llvm_libc_tlsdesc_dynamic:
+  // Reached by an indirect branch, so it needs a landing pad where BTI is
+  // enforced. Spelled as a hint so that any assembler takes it.
+  hint #34 // bti c
   stp x29, x30, [sp, #-16]!
   mov x29, sp
   sub sp, sp, #656

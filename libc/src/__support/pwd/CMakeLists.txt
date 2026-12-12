@@ -1,4 +1,18 @@
 add_header_library(
+  android_ids
+  HDRS
+    android_ids.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.src.__support.CPP.optional
+    libc.src.__support.CPP.string_view
+    libc.src.__support.ctype_utils
+    libc.src.__support.integer_to_string
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_header_library(
   field_tokenizer
   HDRS
     field_tokenizer.h

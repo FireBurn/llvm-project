@@ -5,6 +5,11 @@ if(NOT LIBC_ENABLE_SHARED OR NOT TARGET libc-loader)
   return()
 endif()
 
+# LLVM links its shared libraries with -z nodelete, which the loader honours,
+# and these tests load and unload what they build.
+string(REPLACE "-Wl,-z,nodelete" "" CMAKE_SHARED_LINKER_FLAGS
+  "${CMAKE_SHARED_LINKER_FLAGS}")
+
 add_library(libc-test-dl-object SHARED dl_object.cpp)
 target_compile_options(libc-test-dl-object PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -356,6 +361,18 @@ if("libc.src.android.__sF" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
   )
 endif()
 
+if("libc.src.android.android_dlopen_ext" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
+  add_libc_dynamic_test(
+    android_dlopen_ext_test
+    SRCS
+      android_dlopen_ext_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+    DEPENDS
+      libc-test-dl-object
+  )
+endif()
+
 if(LIBC_CONF_BIONIC_TLS_SLOTS)
   add_libc_dynamic_test(
     bionic_tls_slots_test
@@ -583,3 +600,5 @@ add_libc_dynamic_test(
     libc-test-dl-ns-2
     libc-test-dl-ns-user
 )
+# It takes the namespace type values from the library's own header.
+target_include_directories(dl_namespace_test PRIVATE ${LIBC_SOURCE_DIR})

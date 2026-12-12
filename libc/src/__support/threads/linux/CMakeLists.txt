@@ -70,11 +70,29 @@ if(TARGET libc.src.__support.threads.linux.${LIBC_TARGET_ARCHITECTURE}.tls)
   set(thread_tls_dep .tls)
 endif()
 
+add_header_library(
+  shadow_call_stack
+  HDRS
+    shadow_call_stack.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_mman_macros
+    libc.hdr.types.size_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.mmap
+    libc.src.__support.OSUtil.linux.syscall_wrappers.mprotect
+    libc.src.__support.OSUtil.linux.syscall_wrappers.munmap
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.architectures
+)
+
 add_object_library(
   thread
   SRCS
     thread.cpp
   DEPENDS
+    .shadow_call_stack
+    libc.src.__support.OSUtil.linux.sigmask
     .futex_utils
     .setxid_signal
     .stack_size
@@ -93,7 +111,6 @@ add_object_library(
     libc.src.__support.common
     libc.src.__support.elf.dynamic_blocks
     libc.src.__support.error_or
-    libc.src.__support.OSUtil.linux.sigmask
     libc.src.__support.OSUtil.linux.syscall_wrappers.clone
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
     libc.src.__support.OSUtil.linux.syscall_wrappers.exit
