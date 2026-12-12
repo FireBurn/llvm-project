@@ -23,6 +23,9 @@
 #include "src/__support/nss/lookup.h"
 #include "src/__support/pwd/flat_file_db.h"
 #include "src/string/string_utils.h"
+#if defined(__ANDROID__)
+#include "src/__support/pwd/android_ids.h"
+#endif
 
 #ifndef LIBC_COPT_PWD_FILE_PATH
 #define LIBC_COPT_PWD_FILE_PATH "/etc/passwd"
@@ -130,12 +133,96 @@ ErrorOr<bool> lookup_by_uid(uid_t uid, struct passwd *pwd, BufferType &buffer,
   return local_db.lookup(matcher, pwd, buffer);
 }
 
+#if defined(__ANDROID__)
+// An entry for a user which is in no file, with its strings in `buffer`. The
+// fields bionic leaves null are null here too.
+ErrorOr<bool> make_entry(cpp::string_view name, uid_t uid, cpp::string_view dir,
+                         struct passwd *pwd, cpp::span<char> buffer) {
+  constexpr cpp::string_view SHELL = "/bin/sh";
+  if (buffer.size() < name.size() + dir.size() + SHELL.size() + 3)
+    return Error(ERANGE);
+  char *out = buffer.data();
+  auto store = [&out](cpp::string_view text) {
+    char *start = out;
+    for (char c : text)
+      *out++ = c;
+    *out++ = '\0';
+    return start;
+  };
+  *pwd = {};
+  pwd->pw_name = store(name);
+  pwd->pw_dir = store(dir);
+  pwd->pw_shell = store(SHELL);
+  pwd->pw_uid = uid;
+  pwd->pw_gid = uid;
+  return true;
+}
+
+// The first partition's passwd file with an entry `matcher` accepts.
+template <typename Matcher>
+ErrorOr<bool> lookup_in_partitions(Matcher matcher, struct passwd *pwd,
+                                   cpp::span<char> buffer) {
+  for (const android::Partition &partition : android::PARTITIONS) {
+    ScopedFlatFileDatabase<struct passwd> local_db(partition.passwd);
+    auto allowed = [&](const struct passwd &entry) {
+      return android::is_partition_id(entry.pw_uid) &&
+             cpp::string_view(entry.pw_name).starts_with(partition.prefix) &&
+             matcher(entry);
+    };
+    auto found = local_db.lookup(allowed, pwd, buffer);
+    // A partition without the file adds nothing.
+    if (found.has_value() ? found.value() : found.error() == ERANGE)
+      return found;
+  }
+  return false;
+}
+
+ErrorOr<bool> android_find_by_uid(uid_t uid, struct passwd *pwd,
+                                  cpp::span<char> buffer) {
+  if (const android::Id *entry = android::system_id(uid))
+    return make_entry(entry->name, uid, "/", pwd, buffer);
+  auto found = lookup_in_partitions(
+      [uid](const struct passwd &entry) { return entry.pw_uid == uid; }, pwd,
+      buffer);
+  if (!found.has_value() || found.value())
+    return found;
+  auto name = android::made_up_name(uid, /*group=*/false);
+  if (!name)
+    return false;
+  const bool app = !android::is_oem_id(uid) &&
+                   uid % android::USER_OFFSET >= android::APP_IDS.start;
+  return make_entry(name->view(), uid, app ? "/data" : "/", pwd, buffer);
+}
+
+ErrorOr<bool> android_find_by_name(cpp::string_view name, struct passwd *pwd,
+                                   cpp::span<char> buffer) {
+  if (const android::Id *entry = android::system_id(name))
+    return make_entry(name, entry->id, "/", pwd, buffer);
+  auto found = lookup_in_partitions(
+      [name](const struct passwd &entry) {
+        return cpp::string_view(entry.pw_name) == name;
+      },
+      pwd, buffer);
+  if (!found.has_value() || found.value())
+    return found;
+  auto uid = android::made_up_id(name, /*group=*/false);
+  if (!uid)
+    return false;
+  return android_find_by_uid(*uid, pwd, buffer);
+}
+#endif // __ANDROID__
+
 } // namespace
 
 ErrorOr<bool> find_by_name(cpp::string_view name, struct passwd *pwd,
                            cpp::span<char> buffer, const char *path) {
   if (path)
     return lookup_by_name(name, pwd, buffer, path);
+#if defined(__ANDROID__)
+  // A test which has named a file of its own is answered from that.
+  if (cpp::string_view(passwd_file_path) == LIBC_COPT_PWD_FILE_PATH)
+    return android_find_by_name(name, pwd, buffer);
+#endif
   nss::CString text(name);
   if (!text.ok())
     return false;
@@ -148,6 +235,11 @@ ErrorOr<bool> find_by_uid(uid_t uid, struct passwd *pwd, cpp::span<char> buffer,
                           const char *path) {
   if (path)
     return lookup_by_uid(uid, pwd, buffer, path);
+#if defined(__ANDROID__)
+  // A test which has named a file of its own is answered from that.
+  if (cpp::string_view(passwd_file_path) == LIBC_COPT_PWD_FILE_PATH)
+    return android_find_by_uid(uid, pwd, buffer);
+#endif
   return nss::find(nss::PASSWD, "getpwuid_r", uid, pwd, buffer, [&] {
     return lookup_by_uid(uid, pwd, buffer, passwd_file_path);
   });

@@ -37,6 +37,9 @@
 #include "src/__support/nss/module.h"
 #include "src/__support/pwd/field_tokenizer.h"
 #include "src/__support/pwd/flat_file_db.h"
+#if defined(__ANDROID__)
+#include "src/__support/pwd/android_ids.h"
+#endif
 #include "src/__support/str_to_integer.h"
 #include "src/__support/threads/linux/setxid.h"
 #include "src/grp/group_merger.h"
@@ -231,6 +234,82 @@ ErrorOr<bool> lookup_by_gid(gid_t gid, struct group *grp, BufferType &buffer,
 // Small-buffer-optimised container for collecting group IDs without duplicates.
 // Initial storage is stack-local; falls back to dynamic allocation if the
 // user belongs to more than 32 groups.
+#if defined(__ANDROID__)
+// A group which is in no file, with its name and member list in `buffer`. As
+// bionic has it, the group's one member is the user of the same name.
+ErrorOr<bool> make_entry(cpp::string_view name, gid_t gid, struct group *grp,
+                         cpp::span<char> buffer) {
+  const uintptr_t start = reinterpret_cast<uintptr_t>(buffer.data());
+  const size_t pad =
+      (alignof(char *) - start % alignof(char *)) % alignof(char *);
+  if (buffer.size() < pad + 2 * sizeof(char *) + name.size() + 1)
+    return Error(ERANGE);
+  char **members = reinterpret_cast<char **>(buffer.data() + pad);
+  char *text = reinterpret_cast<char *>(members + 2);
+  for (size_t i = 0; i < name.size(); ++i)
+    text[i] = name[i];
+  text[name.size()] = '\0';
+  members[0] = text;
+  members[1] = nullptr;
+  *grp = {};
+  grp->gr_name = text;
+  grp->gr_gid = gid;
+  grp->gr_mem = members;
+  return true;
+}
+
+// The first partition's group file with an entry `matcher` accepts.
+template <typename Matcher, typename BufferType>
+ErrorOr<bool> lookup_in_partitions(Matcher matcher, struct group *grp,
+                                   BufferType &buffer) {
+  for (const android::Partition &partition : android::PARTITIONS) {
+    pwd::ScopedFlatFileDatabase<struct group> local_db(partition.group);
+    auto allowed = [&](const struct group &entry) {
+      return android::is_partition_id(entry.gr_gid) &&
+             cpp::string_view(entry.gr_name).starts_with(partition.prefix) &&
+             matcher(entry);
+    };
+    auto found = local_db.lookup(allowed, grp, buffer);
+    // A partition without the file adds nothing.
+    if (found.has_value() ? found.value() : found.error() == ERANGE)
+      return found;
+  }
+  return false;
+}
+
+ErrorOr<bool> android_find_by_gid(gid_t gid, struct group *grp,
+                                  cpp::span<char> buffer) {
+  if (const android::Id *entry = android::system_id(gid))
+    return make_entry(entry->name, gid, grp, buffer);
+  auto found = lookup_in_partitions(
+      [gid](const struct group &entry) { return entry.gr_gid == gid; }, grp,
+      buffer);
+  if (!found.has_value() || found.value())
+    return found;
+  auto name = android::made_up_name(gid, /*group=*/true);
+  if (!name)
+    return false;
+  return make_entry(name->view(), gid, grp, buffer);
+}
+
+ErrorOr<bool> android_find_by_name(cpp::string_view name, struct group *grp,
+                                   cpp::span<char> buffer) {
+  if (const android::Id *entry = android::system_id(name))
+    return make_entry(name, entry->id, grp, buffer);
+  auto found = lookup_in_partitions(
+      [name](const struct group &entry) {
+        return cpp::string_view(entry.gr_name) == name;
+      },
+      grp, buffer);
+  if (!found.has_value() || found.value())
+    return found;
+  auto gid = android::made_up_id(name, /*group=*/true);
+  if (!gid)
+    return false;
+  return android_find_by_gid(*gid, grp, buffer);
+}
+#endif // __ANDROID__
+
 class GidList {
   static constexpr size_t STATIC_CAP = 32;
   cpp::array<gid_t, STATIC_CAP> static_buf = {};
@@ -487,6 +566,11 @@ ErrorOr<bool> find_by_name(cpp::string_view name, struct group *grp,
                            cpp::span<char> buffer, const char *path) {
   if (path)
     return lookup_by_name(name, grp, buffer, path);
+#if defined(__ANDROID__)
+  // A test which has named a file of its own is answered from that.
+  if (cpp::string_view(group_file_path) == LIBC_COPT_GROUP_FILE_PATH)
+    return android_find_by_name(name, grp, buffer);
+#endif
   nss::CString text(name);
   if (!text.ok())
     return false;
@@ -500,6 +584,11 @@ ErrorOr<bool> find_by_gid(gid_t gid, struct group *grp, cpp::span<char> buffer,
                           const char *path) {
   if (path)
     return lookup_by_gid(gid, grp, buffer, path);
+#if defined(__ANDROID__)
+  // A test which has named a file of its own is answered from that.
+  if (cpp::string_view(group_file_path) == LIBC_COPT_GROUP_FILE_PATH)
+    return android_find_by_gid(gid, grp, buffer);
+#endif
   return nss::find(
       nss::GROUP, "getgrgid_r", gid, grp, buffer,
       [&] { return lookup_by_gid(gid, grp, buffer, group_file_path); },

@@ -471,6 +471,9 @@ TEST_F(LlvmLibcNssDatabasesTest, EnumerationVisitsEverySource) {
   LIBC_NAMESPACE::endpwent();
 }
 
+// bionic has no NSS: on Android group lookups come from the fixed table of
+// system ids, so a module has nothing to answer.
+#ifndef __ANDROID__
 TEST_F(LlvmLibcNssDatabasesTest, GroupsByNameAndNumber) {
   struct group *g = LIBC_NAMESPACE::getgrnam("phantoms");
   ASSERT_TRUE(g != nullptr);
@@ -480,6 +483,35 @@ TEST_F(LlvmLibcNssDatabasesTest, GroupsByNameAndNumber) {
   ASSERT_STREQ(g->gr_name, "phantoms");
   ASSERT_TRUE(LIBC_NAMESPACE::getgrnam("no-such-group") == nullptr);
 }
+
+TEST_F(LlvmLibcNssDatabasesTest, MergedGroupsHaveTheMembersOfBothSources) {
+  const char *path = libc_make_test_file_path("nss_group.test");
+  ScopedGroupFile file(path, "shared:x:8001:local,admin\nonly:x:8002:admin\n");
+  ASSERT_TRUE(
+      LIBC_NAMESPACE::nss::configure("group", "files [SUCCESS=merge] list"));
+  struct group *g = LIBC_NAMESPACE::getgrnam("shared");
+  ASSERT_TRUE(g != nullptr);
+  ASSERT_STREQ(g->gr_name, "shared");
+  ASSERT_STREQ(g->gr_passwd, "x");
+  ASSERT_STREQ(g->gr_mem[0], "local");
+  ASSERT_STREQ(g->gr_mem[1], "admin");
+  ASSERT_STREQ(g->gr_mem[2], "ghost");
+  ASSERT_TRUE(g->gr_mem[3] == nullptr);
+  // The module does not have this one, so it is as the file has it.
+  g = LIBC_NAMESPACE::getgrnam("only");
+  ASSERT_TRUE(g != nullptr);
+  ASSERT_STREQ(g->gr_name, "only");
+  ASSERT_STREQ(g->gr_mem[0], "admin");
+  ASSERT_TRUE(g->gr_mem[1] == nullptr);
+  // Both entries fit in this buffer, but not the one that is made of them.
+  struct group entry;
+  struct group *result;
+  char small[80];
+  ASSERT_EQ(LIBC_NAMESPACE::getgrnam_r("shared", &entry, small, sizeof(small),
+                                       &result),
+            ERANGE);
+}
+#endif // __ANDROID__
 
 TEST_F(LlvmLibcNssDatabasesTest, TheGroupsOfAModuleThatOnlyListsThem) {
   // The group file cannot be read, which is no error as the module answers.

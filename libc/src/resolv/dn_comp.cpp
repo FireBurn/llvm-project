@@ -81,4 +81,6 @@ LLVM_LIBC_FUNCTION(int, dn_comp,
   return written;
 }
 
+LLVM_LIBC_ADD_FUNCTION_C_ALIAS(dn_comp, __dn_comp);
+
 } // namespace LIBC_NAMESPACE_DECL
