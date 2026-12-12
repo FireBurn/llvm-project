@@ -300,7 +300,8 @@ add_entrypoint_object(
     libc.hdr.errno_macros
     libc.hdr.fcntl_macros
     libc.src.__support.OSUtil.linux.stat.kernel_statx_types
-    libc.src.__support.OSUtil.linux.syscall_wrappers.statx
+    libc.src.__support.OSUtil.linux.stat.stat_via_statx
+    libc.hdr.types.struct_stat
     libc.src.__support.common
     libc.src.__support.libc_errno
     libc.src.__support.macros.config

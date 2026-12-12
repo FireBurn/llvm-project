@@ -260,3 +260,17 @@ TEST(LlvmLibcRegexTest, PathologicalPatternTerminates) {
   // A nested empty repetition must not loop forever.
   EXPECT_FALSE(matches("^(a*)*$", "aaaaaaaaaaaaaaaaaaaaaaaaaaaab"));
 }
+
+TEST(LlvmLibcRegexTest, StartEnd) {
+  regex_t re;
+  ASSERT_EQ(LIBC_NAMESPACE::regcomp(&re, "^b(c)$", REG_EXTENDED), 0);
+  regmatch_t m[2];
+  m[0].rm_so = 1;
+  m[0].rm_eo = 3;
+  ASSERT_EQ(LIBC_NAMESPACE::regexec(&re, "abcd", 2, m, REG_STARTEND), 0);
+  EXPECT_EQ(static_cast<int>(m[0].rm_so), 1);
+  EXPECT_EQ(static_cast<int>(m[0].rm_eo), 3);
+  EXPECT_EQ(static_cast<int>(m[1].rm_so), 2);
+  EXPECT_EQ(static_cast<int>(m[1].rm_eo), 3);
+  LIBC_NAMESPACE::regfree(&re);
+}
