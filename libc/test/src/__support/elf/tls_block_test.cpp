@@ -121,8 +121,10 @@ TEST(LlvmLibcElfTlsBlockTest, StackGuardIsSeeded) {
   ASSERT_TRUE(loaded.has_value());
   LoadedModule c = loaded.value();
 
-  Module modules[] = {c.module};
-  auto result = allocate_tls_block(modules, 1);
+  // The first module is the program, which is allowed to place its thread
+  // locals within the reserved words, so a library goes second.
+  Module modules[] = {Module{}, c.module};
+  auto result = allocate_tls_block(modules, 2);
   ASSERT_TRUE(result.has_value());
   TlsBlock block = result.value();
 

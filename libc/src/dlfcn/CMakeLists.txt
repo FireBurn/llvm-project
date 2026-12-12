@@ -24,6 +24,7 @@ add_object_library(
   HDRS
     dl_namespace.h
   DEPENDS
+    libc.hdr.func.free
     libc.hdr.func.malloc
     libc.hdr.limits_macros
     libc.hdr.stdint_proxy
@@ -31,6 +32,7 @@ add_object_library(
     libc.include.llvm-libc-macros.android_dlext_macros
     libc.src.__support.OSUtil.linux.realpath
     libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.zip_entry
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.dlfcn.dl_internal
@@ -124,7 +126,7 @@ add_entrypoint_object(
   HDRS
     dlopen.h
   DEPENDS
-    libc.hdr.types.struct_stat
+    libc.hdr.dlfcn_macros
     libc.hdr.fcntl_macros
     libc.hdr.func.free
     libc.hdr.func.malloc
@@ -134,6 +136,7 @@ add_entrypoint_object(
     libc.src.__support.CPP.mutex
     libc.src.__support.CPP.optional
     libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.relro
     libc.src.__support.elf.scope
     libc.src.__support.elf.search
     libc.src.__support.threads.mutex
@@ -143,6 +146,7 @@ add_entrypoint_object(
     libc.src.link._r_debug
     libc.src.link.link_maps
     libc.include.dlfcn
+    libc.src.__support.CPP.string_view
 )
 
 add_entrypoint_object(

@@ -164,6 +164,7 @@ class Mutex final : private RawMutex {
               bool block) {
     const FutexWordType tid = static_cast<FutexWordType>(internal::gettid());
     robust::Node *node = &robust_link.node;
+    robust::ensure_registered(head);
     head.pending = robust::tagged(node, priority_inherit());
     robust::order();
 

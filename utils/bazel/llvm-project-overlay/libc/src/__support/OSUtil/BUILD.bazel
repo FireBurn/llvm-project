@@ -195,6 +195,8 @@ libc_support_library(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
+        ":dev_encoding",
+        "//libc/hdr:fcntl_macros",
         ":linux_stat_kernel_statx_types",
         ":syscall",
         "//libc/hdr:errno_macros",
@@ -259,6 +261,10 @@ libc_support_library(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
+        "//libc/hdr/types:ssize_t",
+        ":stat_at",
+        "//libc/src/__support/OSUtil:linux_stat_stat_via_statx",
+        "//libc/hdr/types:struct_stat",
         ":linux_stat_kernel_statx_types",
         ":path",
         "//libc/hdr:errno_macros",
