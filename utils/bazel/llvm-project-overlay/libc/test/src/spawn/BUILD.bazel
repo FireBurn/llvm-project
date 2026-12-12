@@ -14,6 +14,7 @@ libc_test(
     name = "posix_spawn_file_actions_test",
     srcs = ["posix_spawn_file_actions_test.cpp"],
     deps = [
+        "//libc/src/spawn:spawn_object",
         "//libc/hdr:errno_macros",
         "//libc/src/spawn:file_actions",
         "//libc/src/spawn:posix_spawn_file_actions_addchdir_np",

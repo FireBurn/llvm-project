@@ -19,6 +19,12 @@
 #include "include/string.h"
 
 TEST(LlvmLibcLibgenFirstBasenameTest, SelectsThePosixFunction) {
+#ifdef __ANDROID__
+  // bionic has the one function, which takes a const path.
+  char *(*function)(const char *) noexcept = basename;
+  EXPECT_TRUE(function != nullptr);
+#else
   char *(*function)(char *) noexcept = basename;
   EXPECT_TRUE(function == __xpg_basename);
+#endif
 }

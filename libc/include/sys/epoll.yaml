@@ -1,4 +1,8 @@
 header: sys/epoll.h
+android_includes:
+  - linux/eventpoll.h
+  - signal.h
+  - sys/types.h
 standards:
   - linux
 macros:

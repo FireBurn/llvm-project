@@ -162,8 +162,13 @@ typedef __UINT32_TYPE__ uint32_t;
 #ifdef __int_least32_t
 typedef __int_least32_t int_least32_t;
 typedef __uint_least32_t uint_least32_t;
+#ifdef __ANDROID__
+typedef long int_fast32_t; // bionic's are the register width
+typedef unsigned long uint_fast32_t;
+#else
 typedef __int_least32_t int_fast32_t;
 typedef __uint_least32_t uint_fast32_t;
+#endif
 #endif /* __int_least32_t */
 
 #ifdef __INT24_TYPE__
@@ -201,8 +206,13 @@ typedef __UINT16_TYPE__ uint16_t;
 #ifdef __int_least16_t
 typedef __int_least16_t int_least16_t;
 typedef __uint_least16_t uint_least16_t;
+#ifdef __ANDROID__
+typedef long int_fast16_t; // bionic's are the register width
+typedef unsigned long uint_fast16_t;
+#else
 typedef __int_least16_t int_fast16_t;
 typedef __uint_least16_t uint_fast16_t;
+#endif
 #endif /* __int_least16_t */
 
 #ifdef __INT8_TYPE__
@@ -667,9 +677,15 @@ typedef __UINTMAX_TYPE__ uintmax_t;
 #define INT_LEAST32_MIN __INT_LEAST32_MIN
 #define INT_LEAST32_MAX __INT_LEAST32_MAX
 #define UINT_LEAST32_MAX __UINT_LEAST32_MAX
+#ifdef __ANDROID__
+#define INT_FAST32_MIN (-__LONG_MAX__ - 1L)
+#define INT_FAST32_MAX __LONG_MAX__
+#define UINT_FAST32_MAX (__LONG_MAX__ * 2UL + 1UL)
+#else
 #define INT_FAST32_MIN __INT_LEAST32_MIN
 #define INT_FAST32_MAX __INT_LEAST32_MAX
 #define UINT_FAST32_MAX __UINT_LEAST32_MAX
+#endif
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 #define UINT_LEAST32_WIDTH __UINT_LEAST32_WIDTH
@@ -749,9 +765,15 @@ typedef __UINTMAX_TYPE__ uintmax_t;
 #define INT_LEAST16_MIN __INT_LEAST16_MIN
 #define INT_LEAST16_MAX __INT_LEAST16_MAX
 #define UINT_LEAST16_MAX __UINT_LEAST16_MAX
+#ifdef __ANDROID__
+#define INT_FAST16_MIN (-__LONG_MAX__ - 1L)
+#define INT_FAST16_MAX __LONG_MAX__
+#define UINT_FAST16_MAX (__LONG_MAX__ * 2UL + 1UL)
+#else
 #define INT_FAST16_MIN __INT_LEAST16_MIN
 #define INT_FAST16_MAX __INT_LEAST16_MAX
 #define UINT_FAST16_MAX __UINT_LEAST16_MAX
+#endif
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 #define UINT_LEAST16_WIDTH __UINT_LEAST16_WIDTH

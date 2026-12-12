@@ -12,6 +12,7 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_assert.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 #include "src/__support/threads/unix_rwlock.h"
 
 #include <pthread.h>
@@ -27,18 +28,17 @@ static_assert(
 LLVM_LIBC_FUNCTION(int, pthread_rwlock_init,
                    (pthread_rwlock_t * rwlock,
                     const pthread_rwlockattr_t *__restrict attr)) {
-  pthread_rwlockattr_t rwlockattr{
-      /*pshared=*/PTHREAD_PROCESS_PRIVATE,
-      /*pref*/ PTHREAD_RWLOCK_PREFER_READER_NP,
-  };
+  pthread_rwlockattr_t settings{};
+  rwlockattr::set(settings, PTHREAD_PROCESS_PRIVATE,
+                  PTHREAD_RWLOCK_PREFER_READER_NP);
   // POSIX does not specify this check, so we add an assertion to catch it.
   LIBC_ASSERT(rwlock && "rwlock is null");
   if (attr)
-    rwlockattr = *attr;
+    settings = *attr;
 
   // PTHREAD_RWLOCK_PREFER_WRITER_NP is not supported.
   rwlock::Role preference;
-  switch (rwlockattr.pref) {
+  switch (rwlockattr::pref(settings)) {
   case PTHREAD_RWLOCK_PREFER_READER_NP:
     preference = rwlock::Role::Reader;
     break;
@@ -49,7 +49,7 @@ LLVM_LIBC_FUNCTION(int, pthread_rwlock_init,
     return EINVAL;
   }
   bool is_pshared;
-  switch (rwlockattr.pshared) {
+  switch (rwlockattr::pshared(settings)) {
   case PTHREAD_PROCESS_PRIVATE:
     is_pshared = false;
     break;
