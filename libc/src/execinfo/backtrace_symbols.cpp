@@ -26,7 +26,9 @@ namespace LIBC_NAMESPACE_DECL {
 namespace {
 
 // Renders one line into `out`, which has `room` bytes, and returns how many
-// bytes it took including the terminator. A null `out` measures instead.
+// bytes it needs including the terminator. A null `out` measures instead. A
+// line that does not fit is cut short and still terminated, if there is room
+// for a terminator at all.
 size_t render(void *address, char *out, size_t room) {
   char scratch[execinfo::MAX_LINE];
   char *cursor = scratch;
@@ -53,9 +55,12 @@ size_t render(void *address, char *out, size_t room) {
   *cursor = '\0';
 
   const size_t length = static_cast<size_t>(cursor - scratch) + 1;
-  if (out != nullptr && room >= length)
-    for (size_t i = 0; i < length; ++i)
+  if (out != nullptr && room > 0) {
+    const size_t kept = length < room ? length : room;
+    for (size_t i = 0; i + 1 < kept; ++i)
       out[i] = scratch[i];
+    out[kept - 1] = '\0';
+  }
   return length;
 }
 
@@ -80,9 +85,14 @@ LLVM_LIBC_FUNCTION(char **, backtrace_symbols,
 
   char *text = reinterpret_cast<char *>(result) + count * sizeof(char *);
   size_t left = total - count * sizeof(char *);
+  // The set of loaded objects can change between the two passes, so a line
+  // may now need more than it was measured for. It is cut short then, and
+  // never written past the block.
   for (size_t i = 0; i < count; ++i) {
-    result[i] = text;
-    const size_t used = render(buffer[i], text, left);
+    result[i] = left > 0 ? text : const_cast<char *>("");
+    size_t used = render(buffer[i], text, left);
+    if (used > left)
+      used = left;
     text += used;
     left -= used;
   }
