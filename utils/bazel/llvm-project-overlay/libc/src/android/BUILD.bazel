@@ -1023,6 +1023,79 @@ libc_function(
 )
 
 libc_function(
+    name = "__getcwd_chk",
+    srcs = [
+        "__getcwd_chk.cpp",
+    ],
+    hdrs = [
+        "__getcwd_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:getcwd",
+        "//libc/src/__support/macros:config",
+        "//libc/src/unistd:getcwd",
+    ],
+)
+
+libc_function(
+    name = "__memchr_chk",
+    srcs = [
+        "__memchr_chk.cpp",
+    ],
+    hdrs = [
+        "__memchr_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string:memchr",
+        "//libc/src/string:utils",
+    ],
+)
+
+libc_function(
+    name = "__mempcpy_chk",
+    srcs = [
+        "__mempcpy_chk.cpp",
+    ],
+    hdrs = [
+        "__mempcpy_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string:mempcpy",
+        "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_function(
+    name = "__memrchr_chk",
+    srcs = [
+        "__memrchr_chk.cpp",
+    ],
+    hdrs = [
+        "__memrchr_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string:memrchr",
+    ],
+)
+
+libc_function(
     name = "__ppoll_chk",
     srcs = [
         "__ppoll_chk.cpp",
@@ -1045,6 +1118,164 @@ libc_function(
 )
 
 libc_function(
+    name = "__pread64_chk",
+    srcs = [
+        "__pread64_chk.cpp",
+    ],
+    hdrs = [
+        "__pread64_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:off_t",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:pread",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
+        "//libc/src/unistd:pread",
+    ],
+)
+
+libc_function(
+    name = "__pread_chk",
+    srcs = [
+        "__pread_chk.cpp",
+    ],
+    hdrs = [
+        "__pread_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:off_t",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:pread",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:cancel",
+        "//libc/src/unistd:pread",
+    ],
+)
+
+libc_function(
+    name = "__readlink_chk",
+    srcs = [
+        "__readlink_chk.cpp",
+    ],
+    hdrs = [
+        "__readlink_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:readlink",
+        "//libc/src/__support/macros:config",
+        "//libc/src/unistd:readlink",
+    ],
+)
+
+libc_function(
+    name = "__readlinkat_chk",
+    srcs = [
+        "__readlinkat_chk.cpp",
+    ],
+    hdrs = [
+        "__readlinkat_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:readlinkat",
+        "//libc/src/__support/macros:config",
+        "//libc/src/unistd:readlinkat",
+    ],
+)
+
+libc_function(
+    name = "__snprintf_chk",
+    srcs = [
+        "__snprintf_chk.cpp",
+    ],
+    hdrs = [
+        "__snprintf_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdio:buffer_printf",
+        "//libc/src/stdio:vsnprintf",
+    ],
+)
+
+libc_function(
+    name = "__sprintf_chk",
+    srcs = [
+        "__sprintf_chk.cpp",
+    ],
+    hdrs = [
+        "__sprintf_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/stdio:buffer_printf",
+        "//libc/src/stdio:vsnprintf",
+    ],
+)
+
+libc_function(
+    name = "__stpcpy_chk",
+    srcs = [
+        "__stpcpy_chk.cpp",
+    ],
+    hdrs = [
+        "__stpcpy_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "__stpncpy_chk",
+    srcs = [
+        "__stpncpy_chk.cpp",
+    ],
+    hdrs = [
+        "__stpncpy_chk.h",
+    ],
+    deps = [
+        ":fortify",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string:stpncpy",
+        "//libc/src/string:utils",
+        "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_function(
     name = "__umask_chk",
     srcs = [
         "__umask_chk.cpp",
@@ -1058,6 +1289,26 @@ libc_function(
         "//libc/src/__support:common",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:umask",
         "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "android_unsafe_frame_pointer_chase",
+    srcs = [
+        "android_unsafe_frame_pointer_chase.cpp",
+    ],
+    hdrs = [
+        "android_unsafe_frame_pointer_chase.h",
+    ],
+    deps = [
+        "//libc/hdr:signal_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:stack_t",
+        "//libc/src/__support:common",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:sigaltstack",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/threads:thread_headers",
     ],
 )
 
@@ -1215,6 +1466,11 @@ libc_function(
     srcs = ["__libc_init.cpp"],
     hdrs = ["__libc_init.h"],
     deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/src/compat:init_main_thread",
+        "//libc/startup/linux:do_start",
+        ":debuggerd_hook",
+        "//libc/src/__support/threads:linux_shadow_call_stack",
         "//libc/src/__support/threads:thread_headers",
         "//libc/config:app_h",
         "//libc/hdr:elf_proxy",
