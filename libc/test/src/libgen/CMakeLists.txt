@@ -31,13 +31,17 @@ if(LIBC_TEST_SUBPROCESS_TESTS)
       libc.src.libgen.__xpg_basename
   )
 
-  add_libc_test(
-    dirname_death_test
-    SUITE
-      libc-libgen-tests
-    SRCS
-      dirname_death_test.cpp
-    DEPENDS
-      libc.src.libgen.dirname
-  )
+  # bionic returns a buffer the caller may write to, so there is no death
+  # to test.
+  if(NOT LIBC_TARGET_TRIPLE MATCHES "android")
+    add_libc_test(
+      dirname_death_test
+      SUITE
+        libc-libgen-tests
+      SRCS
+        dirname_death_test.cpp
+      DEPENDS
+        libc.src.libgen.dirname
+    )
+  endif()
 endif()
