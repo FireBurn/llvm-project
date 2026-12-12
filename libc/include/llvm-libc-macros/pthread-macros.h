@@ -9,14 +9,20 @@
 #ifndef LLVM_LIBC_MACROS_PTHREAD_MACRO_H
 #define LLVM_LIBC_MACROS_PTHREAD_MACRO_H
 
+#ifdef __ANDROID__ // bionic's value
+#define PTHREAD_NULL 0L
+#else
 #define PTHREAD_NULL 0
+#endif
 
 #define PTHREAD_CREATE_JOINABLE 0
 #define PTHREAD_CREATE_DETACHED 1
 
 // Whether a thread may be cancelled at all.
+#if !defined(__ANDROID__) || defined(LIBC_FULL_BUILD)
 #define PTHREAD_CANCEL_ENABLE 0
 #define PTHREAD_CANCEL_DISABLE 1
+#endif
 
 // When a thread acts on a cancellation request: at its next cancellation
 // point, or as soon as the request arrives.
@@ -110,8 +116,14 @@
     struct __pthread_cleanup_frame __cleanup_frame;                            \
   __pthread_cleanup_push(&__cleanup_frame, (routine), (arg))
 
+#ifdef __ANDROID__
+#define __LIBC_CLEANUP_POP(execute)                                            \
+  __pthread_cleanup_pop(&__cleanup_frame, (execute))
+#else
+#define __LIBC_CLEANUP_POP(execute) __pthread_cleanup_pop((execute))
+#endif
 #define pthread_cleanup_pop(execute)                                           \
-  __pthread_cleanup_pop((execute));                                            \
+  __LIBC_CLEANUP_POP(execute);                                                 \
   }                                                                            \
   while (0)
 
@@ -125,5 +137,14 @@
 
 // llvm libc extensions
 #define PTHREAD_STACK_DYNAMIC_NP 0
+
+#ifdef __ANDROID__
+// bionic has these names whether or not a program asks for GNU ones.
+#ifndef PTHREAD_MUTEX_RECURSIVE_NP
+#define PTHREAD_MUTEX_NORMAL_NP PTHREAD_MUTEX_NORMAL
+#define PTHREAD_MUTEX_RECURSIVE_NP PTHREAD_MUTEX_RECURSIVE
+#define PTHREAD_MUTEX_ERRORCHECK_NP PTHREAD_MUTEX_ERRORCHECK
+#endif
+#endif // __ANDROID__
 
 #endif // LLVM_LIBC_MACROS_PTHREAD_MACRO_H

@@ -41,7 +41,11 @@ LLVM_LIBC_FUNCTION(int, fsetpos, (::FILE * stream, const ::fpos_t *pos)) {
   LIBC_CRASH_ON_NULLPTR(stream);
   LIBC_CRASH_ON_NULLPTR(pos);
   File::Position fpos;
+#ifdef __ANDROID__
+  fpos.offset = *pos;
+#else
   fpos.offset = pos->__pos;
+#endif
 #ifndef __ANDROID__
   inline_memcpy(&fpos.state, &pos->__state, sizeof(internal::mbstate));
 #endif

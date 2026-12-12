@@ -16,7 +16,12 @@
 // glibc's layout, which a program built for glibc initialises statically.
 // __kind holds the type in its low two bits and the robust, priority
 // inheriting and process shared flags above them, as glibc's does.
+#ifdef __ANDROID__
+// C++ names carry the tag, so it has to be the one in Android's binaries.
+typedef struct pthread_mutex_t {
+#else
 typedef struct {
+#endif
 #ifdef __linux__
   __futex_word __ftxw;
 #else
