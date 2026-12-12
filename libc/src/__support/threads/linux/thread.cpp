@@ -44,6 +44,7 @@
 #include "src/__support/threads/linux/futex_utils.h" // For FutexWordType
 #include "src/__support/threads/linux/futex_word.h"
 #include "src/__support/threads/linux/setxid.h"
+#include "src/__support/threads/linux/shadow_call_stack.h"
 #include "src/__support/threads/linux/stack_size.h"
 #include "src/__support/threads/robust_list.h"
 #include "src/__support/threads/thread_attributes.h"
@@ -219,7 +220,7 @@ static int start_thread(void *arg) {
   auto *start_args = reinterpret_cast<StartArgs *>(arg);
   auto *attrib = start_args->thread_attrib;
   auto *clear_tid = static_cast<Futex *>(attrib->platform_data);
-  robust::register_list(attrib);
+  robust::init_list(attrib);
 
   // If explicit scheduling parameters were requested, wait for the parent to
   // apply them via setschedparam. If setschedparam fails, the parent signals
@@ -230,6 +231,9 @@ static int start_thread(void *arg) {
     clear_tid->wait(state, cpp::nullopt, /*is_shared=*/false);
   if (state == static_cast<FutexWordType>(ClearTidState::ABORT))
     linux_syscalls::exit(0);
+
+  // Before anything which might keep its return address there runs.
+  attrib->shadow_call_stack = scs::install(/*fresh=*/true);
 
   if (attrib->style == ThreadStyle::POSIX) {
     ThreadReturnValue retval = start_args->runner.posix_runner(start_args->arg);
@@ -336,7 +340,6 @@ int Thread::run(ThreadStyle style, ThreadRunner runner, void *arg, void *stack,
   attrib->owned_stack = owned_stack;
   attrib->tls = tls.addr;
   attrib->tls_size = tls.size;
-  attrib->joiner = nullptr;
 
   auto *clear_tid = reinterpret_cast<Futex *>(
       adjusted_stack + sizeof(StartArgs) + sizeof(ThreadAttributes));
@@ -430,6 +433,11 @@ collect_finished_thread(ThreadAttributes *attrib, ThreadReturnValue &retval) {
 }
 
 int Thread::join(ThreadReturnValue &retval) {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
+  // Joining waits without limit, so POSIX has it be a cancellation point.
+  internal::cancel_point();
   if (int err = claim_joiner(attrib); err != 0)
     return err;
 
@@ -451,6 +459,9 @@ int Thread::join(ThreadReturnValue &retval) {
 }
 
 int Thread::try_join(ThreadReturnValue &retval) {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   if (int err = claim_joiner(attrib); err != 0)
     return err;
 
@@ -469,6 +480,9 @@ int Thread::try_join(ThreadReturnValue &retval) {
 }
 
 int Thread::detach() {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   uint32_t joinable_state = uint32_t(DetachState::JOINABLE);
   if (attrib->detach_state.compare_exchange_strong(
           joinable_state, uint32_t(DetachState::DETACHED))) {
@@ -520,6 +534,9 @@ static void construct_thread_name_file_path(cpp::StringStream &stream,
 }
 
 int Thread::set_name(const cpp::string_view &name) {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   if (name.size() >= NAME_SIZE_MAX)
     return ERANGE;
 
@@ -554,6 +571,9 @@ int Thread::set_name(const cpp::string_view &name) {
 }
 
 int Thread::get_name(cpp::StringStream &name) const {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   if (name.bufsize() < NAME_SIZE_MAX)
     return ERANGE;
 
@@ -594,6 +614,9 @@ int Thread::get_name(cpp::StringStream &name) const {
 }
 
 int Thread::setschedparam(SchedParameters params) {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   auto result = linux_syscalls::sched_setscheduler(attrib->tid, params.policy,
                                                    &params.param);
   if (!result.has_value())
@@ -602,6 +625,9 @@ int Thread::setschedparam(SchedParameters params) {
 }
 
 int Thread::setschedprio(int prio) {
+  // A handle that is not a thread, as the null one of a thread never started.
+  if (attrib == nullptr)
+    return ESRCH;
   struct sched_param param = {};
   param.sched_priority = prio;
   auto result = linux_syscalls::sched_setparam(attrib->tid, &param);
@@ -734,6 +760,14 @@ void thread_exit(ThreadReturnValue retval, ThreadStyle style) {
   // its own, so it goes back now. The callbacks above may have touched such a
   // module's thread locals, so this comes after them.
   elf::release_dynamic_thread_blocks();
+
+  // Nothing of the program's runs from here, except a signal handler, which
+  // is why signals are kept out first.
+  if (attrib->shadow_call_stack != nullptr) {
+    signals::block_all();
+    scs::release(attrib->shadow_call_stack);
+    attrib->shadow_call_stack = nullptr;
+  }
 
   uint32_t joinable_state = uint32_t(DetachState::JOINABLE);
   if (!attrib->detach_state.compare_exchange_strong(

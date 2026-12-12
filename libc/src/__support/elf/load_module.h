@@ -29,6 +29,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/read.h"
 #include "src/__support/elf/map_segments.h"
 #include "src/__support/elf/module.h"
+#include "src/__support/elf/zip_entry.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
@@ -83,17 +84,65 @@ LIBC_INLINE bool is_loadable_elf(const ElfW(Ehdr) & header) {
          header.e_phnum <= MAX_PHNUM;
 }
 
+// Where an object comes from and goes, when that is not just its path and
+// wherever there is room.
+struct LoadSource {
+  // An open file to load from instead of opening the path, or -1. The caller
+  // keeps it open.
+  int fd = -1;
+  off_t fd_offset = 0;
+  const Placement *placement = nullptr;
+};
+
 // Opens `path` and maps it, applying nothing. The caller owns the mapping and
 // releases it with unmap_module. With `shared_object_only` a file that has to
 // be mapped at the address it was linked for is refused, since this places
 // everything wherever there is room.
-LIBC_INLINE ErrorOr<LoadedModule> map_module(const char *path, size_t page_size,
-                                             bool shared_object_only = false) {
-  auto fd = linux_syscalls::open(path, O_RDONLY, 0);
+LIBC_INLINE ErrorOr<LoadedModule>
+map_module(const char *path, size_t page_size, bool shared_object_only = false,
+           const LoadSource *source = nullptr) {
+  // "archive!/entry" is an object stored inside a zip file.
+  constexpr size_t MAX_ARCHIVE_PATH = 4096;
+  char archive[MAX_ARCHIVE_PATH];
+  const bool given = source != nullptr && source->fd >= 0;
+  const char *separator = given ? nullptr : zip_separator(path);
+  if (separator != nullptr) {
+    const size_t size = static_cast<size_t>(separator - path);
+    if (size >= sizeof(archive))
+      return Error(ENOEXEC);
+    for (size_t i = 0; i < size; ++i)
+      archive[i] = path[i];
+    archive[size] = '\0';
+  }
+
+  ErrorOr<int> fd =
+      given ? ErrorOr<int>(source->fd)
+            : linux_syscalls::open(separator != nullptr ? archive : path,
+                                   O_RDONLY | O_CLOEXEC, 0);
   if (!fd.has_value())
     return Error(fd.error());
 
-  auto close_fd = [&] { linux_syscalls::close(fd.value()); };
+  auto close_fd = [&] {
+    if (!given)
+      linux_syscalls::close(fd.value());
+  };
+
+  // Where in the file the object starts.
+  off_t start = given ? source->fd_offset : 0;
+  if (given &&
+      (start % static_cast<off_t>(page_size) != 0 ||
+       !linux_syscalls::lseek(fd.value(), start, SEEK_SET).has_value()))
+    return Error(ENOEXEC);
+  if (separator != nullptr) {
+    auto found = find_zip_entry(fd.value(), separator + 2, page_size);
+    if (!found.has_value() ||
+        !linux_syscalls::lseek(fd.value(), found.value(), SEEK_SET)
+             .has_value()) {
+      close_fd();
+      return Error(ENOEXEC);
+    }
+    start = found.value();
+  }
 
   ElfW(Ehdr) header;
   auto header_read = linux_syscalls::read(fd.value(), &header, sizeof(header));
@@ -110,8 +159,8 @@ LIBC_INLINE ErrorOr<LoadedModule> map_module(const char *path, size_t page_size,
 
   ElfW(Phdr) phdrs[MAX_PHNUM];
   const size_t phdrs_size = header.e_phnum * sizeof(ElfW(Phdr));
-  if (!linux_syscalls::lseek(fd.value(), static_cast<off_t>(header.e_phoff),
-                             SEEK_SET)
+  if (!linux_syscalls::lseek(
+           fd.value(), start + static_cast<off_t>(header.e_phoff), SEEK_SET)
            .has_value()) {
     close_fd();
     return Error(ENOEXEC);
@@ -124,12 +173,12 @@ LIBC_INLINE ErrorOr<LoadedModule> map_module(const char *path, size_t page_size,
   }
 
   auto mapped =
-      map_segments(fd.value(), phdrs, header.e_phnum, page_size, path);
+      map_segments(fd.value(), phdrs, header.e_phnum, page_size, path, start,
+                   source != nullptr ? source->placement : nullptr);
   struct stat file;
   const bool known =
-      mapped.has_value() &&
-      linux_syscalls::newfstatat(fd.value(), "", &file, AT_EMPTY_PATH)
-          .has_value();
+      mapped.has_value() && start == 0 &&
+      internal::stat_at(fd.value(), "", AT_EMPTY_PATH, &file).has_value();
   close_fd();
   if (!mapped.has_value())
     return Error(mapped.error());
@@ -167,9 +216,10 @@ LIBC_INLINE ErrorOr<LoadedModule> map_module(const char *path, size_t page_size,
 
 // Opens `path`, maps it, and applies the relocations it can resolve on its
 // own. The caller owns the mapping and releases it with unmap_module.
-LIBC_INLINE ErrorOr<LoadedModule> load_module(const char *path,
-                                              size_t page_size) {
-  auto mapped = map_module(path, page_size);
+LIBC_INLINE ErrorOr<LoadedModule>
+load_module(const char *path, size_t page_size,
+            const LoadSource *source = nullptr) {
+  auto mapped = map_module(path, page_size, false, source);
   if (!mapped.has_value())
     return Error(mapped.error());
   LoadedModule loaded = mapped.value();
