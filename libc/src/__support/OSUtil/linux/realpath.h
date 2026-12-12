@@ -21,13 +21,14 @@
 #include "hdr/sys_stat_macros.h"
 #include "hdr/types/mode_t.h"
 #include "hdr/types/size_t.h"
+#include "hdr/types/ssize_t.h"
+#include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/optional.h"
 #include "src/__support/CPP/string.h"
 #include "src/__support/CPP/string_view.h"
-#include "src/__support/OSUtil/linux/stat/kernel_statx_types.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getcwd.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/readlink.h"
-#include "src/__support/OSUtil/linux/syscall_wrappers/statx.h"
 #include "src/__support/OSUtil/path.h"
 #include "src/__support/common.h"
 #include "src/__support/error_or.h"
@@ -214,17 +215,14 @@ LIBC_INLINE ErrorOr<cpp::string_view> readlink(const char *path,
 }
 
 LIBC_INLINE ErrorOr<mode_t> read_file_type(const char *path) {
-  internal::kernel_statx_buf buf;
-  ErrorOr<int> ret =
-      linux_syscalls::statx(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW,
-                            internal::KERNEL_STATX_TYPE_MASK, &buf);
-  if (!ret)
-    return Error(ret.error());
-
-  if (!(buf.stx_mask & internal::KERNEL_STATX_TYPE_MASK))
-    return Error(EIO);
-
-  return static_cast<mode_t>(buf.stx_mode);
+  // Through the stat helper rather than statx itself, which Android's seccomp
+  // policies refuse.
+  struct stat buf;
+  if (auto result =
+          internal::stat_at(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, &buf);
+      !result)
+    return Error(result.error());
+  return static_cast<mode_t>(buf.st_mode);
 }
 
 LIBC_INLINE cpp::optional<Error> resolve_path(PendingPath &pending_path,

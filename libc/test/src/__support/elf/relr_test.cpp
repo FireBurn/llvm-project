@@ -32,7 +32,7 @@ TEST(LlvmLibcElfRelrTest, AddressesAndBitmaps) {
 
   // An address, a bitmap for the words after it, another address, and two
   // bitmaps, the second of which starts 63 words on from the first.
-  const uintptr_t table[] = {
+  const Elf64_Addr table[] = {
       3 * sizeof(uintptr_t),  // word 3
       (0b10110 << 1) | 1,     // words 5, 6 and 8
       70 * sizeof(uintptr_t), // word 70
