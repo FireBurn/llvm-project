@@ -15,8 +15,22 @@
 #include "src/__support/CPP/string_view.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
+
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+#include "src/libgen/bionic_path.h"
+#endif
 
 namespace LIBC_NAMESPACE_DECL {
+
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+
+LLVM_LIBC_FUNCTION(char *, dirname, (char *path)) {
+  static LIBC_THREAD_LOCAL char buffer[PATH_MAX];
+  return internal::copy_component(internal::posix_dirname_of(path), buffer);
+}
+
+#else
 
 LLVM_LIBC_FUNCTION(char *, dirname, (char *path)) {
   if (path == nullptr || path[0] == '\0')
@@ -44,5 +58,7 @@ LLVM_LIBC_FUNCTION(char *, dirname, (char *path)) {
   path[dir_last_non_slash + 1] = '\0';
   return path;
 }
+
+#endif // LIBC_TARGET_OS_IS_ANDROID
 
 } // namespace LIBC_NAMESPACE_DECL
