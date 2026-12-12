@@ -102,3 +102,21 @@ add_libc_test(
     libc.src.pthread.pthread_self
     libc.src.unistd.environ
 )
+
+add_libc_test(
+  lfs64_stdlib_test
+  SUITE
+    libc-compat-tests
+  SRCS
+    lfs64_stdlib_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.hdr.unistd_macros
+    libc.src.compat.lfs64
+    libc.src.string.strdup
+    libc.src.string.strlen
+    libc.src.unistd.access
+    libc.src.unistd.close
+    libc.src.unistd.unlink
+    libc.test.UnitTest.ErrnoCheckingTest
+)
