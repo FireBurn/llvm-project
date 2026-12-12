@@ -1,23 +1,27 @@
 functions:
   - name: htonl
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: uint32_t
     arguments:
       - type: uint32_t
   - name: htons
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: uint16_t
     arguments:
       - type: uint16_t
   - name: ntohl
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: uint32_t
     arguments:
       - type: uint32_t
   - name: ntohs
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: uint16_t

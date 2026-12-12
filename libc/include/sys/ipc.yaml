@@ -1,4 +1,7 @@
 header: sys/ipc.h
+android_includes:
+  - linux/ipc.h
+  - sys/types.h
 standards:
   - posix
   - linux

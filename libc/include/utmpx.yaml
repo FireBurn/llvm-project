@@ -1,4 +1,8 @@
 header: utmpx.h
+android_includes:
+  - sys/types.h
+  - time.h
+header_template: utmpx.h.def
 standards:
   - posix
 macros:

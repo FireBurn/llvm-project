@@ -28,7 +28,7 @@ TEST(LlvmLibcAndroidHeadersTest, StdioBringsTheBionicIncludes) {
   EXPECT_EQ(sizeof(offset), size_t(8));
   EXPECT_EQ(sizeof(word), size_t(4));
   EXPECT_EQ(F_SETFD, 2);
-  EXPECT_GE(__ANDROID_API__, __ANDROID_API_V__);
+  EXPECT_EQ(__ANDROID_API__, __ANDROID_MIN_SDK_VERSION__);
 }
 
 // Android code takes the interface request for an IPv6 address from the
@@ -45,7 +45,8 @@ TEST(LlvmLibcAndroidHeadersTest, Ipv6InterfaceRequestIsDeclared) {
 // <fcntl.h> or <sys/ioctl.h>.
 TEST(LlvmLibcAndroidHeadersTest, UnistdDeclaresFcntlAndIoctl) {
   int (*fcntl_function)(int, int, ...) = fcntl;
-  int (*ioctl_function)(int, unsigned long, ...) = ioctl;
+  // Overloaded in C++ as bionic's is, so the type has to pick one.
+  int (*ioctl_function)(int, int, ...) = ioctl;
   EXPECT_TRUE(fcntl_function != nullptr);
   EXPECT_TRUE(ioctl_function != nullptr);
   int (*setgroups_function)(size_t, const gid_t *) = setgroups;

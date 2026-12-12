@@ -16,6 +16,12 @@
 
 #include "endian-macros.h"
 
+#ifdef __ANDROID__ // BSD's other spellings, which bionic has
+#define _BYTE_ORDER __BYTE_ORDER__
+#define _LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN__
+#define _BIG_ENDIAN __ORDER_BIG_ENDIAN__
+#endif
+
 #define betoh16(x) be16toh(x)
 #define betoh32(x) be32toh(x)
 #define betoh64(x) be64toh(x)

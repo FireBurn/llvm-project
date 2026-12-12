@@ -1,4 +1,6 @@
 header: sys/quota.h
+android_includes:
+  - linux/quota.h
 standards:
   - gnu
 macros:

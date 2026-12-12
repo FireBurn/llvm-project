@@ -1,4 +1,7 @@
 header: net/ethernet.h
+android_includes:
+  - linux/if_ether.h
+  - sys/types.h
 standards:
   - bsd
 macros:
