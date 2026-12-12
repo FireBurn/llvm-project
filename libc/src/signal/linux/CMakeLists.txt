@@ -381,3 +381,84 @@ add_entrypoint_object(
     libc.src.__support.macros.null_check
     libc.src.__support.threads.thread
 )
+
+add_entrypoint_object(
+  sighold
+  SRCS
+    sighold.cpp
+  HDRS
+    ../sighold.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.signal.sigemptyset
+    libc.src.signal.sigaddset
+    libc.src.signal.sigprocmask
+)
+
+add_entrypoint_object(
+  sigrelse
+  SRCS
+    sigrelse.cpp
+  HDRS
+    ../sigrelse.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.signal.sigemptyset
+    libc.src.signal.sigaddset
+    libc.src.signal.sigprocmask
+)
+
+add_entrypoint_object(
+  sigignore
+  SRCS
+    sigignore.cpp
+  HDRS
+    ../sigignore.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.struct_sigaction
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.signal.sigaction
+)
+
+add_entrypoint_object(
+  sigpause
+  SRCS
+    sigpause.cpp
+  HDRS
+    ../sigpause.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.signal.sigprocmask
+    libc.src.signal.sigdelset
+    libc.src.signal.sigsuspend
+)
+
+add_entrypoint_object(
+  sigset
+  SRCS
+    sigset.cpp
+  HDRS
+    ../sigset.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.hdr.types.struct_sigaction
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.signal.sigemptyset
+    libc.src.signal.sigaddset
+    libc.src.signal.sigaction
+    libc.src.signal.sigprocmask
+    libc.src.signal.sigismember
+)
