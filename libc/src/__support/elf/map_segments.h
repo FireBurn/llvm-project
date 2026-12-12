@@ -54,11 +54,45 @@ struct MappedModule {
   // The linker namespace the module was loaded into. Null for the default
   // one, which is where everything the startup linker loaded is.
   void *ns = nullptr;
+  // Loaded into memory the caller reserved, which is theirs again, still
+  // reserved, when the module goes.
+  bool in_caller_space = false;
+  // Never unloaded: dlopen was given RTLD_NODELETE, or the object says it is
+  // not to be (DF_1_NODELETE). Code in it may be running when dlclose is
+  // called for it, and objects of its types may outlive the call.
+  bool nodelete = false;
   // The file it was mapped from, for an object that is a file of its own. The
   // inode is zero for the others, and for what the kernel mapped.
   uint64_t device = 0;
   uint64_t inode = 0;
 };
+
+// Memory a caller reserved for an object to be placed in.
+struct Placement {
+  void *address = nullptr;
+  size_t room = 0;
+  // Whether an object which does not fit may go elsewhere.
+  bool only_a_hint = false;
+};
+
+// Where the module's link_map goes, which lasts as long as the module does.
+// Only for a module that map_segments mapped.
+LIBC_INLINE struct link_map *link_map_in(const MappedModule &module,
+                                         size_t page_size) {
+  return reinterpret_cast<struct link_map *>(
+      static_cast<char *>(module.reservation) + module.reservation_size -
+      page_size);
+}
+
+LIBC_INLINE void unmap_module(const MappedModule &module) {
+  if (module.reservation == nullptr)
+    return;
+  if (module.in_caller_space)
+    linux_syscalls::mmap(module.reservation, module.reservation_size, PROT_NONE,
+                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+  else
+    linux_syscalls::munmap(module.reservation, module.reservation_size);
+}
 
 LIBC_INLINE int segment_protection(ElfW(Word) flags) {
   int prot = 0;
@@ -79,6 +113,9 @@ LIBC_INLINE int segment_protection(ElfW(Word) flags) {
 // have to keep their relative offsets for the module's own relocations to be
 // correct.
 //
+// `file_offset` is where in the file the object starts, which is not zero for
+// one stored in an archive, and has to be a whole number of pages.
+//
 // A page of its own past the segments holds what a debugger and dlinfo are
 // given to describe the module, and a copy of `path`. The string a caller
 // passes in is often a buffer it is about to reuse or release, and the module
@@ -86,10 +123,10 @@ LIBC_INLINE int segment_protection(ElfW(Word) flags) {
 //
 // On failure the reservation is released, so a caller never has to unmap a
 // partially built module.
-LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
-                                               ElfW(Half) phnum,
-                                               size_t page_size,
-                                               const char *path) {
+LIBC_INLINE ErrorOr<MappedModule>
+map_segments(int fd, const ElfW(Phdr) * phdrs, ElfW(Half) phnum,
+             size_t page_size, const char *path, off_t file_offset = 0,
+             const Placement *placement = nullptr) {
   LoadLayout layout(phdrs, phnum);
   const size_t alignment = cpp::max<size_t>(layout.alignment(), page_size);
   if (layout.empty() || !layout.well_formed(page_size) ||
@@ -98,13 +135,18 @@ LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
 
   const size_t span = layout.reservation_size(page_size);
   const size_t total = span + page_size;
+  const bool placed = placement != nullptr && total <= placement->room;
+  if (!placed && placement != nullptr && !placement->only_a_hint)
+    return Error(ENOMEM);
   // mmap aligns to a page only. A segment that needs more gets it by reserving
-  // that much extra and giving back what is left at both ends.
-  const size_t extra = alignment - page_size;
+  // that much extra and giving back what is left at both ends. The caller
+  // chose the address of a placement, so that is used as it is.
+  const size_t extra = placed ? 0 : alignment - page_size;
   if (extra > SIZE_MAX - total)
     return Error(ENOMEM);
-  auto reservation = linux_syscalls::mmap(nullptr, total + extra, PROT_NONE,
-                                          MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  auto reservation = linux_syscalls::mmap(
+      placed ? placement->address : nullptr, total + extra, PROT_NONE,
+      MAP_PRIVATE | MAP_ANONYMOUS | (placed ? MAP_FIXED : 0), -1, 0);
   if (!reservation.has_value())
     return Error(reservation.error());
 
@@ -124,7 +166,11 @@ LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
   const ElfW(Addr) bias = base - first;
 
   auto fail = [&](int error) -> ErrorOr<MappedModule> {
-    linux_syscalls::munmap(reinterpret_cast<void *>(base), total);
+    MappedModule partial;
+    partial.reservation = reinterpret_cast<void *>(base);
+    partial.reservation_size = total;
+    partial.in_caller_space = placed;
+    unmap_module(partial);
     return Error(error);
   };
 
@@ -149,9 +195,10 @@ LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
     if (phdr.p_filesz != 0) {
       const size_t length =
           LoadLayout::page_align_up(file_end, page_size) - start;
-      auto mapped = linux_syscalls::mmap(reinterpret_cast<void *>(start),
-                                         length, prot, MAP_PRIVATE | MAP_FIXED,
-                                         fd, static_cast<off_t>(offset));
+      auto mapped =
+          linux_syscalls::mmap(reinterpret_cast<void *>(start), length, prot,
+                               MAP_PRIVATE | MAP_FIXED, fd,
+                               file_offset + static_cast<off_t>(offset));
       if (!mapped.has_value())
         return fail(mapped.error());
       mapped_to = start + length;
@@ -217,21 +264,8 @@ LIBC_INLINE ErrorOr<MappedModule> map_segments(int fd, const ElfW(Phdr) * phdrs,
   module.reservation_size = total;
   module.load_bias = bias;
   module.name = stored;
+  module.in_caller_space = placed;
   return module;
-}
-
-// Where the module's link_map goes, which lasts as long as the module does.
-// Only for a module that map_segments mapped.
-LIBC_INLINE struct link_map *link_map_in(const MappedModule &module,
-                                         size_t page_size) {
-  return reinterpret_cast<struct link_map *>(
-      static_cast<char *>(module.reservation) + module.reservation_size -
-      page_size);
-}
-
-LIBC_INLINE void unmap_module(const MappedModule &module) {
-  if (module.reservation != nullptr)
-    linux_syscalls::munmap(module.reservation, module.reservation_size);
 }
 
 } // namespace elf

@@ -203,6 +203,8 @@ libc_support_library(
     ],
     hdrs = ["dir.h"],
     deps = [
+        "//libc/src/__support/OSUtil:linux_stat_stat_via_statx",
+        "//libc/hdr/types:struct_stat",
         ":dir_scan_impl",
         ":dir_scan_result",
         "//libc/hdr:errno_macros",
