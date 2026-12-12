@@ -321,6 +321,26 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "linux_shadow_call_stack",
+    hdrs = ["linux/shadow_call_stack.h"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        "//libc/hdr:sys_mman_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:mmap",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:mprotect",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:munmap",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros/properties:architectures",
+    ],
+)
+
+libc_support_library(
     name = "linux_thread",
     srcs = ["linux/thread.cpp"],
     full_build_only = True,
@@ -335,6 +355,7 @@ libc_support_library(
         ":linux_futex_word_type",
         ":linux_setxid",
         ":linux_setxid_signal",
+        ":linux_shadow_call_stack",
         ":linux_stack_size",
         ":linux_tls",
         ":mutex",
@@ -577,10 +598,22 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "pthread_attr_bits",
+    hdrs = ["pthread_attr_bits.h"],
+    deps = [
+        "//libc/hdr/types:pthread_barrierattr_t",
+        "//libc/include:llvm_libc_types_pthread_barrierattr_t",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "linux_barrier",
     srcs = ["linux/barrier.cpp"],
     hdrs = ["linux/barrier.h"],
     deps = [
+        ":pthread_attr_bits",
         ":linux_futex_utils",
         ":raw_mutex",
         ":sleep",
