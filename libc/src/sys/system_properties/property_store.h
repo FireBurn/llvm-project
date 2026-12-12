@@ -58,7 +58,6 @@ constexpr char INFO_FILE[] = "property_info";
 constexpr char SERIAL_FILE[] = "properties_serial";
 constexpr char SERIAL_CONTEXT[] = "u:object_r:properties_serial:s0";
 constexpr char SELINUX_XATTR[] = "security.selinux";
-constexpr size_t MAX_CONTEXTS = 512;
 constexpr char APPCOMPAT_PREFIX[] = "ro.appcompat_override.";
 constexpr char APPCOMPAT_ENV[] = "BIONIC_APPCOMPAT_OVERRIDE";
 
@@ -73,7 +72,9 @@ struct State {
   bool appcompat_override = false;
   bool appcompat_override_checked = false;
   PropertyInfo info;
-  Area *contexts[MAX_CONTEXTS] = {};
+  // One for each context the info file names, of which there is no fixed
+  // number: an Android build today has several hundred.
+  Area **contexts = nullptr;
   char filename[PATH_MAX] = {};
 };
 
@@ -214,6 +215,15 @@ LIBC_INLINE bool map_info(const char *directory) {
     libc_errno = EINVAL;
     return false;
   }
+  const uint32_t count = s.info.num_contexts();
+  auto table = linux_syscalls::mmap(nullptr, (count + 1) * sizeof(Area *),
+                                    PROT_READ | PROT_WRITE,
+                                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (!table.has_value()) {
+    libc_errno = table.error();
+    return false;
+  }
+  s.contexts = static_cast<Area **>(table.value());
   return true;
 }
 
@@ -231,7 +241,7 @@ LIBC_INLINE int create_directory() {
   if (s.area == nullptr)
     return -1;
   const uint32_t count = s.info.num_contexts();
-  for (uint32_t i = 0; i < count && i < MAX_CONTEXTS; ++i) {
+  for (uint32_t i = 0; i < count; ++i) {
     const char *context = s.info.context(i);
     if (context == nullptr || !join(path, filename(), context)) {
       libc_errno = EINVAL;
@@ -317,7 +327,7 @@ LIBC_INLINE Area *area_for(const char *name) {
   if (!s.directory)
     return s.area;
   const uint32_t index = s.info.context_of(name);
-  if (index == NO_INDEX || index >= MAX_CONTEXTS) {
+  if (index == NO_INDEX || index >= s.info.num_contexts()) {
     libc_errno = ENOENT;
     return nullptr;
   }
@@ -365,7 +375,7 @@ template <typename Function> LIBC_INLINE bool for_each_area(Function function) {
     return true;
   }
   const uint32_t count = s.info.num_contexts();
-  for (uint32_t i = 0; i < count && i < MAX_CONTEXTS; ++i) {
+  for (uint32_t i = 0; i < count; ++i) {
     if (s.contexts[i] == nullptr) {
       char path[PATH_MAX];
       const char *context = s.info.context(i);
