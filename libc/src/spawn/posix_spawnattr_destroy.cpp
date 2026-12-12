@@ -16,8 +16,10 @@
 #include "hdr/errno_macros.h"
 #include "hdr/spawn_macros.h"
 #include "hdr/types/posix_spawnattr_t.h"
+#include "src/__support/CPP/new.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -26,7 +28,10 @@ namespace LIBC_NAMESPACE_DECL {
 LLVM_LIBC_FUNCTION(int, posix_spawnattr_destroy, (posix_spawnattr_t * attr)) {
   if (attr == nullptr)
     return EINVAL;
-  // There is nothing held on to, so there is nothing to give back.
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  ::operator delete(*attr);
+  *attr = nullptr;
+#endif
   return 0;
 }
 

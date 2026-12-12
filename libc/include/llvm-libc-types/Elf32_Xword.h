@@ -11,6 +11,10 @@
 
 #include "../llvm-libc-macros/stdint-macros.h"
 
+#ifdef __ANDROID__
+typedef unsigned long long Elf32_Xword; // bionic's
+#else
 typedef uint64_t Elf32_Xword;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF32_XWORD_H

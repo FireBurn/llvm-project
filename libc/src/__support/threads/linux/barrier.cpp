@@ -8,6 +8,7 @@
 
 #include "src/__support/threads/linux/barrier.h"
 #include "hdr/errno_macros.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 #include "src/__support/threads/sleep.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -22,7 +23,8 @@ int Barrier::init(Barrier *b, const pthread_barrierattr_t *attr,
   b->arrived = 0;
   b->round = 0;
   b->inside = 0;
-  b->pshared = attr ? attr->pshared == PTHREAD_PROCESS_SHARED : false;
+  b->pshared =
+      attr ? barrierattr::pshared(*attr) == PTHREAD_PROCESS_SHARED : false;
   return 0;
 }
 

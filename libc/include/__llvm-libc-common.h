@@ -20,7 +20,8 @@
 // defining one of these before including anything; where it has not, or
 // where it asked for all of them at once, the rest of the set is settled
 // here so that a program reading them back sees a consistent answer.
-#ifdef _GNU_SOURCE
+// bionic's headers only read these, so a program may still define them later.
+#if defined _GNU_SOURCE && !defined __ANDROID__
 #undef _POSIX_SOURCE
 #define _POSIX_SOURCE 1
 #undef _POSIX_C_SOURCE
@@ -36,7 +37,7 @@
      !defined _ISOC99_SOURCE && !defined _ISOC11_SOURCE &&                     \
      !defined _ISOC23_SOURCE && !defined _ISOC2X_SOURCE &&                     \
      !defined _POSIX_SOURCE && !defined _POSIX_C_SOURCE &&                     \
-     !defined _XOPEN_SOURCE)
+     !defined _XOPEN_SOURCE && !defined __ANDROID__)
 #undef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE 1
 #undef _POSIX_SOURCE
@@ -83,7 +84,11 @@
 #endif
 
 #undef __NOEXCEPT
-#if __cplusplus >= 201103L
+#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)
+// bionic declares nothing as not throwing, and Android sources declare some
+// of these functions again without saying so.
+#define __NOEXCEPT
+#elif __cplusplus >= 201103L
 #define __NOEXCEPT noexcept
 #else
 #define __NOEXCEPT throw()

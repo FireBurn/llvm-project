@@ -1,0 +1,23 @@
+header: sys/capability.h
+header_template: capability.h.def
+standards:
+  - linux
+macros: []
+types: []
+enums: []
+objects: []
+functions:
+  - name: capget
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: cap_user_header_t
+      - type: cap_user_data_t
+  - name: capset
+    standards:
+      - linux
+    return_type: int
+    arguments:
+      - type: cap_user_header_t
+      - type: const cap_user_data_t

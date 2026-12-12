@@ -1183,6 +1183,16 @@ add_header_macro(
 )
 
 add_header_macro(
+  sys_capability
+  ../libc/include/sys/capability.yaml
+  sys/capability.h
+  DEPENDS
+    .llvm_libc_common_h
+    .llvm-libc-types.cap_user_data_t
+    .llvm-libc-types.cap_user_header_t
+)
+
+add_header_macro(
   sys_inotify
   ../libc/include/sys/inotify.yaml
   sys/inotify.h
@@ -1291,6 +1301,7 @@ add_header(
     sys/cdefs.h
   DEPENDS
     .llvm_libc_common_h
+    .llvm-libc-macros.android_versioning_macros
     .llvm-libc-macros.fcntl_macros
     .llvm-libc-types.off64_t
 )
@@ -2290,6 +2301,15 @@ add_header_macro(
     .llvm-libc-macros.null_macro
     .llvm-libc-types.locale_t
     .llvm-libc-types.struct_lconv
+)
+
+add_header_macro(
+  xlocale
+  ../libc/include/xlocale.yaml
+  xlocale.h
+  DEPENDS
+    .llvm_libc_common_h
+    .locale
 )
 
 add_header_macro(

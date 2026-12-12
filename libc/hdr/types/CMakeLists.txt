@@ -519,6 +519,14 @@ add_proxy_header_library(
 )
 
 add_proxy_header_library(
+  pthread_rwlockattr_t
+  HDRS
+    pthread_rwlockattr_t.h
+  FULL_BUILD_DEPENDS
+    libc.include.llvm-libc-types.pthread_rwlockattr_t
+)
+
+add_proxy_header_library(
   pthread_attr_t
   HDRS
     pthread_attr_t.h

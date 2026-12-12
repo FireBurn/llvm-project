@@ -1,0 +1,28 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// POSIX header sys/personality.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_SYS_PERSONALITY_H
+#define _LLVM_LIBC_SYS_PERSONALITY_H
+
+#include "../__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// bionic takes the persona as an unsigned int.
+__BEGIN_C_DECLS
+int personality(unsigned int) __NOEXCEPT;
+__END_C_DECLS
+#endif
+
+#endif // _LLVM_LIBC_SYS_PERSONALITY_H

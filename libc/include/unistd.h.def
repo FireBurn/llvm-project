@@ -1,0 +1,32 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header unistd.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_UNISTD_H
+#define _LLVM_LIBC_UNISTD_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// What bionic's header of this name brings, which Android sources rely on.
+#include <errno.h>
+__BEGIN_C_DECLS
+int fcntl(int, int, ...) __NOEXCEPT;
+__END_C_DECLS
+#include <sys/ioctl.h>
+#include <sys/select.h>
+#include <sys/types.h>
+#endif
+
+#endif // _LLVM_LIBC_UNISTD_H

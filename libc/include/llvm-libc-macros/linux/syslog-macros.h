@@ -15,6 +15,8 @@
 #define LLVM_LIBC_MACROS_LINUX_SYSLOG_MACROS_H
 
 // The socket of the system logger.
+#if !defined(__ANDROID__) || defined(LIBC_FULL_BUILD)
 #define _PATH_LOG "/dev/log"
+#endif
 
 #endif // LLVM_LIBC_MACROS_LINUX_SYSLOG_MACROS_H

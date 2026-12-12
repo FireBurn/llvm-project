@@ -19,4 +19,15 @@
 
 #include "llvm-libc-macros/math-function-macros.h"
 
+#ifdef __ANDROID__
+// bionic's names, which code shared with its libm uses.
+typedef float_t __float_t;
+typedef double_t __double_t;
+#endif
+
+#ifdef __ANDROID__
+// bionic's <math.h> brings the integer limits.
+#include <limits.h>
+#endif
+
 #endif // LLVM_LIBC_MATH_H

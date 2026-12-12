@@ -1,4 +1,7 @@
 header: sys/user.h
+android_includes:
+  - stddef.h
+  - stdint.h
 standards:
   - linux
 types:

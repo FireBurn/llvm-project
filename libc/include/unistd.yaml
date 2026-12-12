@@ -1,4 +1,5 @@
 header: unistd.h
+header_template: unistd.h.def
 standards:
   - posix
 macros:
@@ -265,6 +266,7 @@ functions:
     arguments:
       - type: const char *
   - name: confstr
+    guard: "!__ANDROID__" # bionic has none, and Android sources bring their own
     standards:
       - posix
     return_type: size_t
@@ -565,6 +567,7 @@ functions:
       - type: __getoptargv_t
       - type: const char *
   - name: getpass
+    guard: "!__ANDROID__"
     standards:
       - bsd
     return_type: char *
@@ -641,6 +644,7 @@ functions:
     arguments:
       - type: void
   - name: ioctl
+    guard: "!__ANDROID__"
     standards:
       - bsd
     return_type: int

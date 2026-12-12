@@ -1,4 +1,7 @@
 header: sys/stat.h
+android_includes:
+  - sys/types.h
+header_template: stat.h.def
 standards:
   - posix
 macros:

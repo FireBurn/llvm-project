@@ -16,6 +16,9 @@
 
 #include "../llvm-libc-macros/stdint-macros.h"
 #include "pid_t.h"
+#ifdef __ANDROID__
+#include "struct_timeval.h"
+#endif
 
 #define __UT_LINESIZE 32
 #define __UT_NAMESIZE 32
@@ -39,11 +42,16 @@ struct utmpx {
   char ut_user[__UT_NAMESIZE];  // Who.
   char ut_host[__UT_HOSTSIZE];  // Where from, for a remote login.
   struct __exit_status ut_exit; // How it ended, for a dead process.
-  int32_t ut_session;           // The session, for a windowing system.
+#ifdef __ANDROID__              // bionic's widths
+  long ut_session;
+  struct timeval ut_tv;
+#else
+  int32_t ut_session; // The session, for a windowing system.
   struct {
     int32_t tv_sec;
     int32_t tv_usec;
-  } ut_tv;               // When the record was made.
+  } ut_tv; // When the record was made.
+#endif
   int32_t ut_addr_v6[4]; // The remote address.
   char __libc_reserved[20];
 };

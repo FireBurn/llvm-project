@@ -22,7 +22,7 @@
 // kernel is right only where that header has been read and its
 // guard says the definition is the kernel's.
 #if !(defined(__UAPI_DEF_IP6_MTUINFO) && __UAPI_DEF_IP6_MTUINFO &&             \
-      defined(_LINUX_IN6_H))
+      (defined(_IPV6_H) || defined(_UAPI_IPV6_H)))
 // What IPV6_PATHMTU reports: the path's largest packet, in host order,
 // and where that path leads.
 struct ip6_mtuinfo {

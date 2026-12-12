@@ -11,6 +11,7 @@
 #include "hdr/errno_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 
 #include <pthread.h> // pthread_rwlockattr_t
 
@@ -24,7 +25,7 @@ LLVM_LIBC_FUNCTION(int, pthread_rwlockattr_setkind_np,
       pref != PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP)
     return EINVAL;
 
-  attr->pref = pref;
+  rwlockattr::set_pref(*attr, pref);
   return 0;
 }
 

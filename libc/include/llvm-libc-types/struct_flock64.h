@@ -15,8 +15,10 @@
 #include <stdint.h>
 
 // <linux/fcntl.h> defines the same struct flock64. A program that includes it
-// first would see a redefinition, so libc defers to it then.
-#ifndef _ASM_GENERIC_FCNTL_H
+// first would see a redefinition, so libc defers to it then. Android's copy of
+// that header includes <bits/flock64.h> instead of defining it, and that one
+// says so.
+#if !defined(_ASM_GENERIC_FCNTL_H) || defined(__LLVM_LIBC_BITS_FLOCK)
 struct flock64 {
   int16_t l_type;
   int16_t l_whence;

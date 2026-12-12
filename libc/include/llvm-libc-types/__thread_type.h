@@ -14,6 +14,10 @@
 // every other C library makes this a scalar and a great deal of software
 // takes that for granted: it compares two of them, tests one against zero,
 // or prints one. The width and meaning are the same either way.
+#ifdef __ANDROID__
+typedef long __thread_type; // bionic's pthread_t
+#else
 typedef unsigned long __thread_type;
+#endif
 
 #endif // LLVM_LIBC_TYPES___THREAD_TYPE_H

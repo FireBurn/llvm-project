@@ -417,4 +417,197 @@
 #define SCNbMAX __UINTMAX_FMTb__
 #define SCNbPTR __UINTPTR_FMTb__
 
+#ifdef __ANDROID__
+// bionic's strings. Its fast 16 and 32 bit types are long, which the compiler's
+// own definitions do not know, and -Wformat checks the strings against them.
+#undef PRIB16
+#define PRIB16 "B"
+#undef PRIB64
+#define PRIB64 "lB"
+#undef PRIB8
+#define PRIB8 "B"
+#undef PRIBFAST16
+#define PRIBFAST16 "lB"
+#undef PRIBFAST32
+#define PRIBFAST32 "lB"
+#undef PRIBFAST64
+#define PRIBFAST64 "lB"
+#undef PRIBFAST8
+#define PRIBFAST8 "B"
+#undef PRIBLEAST16
+#define PRIBLEAST16 "B"
+#undef PRIBLEAST64
+#define PRIBLEAST64 "lB"
+#undef PRIBLEAST8
+#define PRIBLEAST8 "B"
+#undef PRIBMAX
+#define PRIBMAX "jB"
+#undef PRIBPTR
+#define PRIBPTR "lB"
+#undef PRIX16
+#define PRIX16 "X"
+#undef PRIX8
+#define PRIX8 "X"
+#undef PRIXFAST16
+#define PRIXFAST16 "lX"
+#undef PRIXFAST32
+#define PRIXFAST32 "lX"
+#undef PRIXFAST8
+#define PRIXFAST8 "X"
+#undef PRIXLEAST16
+#define PRIXLEAST16 "X"
+#undef PRIXLEAST8
+#define PRIXLEAST8 "X"
+#undef PRIXMAX
+#define PRIXMAX "jX"
+#undef PRIb16
+#define PRIb16 "b"
+#undef PRIb64
+#define PRIb64 "lb"
+#undef PRIb8
+#define PRIb8 "b"
+#undef PRIbFAST16
+#define PRIbFAST16 "lb"
+#undef PRIbFAST32
+#define PRIbFAST32 "lb"
+#undef PRIbFAST64
+#define PRIbFAST64 "lb"
+#undef PRIbFAST8
+#define PRIbFAST8 "b"
+#undef PRIbLEAST16
+#define PRIbLEAST16 "b"
+#undef PRIbLEAST64
+#define PRIbLEAST64 "lb"
+#undef PRIbLEAST8
+#define PRIbLEAST8 "b"
+#undef PRIbMAX
+#define PRIbMAX "jb"
+#undef PRIbPTR
+#define PRIbPTR "lb"
+#undef PRId16
+#define PRId16 "d"
+#undef PRId8
+#define PRId8 "d"
+#undef PRIdFAST16
+#define PRIdFAST16 "ld"
+#undef PRIdFAST32
+#define PRIdFAST32 "ld"
+#undef PRIdFAST8
+#define PRIdFAST8 "d"
+#undef PRIdLEAST16
+#define PRIdLEAST16 "d"
+#undef PRIdLEAST8
+#define PRIdLEAST8 "d"
+#undef PRIdMAX
+#define PRIdMAX "jd"
+#undef PRIi16
+#define PRIi16 "i"
+#undef PRIi8
+#define PRIi8 "i"
+#undef PRIiFAST16
+#define PRIiFAST16 "li"
+#undef PRIiFAST32
+#define PRIiFAST32 "li"
+#undef PRIiFAST8
+#define PRIiFAST8 "i"
+#undef PRIiLEAST16
+#define PRIiLEAST16 "i"
+#undef PRIiLEAST8
+#define PRIiLEAST8 "i"
+#undef PRIiMAX
+#define PRIiMAX "ji"
+#undef PRIo16
+#define PRIo16 "o"
+#undef PRIo8
+#define PRIo8 "o"
+#undef PRIoFAST16
+#define PRIoFAST16 "lo"
+#undef PRIoFAST32
+#define PRIoFAST32 "lo"
+#undef PRIoFAST8
+#define PRIoFAST8 "o"
+#undef PRIoLEAST16
+#define PRIoLEAST16 "o"
+#undef PRIoLEAST8
+#define PRIoLEAST8 "o"
+#undef PRIoMAX
+#define PRIoMAX "jo"
+#undef PRIu16
+#define PRIu16 "u"
+#undef PRIu8
+#define PRIu8 "u"
+#undef PRIuFAST16
+#define PRIuFAST16 "lu"
+#undef PRIuFAST32
+#define PRIuFAST32 "lu"
+#undef PRIuFAST8
+#define PRIuFAST8 "u"
+#undef PRIuLEAST16
+#define PRIuLEAST16 "u"
+#undef PRIuLEAST8
+#define PRIuLEAST8 "u"
+#undef PRIuMAX
+#define PRIuMAX "ju"
+#undef PRIx16
+#define PRIx16 "x"
+#undef PRIx8
+#define PRIx8 "x"
+#undef PRIxFAST16
+#define PRIxFAST16 "lx"
+#undef PRIxFAST32
+#define PRIxFAST32 "lx"
+#undef PRIxFAST8
+#define PRIxFAST8 "x"
+#undef PRIxLEAST16
+#define PRIxLEAST16 "x"
+#undef PRIxLEAST8
+#define PRIxLEAST8 "x"
+#undef PRIxMAX
+#define PRIxMAX "jx"
+#undef SCNb64
+#define SCNb64 "lb"
+#undef SCNbFAST16
+#define SCNbFAST16 "lb"
+#undef SCNbFAST32
+#define SCNbFAST32 "lb"
+#undef SCNbFAST64
+#define SCNbFAST64 "lb"
+#undef SCNbLEAST64
+#define SCNbLEAST64 "lb"
+#undef SCNbMAX
+#define SCNbMAX "jb"
+#undef SCNbPTR
+#define SCNbPTR "lb"
+#undef SCNdFAST16
+#define SCNdFAST16 "ld"
+#undef SCNdFAST32
+#define SCNdFAST32 "ld"
+#undef SCNdMAX
+#define SCNdMAX "jd"
+#undef SCNiFAST16
+#define SCNiFAST16 "li"
+#undef SCNiFAST32
+#define SCNiFAST32 "li"
+#undef SCNiMAX
+#define SCNiMAX "ji"
+#undef SCNoFAST16
+#define SCNoFAST16 "lo"
+#undef SCNoFAST32
+#define SCNoFAST32 "lo"
+#undef SCNoMAX
+#define SCNoMAX "jo"
+#undef SCNuFAST16
+#define SCNuFAST16 "lu"
+#undef SCNuFAST32
+#define SCNuFAST32 "lu"
+#undef SCNuMAX
+#define SCNuMAX "ju"
+#undef SCNxFAST16
+#define SCNxFAST16 "lx"
+#undef SCNxFAST32
+#define SCNxFAST32 "lx"
+#undef SCNxMAX
+#define SCNxMAX "jx"
+#endif // __ANDROID__
+
 #endif // LLVM_LIBC_MACROS_INTTYPES_MACROS_H

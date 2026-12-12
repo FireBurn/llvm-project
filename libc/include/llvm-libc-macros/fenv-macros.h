@@ -56,6 +56,18 @@
 #define FE_UPWARD 0x800
 #endif
 
+#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)
+// bionic's is the address of an object, which Android's binaries import. It
+// holds the default environment, so it is also just an environment to set.
+#include "../llvm-libc-types/fenv_t.h"
+#ifdef __cplusplus
+extern "C" const fenv_t __fe_dfl_env;
+#else
+extern const fenv_t __fe_dfl_env;
+#endif
+#define FE_DFL_ENV (&__fe_dfl_env)
+#else
 #define FE_DFL_ENV ((fenv_t *)-1)
+#endif
 
 #endif // LLVM_LIBC_MACROS_FENV_MACROS_H
