@@ -16,6 +16,10 @@
 
 #include "../llvm-libc-macros/stdint-macros.h"
 
+#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)
+// As in bionic, this is the kernel's.
+#include <linux/icmp.h>
+#else
 /// The eight bytes an ICMP message begins with. What the last four hold
 /// depends on which kind of message it is.
 struct icmphdr {
@@ -39,5 +43,6 @@ struct icmphdr {
     } frag;
   } un;
 };
+#endif
 
 #endif // LLVM_LIBC_TYPES_STRUCT_ICMPHDR_H

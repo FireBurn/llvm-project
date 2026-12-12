@@ -44,7 +44,8 @@
 // with a string which may not be that buffer at all. They are separate
 // functions, and this is the name the POSIX one goes by, as it does in
 // glibc.
-#ifndef _GNU_SOURCE
+// bionic's symbol of the plain name is already the POSIX one.
+#if !defined(_GNU_SOURCE) && !defined(__ANDROID__)
 #define strerror_r __xpg_strerror_r
 #endif
 

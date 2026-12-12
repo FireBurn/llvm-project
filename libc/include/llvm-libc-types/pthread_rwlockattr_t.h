@@ -8,9 +8,14 @@
 #ifndef LLVM_LIBC_TYPES_PTHREAD_RWLOCKATTR_T_H
 #define LLVM_LIBC_TYPES_PTHREAD_RWLOCKATTR_T_H
 
+#if defined(__ANDROID__)
+// bionic's definition: the type is part of C++ names in Android's binaries.
+typedef long pthread_rwlockattr_t;
+#else
 typedef struct __attribute__((aligned(8))) {
   int pshared;
   int pref;
 } pthread_rwlockattr_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_RWLOCKATTR_T_H

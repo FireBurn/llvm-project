@@ -1,4 +1,6 @@
 header: uchar.h
+android_includes:
+  - stddef.h
 standards:
   - stdc
 functions:

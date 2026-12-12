@@ -25,7 +25,7 @@
 
 #ifndef FLT_ROUNDS
 #if __has_builtin(__builtin_flt_rounds)
-#define FLT_ROUNDS __builtin_flt_rounds()
+#define FLT_ROUNDS (__builtin_flt_rounds()) // as clang has it
 #else
 #define FLT_ROUNDS 1
 #endif

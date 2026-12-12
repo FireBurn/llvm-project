@@ -1,4 +1,5 @@
 header: pthread.h
+header_template: pthread.h.def
 standards:
   - posix
 public_includes:
@@ -104,6 +105,7 @@ types:
       - llvm_libc_ext
 functions:
   - name: __pthread_cleanup_pop
+    guard: "!__ANDROID__"
     standards:
       - llvm_libc_ext
     return_type: void
@@ -118,6 +120,7 @@ functions:
       - type: void (*)(void *)
       - type: void *
   - name: pthread_cancel
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: int
@@ -657,6 +660,7 @@ functions:
       - type: pthread_t
       - type: int
   - name: pthread_setcancelstate
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: int
@@ -664,6 +668,7 @@ functions:
       - type: int
       - type: int *
   - name: pthread_setcanceltype
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: int
@@ -671,6 +676,7 @@ functions:
       - type: int
       - type: int *
   - name: pthread_testcancel
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: void

@@ -1,4 +1,6 @@
 header: ifaddrs.h
+android_includes:
+  - netinet/in.h
 standards:
   - bsd
 macros: []
