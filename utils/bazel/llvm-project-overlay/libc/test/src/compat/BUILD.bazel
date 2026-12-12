@@ -96,3 +96,18 @@ libc_test(
         "//libc/src/pthread:self",
     ],
 )
+
+libc_test(
+    name = "lfs64_stdlib_test",
+    srcs = ["lfs64_stdlib_test.cpp"],
+    deps = [
+        "//libc/hdr:fcntl_macros",
+        "//libc/hdr:unistd_macros",
+        "//libc/src/compat:lfs64",
+        "//libc/src/string:strdup",
+        "//libc/src/string:strlen",
+        "//libc/src/unistd:access",
+        "//libc/src/unistd:close",
+        "//libc/src/unistd:unlink",
+    ],
+)
