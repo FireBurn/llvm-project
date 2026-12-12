@@ -8,7 +8,8 @@ add_entrypoint_object(
     libc.hdr.fcntl_macros
     libc.hdr.types.key_t
     libc.src.__support.OSUtil.linux.stat.kernel_statx_types
-    libc.src.__support.OSUtil.linux.syscall_wrappers.statx
+    libc.src.__support.OSUtil.linux.stat.stat_at
+    libc.hdr.types.struct_stat
     libc.src.__support.common
     libc.src.errno.errno
 )
