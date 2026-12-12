@@ -14,6 +14,24 @@
 #include "src/string/basename.h"
 #include "test/UnitTest/Test.h"
 
+#ifdef __ANDROID__
+
+// On Android the symbol is the POSIX function.
+TEST(LlvmLibcBasenameTest, TrailingSlashesAreNotPartOfTheName) {
+  ASSERT_STREQ(LIBC_NAMESPACE::basename("/usr/lib//"), "lib");
+  ASSERT_STREQ(LIBC_NAMESPACE::basename("/"), "/");
+  ASSERT_STREQ(LIBC_NAMESPACE::basename(""), ".");
+  ASSERT_STREQ(LIBC_NAMESPACE::basename(nullptr), ".");
+}
+
+TEST(LlvmLibcBasenameTest, DoesNotChangeItsArgument) {
+  char path[] = "/usr/lib/";
+  ASSERT_STREQ(LIBC_NAMESPACE::basename(path), "lib");
+  ASSERT_STREQ(path, "/usr/lib/");
+}
+
+#else
+
 TEST(LlvmLibcGnuBasenameTest, PlainName) {
   const char *path = "name";
   ASSERT_STREQ(LIBC_NAMESPACE::basename(path), "name");
@@ -39,3 +57,5 @@ TEST(LlvmLibcGnuBasenameTest, DoesNotChangeItsArgument) {
   LIBC_NAMESPACE::basename(path);
   ASSERT_STREQ(path, "/usr/lib/");
 }
+
+#endif // __ANDROID__
