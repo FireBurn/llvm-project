@@ -292,7 +292,11 @@ TEST_F(LlvmLibcFsetposTest, WideStreamParseState) {
 #ifndef __ANDROID__ // bionic's fpos_t holds only the offset
   ASSERT_NE(LIBC_NAMESPACE::mbsinit(&current_pos.__state), 0);
 #endif
+#ifdef __ANDROID__ // bionic's fpos_t is the offset itself
+  ASSERT_EQ(current_pos, off_t(0));
+#else
   ASSERT_EQ(current_pos.__pos, off_t(0));
+#endif
 
   // Read back wide character
   ASSERT_EQ(LIBC_NAMESPACE::fgetwc(file), static_cast<wint_t>(L'¢'));
