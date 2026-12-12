@@ -44,7 +44,15 @@
 #include <linux/prctl.h>
 #include <sys/syscall.h>
 
-extern "C" int main(int argc, char **argv, char **envp);
+#ifdef __ANDROID__
+// __libc_init brings this file into libc.so, which has no main of its own and
+// never gets here. A weak reference does not pull main out of an archive, but
+// an Android executable's own startup file refers to it as well.
+#define LIBC_MAIN_BINDING [[gnu::weak]]
+#else
+#define LIBC_MAIN_BINDING
+#endif
+extern "C" LIBC_MAIN_BINDING int main(int argc, char **argv, char **envp);
 
 extern "C" {
 // These arrays are present in the .init_array and .fini_array sections.
@@ -95,21 +103,30 @@ static void call_dynamic_entry(intptr_t tag, FiniCallback *symbol) {
     symbol();
 }
 
+// Zero and all ones are markers in these arrays, not functions.
+static bool is_structor(uintptr_t entry) {
+  return entry != 0 && entry != ~uintptr_t(0);
+}
+
 static void call_init_array_callbacks(int argc, char **argv, char **env) {
   size_t preinit_array_size = __preinit_array_end - __preinit_array_start;
   for (size_t i = 0; i < preinit_array_size; ++i)
-    reinterpret_cast<InitCallback *>(__preinit_array_start[i])(argc, argv, env);
+    if (is_structor(__preinit_array_start[i]))
+      reinterpret_cast<InitCallback *>(__preinit_array_start[i])(argc, argv,
+                                                                 env);
   // Between the two arrays.
   call_dynamic_entry(DT_INIT, _init);
   size_t init_array_size = __init_array_end - __init_array_start;
   for (size_t i = 0; i < init_array_size; ++i)
-    reinterpret_cast<InitCallback *>(__init_array_start[i])(argc, argv, env);
+    if (is_structor(__init_array_start[i]))
+      reinterpret_cast<InitCallback *>(__init_array_start[i])(argc, argv, env);
 }
 
 static void call_fini_array_callbacks() {
   size_t fini_array_size = __fini_array_end - __fini_array_start;
   for (size_t i = fini_array_size; i > 0; --i)
-    reinterpret_cast<FiniCallback *>(__fini_array_start[i - 1])();
+    if (is_structor(__fini_array_start[i - 1]))
+      reinterpret_cast<FiniCallback *>(__fini_array_start[i - 1])();
   call_dynamic_entry(DT_FINI, _fini);
   elf::call_module_finalisers();
 }
@@ -193,6 +210,7 @@ static TLSDescriptor tls;
   intptr_t base = 0;
   app.tls.size = 0;
   ElfW(Phdr) *tls_phdr = nullptr;
+  bool has_interpreter = false;
   [[maybe_unused]] ElfW(Phdr) *gnu_property_phdr = nullptr;
 
   for (uintptr_t i = 0; i < program_hdr_count; ++i) {
@@ -203,6 +221,8 @@ static TLSDescriptor tls;
       base = reinterpret_cast<intptr_t>(_DYNAMIC) - phdr.p_vaddr;
     if (phdr.p_type == PT_TLS)
       tls_phdr = &phdr;
+    if (phdr.p_type == PT_INTERP)
+      has_interpreter = true;
     if (phdr.p_type == PT_GNU_PROPERTY)
       gnu_property_phdr = &phdr;
     // TODO: adjust PT_GNU_STACK
@@ -305,7 +325,7 @@ static TLSDescriptor tls;
   ThreadAttributes *attrib = get_tcb()->attrib;
   if (attrib == nullptr) {
     get_tcb()->attrib = &main_thread_attrib;
-    robust::register_list(&main_thread_attrib);
+    robust::init_list(&main_thread_attrib);
   } else {
     attrib->tid = main_thread_attrib.tid;
     attrib->platform_data = main_thread_attrib.platform_data;
