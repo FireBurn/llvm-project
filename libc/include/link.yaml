@@ -1,4 +1,6 @@
 header: link.h
+android_includes:
+  - sys/types.h
 public_includes:
   - elf.h
 standards:

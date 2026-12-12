@@ -13,6 +13,8 @@
 #include "hdr/errno_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
+#include "src/spawn/spawn_object.h"
 
 #include <spawn.h>
 
@@ -22,15 +24,14 @@ LLVM_LIBC_FUNCTION(int, posix_spawn_file_actions_destroy,
                    (posix_spawn_file_actions_t * actions)) {
   if (actions == nullptr)
     return EINVAL;
-  if (actions->__front == nullptr)
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  if (*actions == nullptr)
     return 0;
-
-  auto *act = reinterpret_cast<BaseSpawnFileAction *>(actions->__front);
-  actions->__front = nullptr;
-  actions->__back = nullptr;
-  if (act == nullptr)
-    return 0;
-
+#endif
+  auto *act = reinterpret_cast<BaseSpawnFileAction *>(
+      internal::spawn_object(actions)->__front);
+  internal::spawn_object(actions)->__front = nullptr;
+  internal::spawn_object(actions)->__back = nullptr;
   while (act != nullptr) {
     auto *temp = act;
     act = act->next;
@@ -39,6 +40,10 @@ LLVM_LIBC_FUNCTION(int, posix_spawn_file_actions_destroy,
     // memory.
     BaseSpawnFileAction::operator delete(temp);
   }
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  ::operator delete(*actions);
+  *actions = nullptr;
+#endif
 
   return 0;
 }

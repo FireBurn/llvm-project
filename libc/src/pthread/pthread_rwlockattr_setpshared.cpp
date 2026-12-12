@@ -11,6 +11,7 @@
 #include "hdr/errno_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 
 #include <pthread.h> // pthread_rwlockattr_t, PTHREAD_PROCESS_SHARED, PTHREAD_PROCESS_PRIVATE
 
@@ -21,7 +22,7 @@ LLVM_LIBC_FUNCTION(int, pthread_rwlockattr_setpshared,
   if (pshared != PTHREAD_PROCESS_SHARED && pshared != PTHREAD_PROCESS_PRIVATE)
     return EINVAL;
 
-  attr->pshared = pshared;
+  rwlockattr::set_pshared(*attr, pshared);
   return 0;
 }
 

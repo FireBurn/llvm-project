@@ -1,4 +1,6 @@
 header: stdio_ext.h
+android_includes:
+  - stdio.h
 standards:
   - gnu
 macros:
