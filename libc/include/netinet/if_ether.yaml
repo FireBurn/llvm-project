@@ -1,4 +1,6 @@
 header: netinet/if_ether.h
+android_includes:
+  - net/if_arp.h
 standards:
   - bsd
 public_includes:

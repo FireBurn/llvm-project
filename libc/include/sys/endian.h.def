@@ -1,0 +1,32 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header sys/endian.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_SYS_ENDIAN_H
+#define _LLVM_LIBC_SYS_ENDIAN_H
+
+#include "../__llvm-libc-common.h"
+
+%%public_api()
+
+#ifndef __ANDROID__
+#include <arpa/inet.h>
+#elif !defined(LIBC_FULL_BUILD)
+// bionic's byte order conversions are macros, which can initialise an object
+// with static storage.
+#define htonl(x) __builtin_bswap32(x)
+#define htons(x) __builtin_bswap16(x)
+#define ntohl(x) __builtin_bswap32(x)
+#define ntohs(x) __builtin_bswap16(x)
+#endif
+
+#endif // _LLVM_LIBC_SYS_ENDIAN_H

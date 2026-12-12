@@ -9,8 +9,14 @@
 #ifndef LLVM_LIBC_TYPES_ELF32_ADDR_H
 #define LLVM_LIBC_TYPES_ELF32_ADDR_H
 
+#ifdef __ANDROID__
+// As bionic, which takes this from the kernel: the tag and the underlying type
+// are part of C++ names in Android's binaries.
+#include <linux/elf.h>
+#else
 #include "../llvm-libc-macros/stdint-macros.h"
 
 typedef uint32_t Elf32_Addr;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF32_ADDR_H
