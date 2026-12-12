@@ -459,3 +459,38 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.signal.sigwaitinfo
 )
+
+add_entrypoint_object(
+  sighold
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.sighold
+)
+
+add_entrypoint_object(
+  sigrelse
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.sigrelse
+)
+
+add_entrypoint_object(
+  sigignore
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.sigignore
+)
+
+add_entrypoint_object(
+  sigpause
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.sigpause
+)
+
+add_entrypoint_object(
+  sigset
+  ALIAS
+  DEPENDS
+    .${LIBC_TARGET_OS}.sigset
+)
