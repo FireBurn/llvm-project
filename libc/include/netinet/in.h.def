@@ -29,4 +29,8 @@
 #include <linux/ipv6.h>
 #endif // __ANDROID__
 
+#ifdef __ANDROID__
+#include <sys/endian.h>
+#endif
+
 #endif // _LLVM_LIBC_NETINET_IN_H

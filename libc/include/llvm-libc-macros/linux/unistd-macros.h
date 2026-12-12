@@ -484,11 +484,18 @@
 #define _POSIX_VDISABLE '\0'
 
 #ifndef TEMP_FAILURE_RETRY
+#ifdef __ANDROID__
+// As bionic: the result has the type of the expression, so that it can
+// initialise an int without a narrowing conversion.
+#define __TEMP_FAILURE_TYPE(expression) __typeof__(expression)
+#else
+#define __TEMP_FAILURE_TYPE(expression) long
+#endif
 #define TEMP_FAILURE_RETRY(expression)                                         \
   (__extension__({                                                             \
-    long __result;                                                             \
+    __TEMP_FAILURE_TYPE(expression) __result;                                  \
     do {                                                                       \
-      __result = (long)(expression);                                           \
+      __result = (__TEMP_FAILURE_TYPE(expression))(expression);                \
     } while (__result == -1L && errno == EINTR);                               \
     __result;                                                                  \
   }))

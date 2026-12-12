@@ -46,6 +46,13 @@ static constexpr long xopen_source_value = 0;
 
 // Asking for everything selects the whole set, not only the GNU part of it.
 TEST(LlvmLibcFeaturesTest, GnuSourceSelectsEverything) {
+#ifdef __ANDROID__
+  // As bionic, which only reads these: nothing is defined on the program's
+  // behalf.
+  EXPECT_FALSE(posix_source_set);
+  EXPECT_EQ(posix_c_source_value, 0L);
+  return;
+#endif
   EXPECT_TRUE(default_source_set);
   EXPECT_TRUE(posix_source_set);
   EXPECT_GE(posix_c_source_value, 200809L);

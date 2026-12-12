@@ -1,4 +1,7 @@
 header: sys/file.h
+android_includes:
+  - fcntl.h
+  - sys/types.h
 standards:
   - bsd
 macros:

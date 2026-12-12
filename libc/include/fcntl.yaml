@@ -1,4 +1,8 @@
 header: fcntl.h
+android_includes:
+  - linux/fadvise.h
+  - linux/falloc.h
+  - sys/types.h
 standards:
   - posix
 macros:

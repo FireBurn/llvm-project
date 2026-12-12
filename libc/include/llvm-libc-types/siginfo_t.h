@@ -21,7 +21,12 @@
 #define __SI_PAD_SIZE                                                          \
   ((SI_MAX_SIZE - (sizeof(void *) == 8 ? 4 : 3) * sizeof(int)) / sizeof(int))
 
+#ifdef __ANDROID__
+// bionic's siginfo_t is struct siginfo, and Android sources name it that way.
+typedef struct siginfo {
+#else
 typedef struct {
+#endif
   int si_signo; /* Signal number.  */
   int si_errno; /* If non-zero, an errno value associated with
                    this signal, as defined in <errno.h>.  */

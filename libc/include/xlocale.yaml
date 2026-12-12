@@ -1,0 +1,10 @@
+header: xlocale.h
+standards:
+  - gnu
+public_includes:
+  - locale.h
+macros: []
+types: []
+enums: []
+objects: []
+functions: []

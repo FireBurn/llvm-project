@@ -1,0 +1,9 @@
+header: sys/capability.h
+header_template: capability.h.def
+standards:
+  - linux
+macros: []
+types: []
+enums: []
+objects: []
+functions: []

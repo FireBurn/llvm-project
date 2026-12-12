@@ -23,17 +23,32 @@
 namespace LIBC_NAMESPACE_DECL {
 namespace condattr {
 
+// bionic's type is a bare long, which packs the same two fields the same way.
+#ifdef __ANDROID__
+LIBC_INLINE unsigned int word(const pthread_condattr_t &a) {
+  return static_cast<unsigned int>(a);
+}
+LIBC_INLINE void set_word(pthread_condattr_t &a, unsigned int value) {
+  a = static_cast<pthread_condattr_t>(value);
+}
+#else
+LIBC_INLINE unsigned int word(const pthread_condattr_t &a) { return a.__value; }
+LIBC_INLINE void set_word(pthread_condattr_t &a, unsigned int value) {
+  a.__value = value;
+}
+#endif
+
 LIBC_INLINE int pshared(const pthread_condattr_t &a) {
-  return static_cast<int>(a.__value & 1u);
+  return static_cast<int>(word(a) & 1u);
 }
 LIBC_INLINE clockid_t clock(const pthread_condattr_t &a) {
-  return static_cast<clockid_t>(a.__value >> 1);
+  return static_cast<clockid_t>(word(a) >> 1);
 }
 LIBC_INLINE void set_pshared(pthread_condattr_t &a, int value) {
-  a.__value = (a.__value & ~1u) | (static_cast<unsigned int>(value) & 1u);
+  set_word(a, (word(a) & ~1u) | (static_cast<unsigned int>(value) & 1u));
 }
 LIBC_INLINE void set_clock(pthread_condattr_t &a, clockid_t clock) {
-  a.__value = (a.__value & 1u) | (static_cast<unsigned int>(clock) << 1);
+  set_word(a, (word(a) & 1u) | (static_cast<unsigned int>(clock) << 1));
 }
 
 } // namespace condattr

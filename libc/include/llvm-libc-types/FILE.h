@@ -9,6 +9,11 @@
 #ifndef LLVM_LIBC_TYPES_FILE_H
 #define LLVM_LIBC_TYPES_FILE_H
 
+#ifdef __ANDROID__
+// C++ names carry the tag, so it has to be the one in Android's binaries.
+typedef struct __sFILE FILE;
+#else
 typedef struct FILE FILE;
+#endif
 
 #endif // LLVM_LIBC_TYPES_FILE_H

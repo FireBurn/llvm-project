@@ -1,4 +1,5 @@
 header: stdio.h
+header_template: stdio.h.def
 standards:
   - stdc
 macros:
@@ -535,6 +536,7 @@ functions:
       - type: FILE *__restrict
       - type: char *__restrict
   - name: setbuffer
+    guard: "!__ANDROID__"
     standards:
       - bsd
     return_type: void
@@ -543,6 +545,7 @@ functions:
       - type: char *
       - type: size_t
   - name: setlinebuf
+    guard: "!__ANDROID__"
     standards:
       - bsd
     return_type: void

@@ -9,6 +9,10 @@
 #ifndef LLVM_LIBC_TYPES_TSS_T_H
 #define LLVM_LIBC_TYPES_TSS_T_H
 
+#ifdef __ANDROID__
+typedef int tss_t; // bionic's
+#else
 typedef unsigned int tss_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_TSS_T_H
