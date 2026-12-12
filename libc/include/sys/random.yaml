@@ -1,4 +1,7 @@
 header: sys/random.h
+android_includes:
+  - linux/random.h
+  - sys/types.h
 standards:
   - linux
 macros:

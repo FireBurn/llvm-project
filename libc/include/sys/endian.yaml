@@ -1,8 +1,9 @@
 header: sys/endian.h
+android_includes:
+  - stdint.h
+header_template: endian.h.def
 standards:
   - bsd
-public_includes:
-  - arpa/inet.h
 macros:
   - macro_name: BYTE_ORDER
     macro_header: sys-endian-macros.h

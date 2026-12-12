@@ -16,6 +16,10 @@
 #include "include/llvm-libc-macros/fnmatch-macros.h"
 
 TEST(LlvmLibcFnmatchMacrosTest, AddTheGnuFnmatchFlags) {
+#ifdef __ANDROID__ // bionic's value, the same as FNM_PATHNAME's
+  EXPECT_EQ(static_cast<long long>(FNM_FILE_NAME), 2LL);
+#else
   EXPECT_EQ(static_cast<long long>(FNM_FILE_NAME), 1LL);
+#endif
   EXPECT_EQ(static_cast<long long>(FNM_LEADING_DIR), 8LL);
 }

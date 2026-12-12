@@ -1,4 +1,7 @@
 header: wchar.h
+android_includes:
+  - stdio.h
+  - time.h
 standards:
   - stdc
 macros:
