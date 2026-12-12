@@ -249,6 +249,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "struct_random_data",
+    hdrs = ["struct_random_data.h"],
+)
+
+libc_support_library(
     name = "struct_rlimit",
     hdrs = ["struct_rlimit.h"],
 )
