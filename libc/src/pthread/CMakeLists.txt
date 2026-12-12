@@ -636,6 +636,7 @@ add_entrypoint_object(
   HDRS
     pthread_barrierattr_init.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
 )
 
@@ -656,6 +657,7 @@ add_entrypoint_object(
   HDRS
     pthread_barrierattr_getpshared.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
 )
 
@@ -666,6 +668,7 @@ add_entrypoint_object(
   HDRS
     pthread_barrierattr_setpshared.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
     libc.hdr.errno_macros
 )
@@ -874,6 +877,7 @@ add_entrypoint_object(
   HDRS
     pthread_detach.h
   DEPENDS
+    libc.hdr.errno_macros
     libc.include.pthread
     libc.src.__support.threads.thread
 )
@@ -1139,6 +1143,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlockattr_getkind_np.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
 )
 
@@ -1149,6 +1154,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlockattr_getpshared.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
 )
 
@@ -1159,6 +1165,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlockattr_init.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
 )
 
@@ -1169,6 +1176,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlockattr_setkind_np.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.hdr.errno_macros
     libc.include.pthread
 )
@@ -1180,6 +1188,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlockattr_setpshared.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.hdr.errno_macros
     libc.include.pthread
 )
@@ -1191,6 +1200,7 @@ add_entrypoint_object(
   HDRS
     pthread_rwlock_init.h
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.include.pthread
     libc.src.__support.threads.unix_rwlock
     libc.src.__support.CPP.new
