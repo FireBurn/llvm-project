@@ -23,6 +23,8 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/read.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/readlink.h"
+#include "src/__support/elf/ld_config.h"
 #include "src/__support/elf/load_module.h"
 #include "src/__support/elf/module.h"
 #include "src/__support/elf/run_path.h"
@@ -35,12 +37,24 @@ namespace elf {
 
 // Where a bare soname is looked for once nothing else has it. There is no cache
 // of what is installed.
+#if defined(__ANDROID__)
+// Android has no /lib. The bootstrap directory comes last: it holds the copies
+// used before the runtime APEX is mounted, while the names in /system/lib64
+// still point at nothing.
+constexpr const char *DEFAULT_SEARCH_PATHS[] = {
+    "/system/lib64", "/system_ext/lib64", "/vendor/lib64", "/odm/lib64",
+    "/system/lib64/bootstrap"};
+#else
 constexpr const char *DEFAULT_SEARCH_PATHS[] = {"/lib", "/usr/lib"};
+#endif
 
 // Where a system lists the other directories it keeps libraries in, looked at
 // before the default ones. It is named after the loader, and may be a link to
 // an ld.so.conf.
-#if defined(LIBC_TARGET_ARCH_IS_X86_64)
+#if defined(__ANDROID__)
+// Written at boot by Android's linkerconfig, and read by search path.
+constexpr const char *SYSTEM_PATH_FILE = "/linkerconfig/ld.config.txt";
+#elif defined(LIBC_TARGET_ARCH_IS_X86_64)
 constexpr const char *SYSTEM_PATH_FILE = "/etc/ld-llvm-libc-x86_64.path";
 #elif defined(LIBC_TARGET_ARCH_IS_AARCH64)
 constexpr const char *SYSTEM_PATH_FILE = "/etc/ld-llvm-libc-aarch64.path";
@@ -140,6 +154,9 @@ private:
   LIBC_INLINE void load() {
     if (file_ == nullptr)
       return;
+#if defined(__ANDROID__)
+    load_ld_config();
+#else
     auto fd = linux_syscalls::open(file_, O_RDONLY | O_CLOEXEC, 0);
     if (!fd.has_value())
       return;
@@ -158,7 +175,39 @@ private:
       while (got > 0 && text[got - 1] != '\n')
         --got;
     length_ = path_list_from_text(text, got, list_, sizeof(list_));
+#endif
   }
+
+#if defined(__ANDROID__)
+  LIBC_INLINE void load_ld_config() {
+    char program[MAX_SEARCH_PATH];
+    auto size = linux_syscalls::readlink("/proc/self/exe", program,
+                                         sizeof(program) - 1);
+    if (!size.has_value())
+      return;
+    program[size.value()] = '\0';
+    char apex_file[MAX_SEARCH_PATH];
+    auto fd = linux_syscalls::open(
+        apex_ld_config(program, apex_file, sizeof(apex_file)) ? apex_file
+                                                              : file_,
+        O_RDONLY | O_CLOEXEC, 0);
+    if (!fd.has_value())
+      fd = linux_syscalls::open(file_, O_RDONLY | O_CLOEXEC, 0);
+    if (!fd.has_value())
+      return;
+    LdConfigPaths paths(program, list_, sizeof(list_));
+    char text[1024];
+    for (;;) {
+      auto n = linux_syscalls::read(fd.value(), text, sizeof(text));
+      if (!n.has_value() || n.value() <= 0)
+        break;
+      for (ssize_t i = 0; i < n.value(); ++i)
+        paths.feed(text[i]);
+    }
+    linux_syscalls::close(fd.value());
+    length_ = paths.finish();
+  }
+#endif
 
   const char *file_;
   bool read_ = false;
@@ -230,6 +279,18 @@ LIBC_INLINE bool visit_path_list(const char *list, const char *name,
 // `origin` is what $ORIGIN in that run path stands for, or null for the
 // directory of the requester's own name. `system_paths` is null where no path
 // file is to be read.
+#if defined(__ANDROID__)
+LIBC_INLINE bool is_system_library(const char *path) {
+  const char *prefix = "/system/";
+  if (path == nullptr)
+    return false;
+  for (; *prefix != '\0'; ++prefix, ++path)
+    if (*path != *prefix)
+      return false;
+  return true;
+}
+#endif
+
 template <typename Visit>
 LIBC_INLINE bool visit_candidates(const char *name, const Module *requester,
                                   const char *origin, const char *library_path,
@@ -251,6 +312,18 @@ LIBC_INLINE bool visit_candidates(const char *name, const Module *requester,
   if (requester != nullptr &&
       visit_path_list(runpath_of(*requester), name, origin, visit))
     return true;
+#if defined(__ANDROID__)
+  // What a system library needs is the system's, whatever the program's own
+  // configuration puts first: bionic searches for it in the namespace the
+  // library came from. A vendor program given the system's libbinder_ndk must
+  // be given the system's libbinder with it.
+  if (requester != nullptr && is_system_library(requester->name())) {
+    char path[MAX_SEARCH_PATH];
+    if (join_path(DEFAULT_SEARCH_PATHS[0], name, path, sizeof(path)) &&
+        visit(path))
+      return true;
+  }
+#endif
   if (system_paths != nullptr &&
       visit_path_list(system_paths->list(), name, nullptr, visit))
     return true;
