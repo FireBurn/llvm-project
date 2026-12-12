@@ -18,6 +18,17 @@
 
 %%public_api()
 
+#ifdef __ANDROID__
+// bionic gives these fixed widths.
+#include <stdint.h>
+__BEGIN_C_DECLS
+uint16_t ns_get16(const unsigned char *) __NOEXCEPT;
+uint32_t ns_get32(const unsigned char *) __NOEXCEPT;
+void ns_put16(uint16_t, unsigned char *) __NOEXCEPT;
+void ns_put32(uint32_t, unsigned char *) __NOEXCEPT;
+__END_C_DECLS
+#endif
+
 // glibc's <arpa/nameser.h> ends with the BIND 4 names, and programs that name
 // T_A or C_IN rely on it.
 #include <arpa/nameser_compat.h>

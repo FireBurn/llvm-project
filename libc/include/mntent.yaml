@@ -1,4 +1,7 @@
 header: mntent.h
+android_includes:
+  - paths.h
+  - stdio.h
 standards:
   - gnu
 macros:

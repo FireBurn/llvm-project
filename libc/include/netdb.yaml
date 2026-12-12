@@ -1,4 +1,5 @@
 header: netdb.h
+header_template: netdb.h.def
 public_includes:
   # POSIX allows <netdb.h> to make the symbols of <netinet/in.h> visible.
   - netinet/in.h
@@ -398,6 +399,13 @@ functions:
     arguments:
       - type: const char *
       - type: const char *
+  - name: __get_h_errno
+    standards:
+      - llvm_libc_ext
+    guard: __ANDROID__
+    return_type: int *
+    arguments:
+      - type: void
   - name: __h_errno_location
     standards:
       - gnu
@@ -405,6 +413,7 @@ functions:
     arguments:
       - type: void
   - name: getnameinfo
+    guard: "!__ANDROID__"
     standards:
       - posix
     return_type: int

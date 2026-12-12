@@ -1,4 +1,6 @@
 header: sys/eventfd.h
+android_includes:
+  - linux/eventfd.h
 standards:
   - linux
 macros:

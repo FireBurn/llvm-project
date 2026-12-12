@@ -399,6 +399,8 @@ function(add_libc_test_helper target_name)
   if(NOT LLVM_LIBC_FULL_BUILD)
     return()
   endif()
+  # These use the public headers as the library's own sources do.
+  target_compile_options(${target_name} PRIVATE -DLIBC_FULL_BUILD)
   target_compile_options(${target_name} PRIVATE -nostdlibinc -isystem ${LIBC_INCLUDE_DIR})
   foreach(path IN LISTS LIBC_KERNEL_HEADERS)
     target_compile_options(${target_name} PRIVATE "-idirafter${path}")

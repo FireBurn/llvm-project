@@ -1,4 +1,7 @@
 header: netinet/in.h
+android_includes:
+  - linux/in.h
+  - netinet/in6.h
 header_template: in.h.def
 standards:
   - posix

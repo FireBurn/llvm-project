@@ -1,4 +1,6 @@
 header: arpa/nameser.h
+android_includes:
+  - sys/types.h
 header_template: nameser.h.def
 standards:
   - bsd
@@ -98,18 +100,21 @@ enums:
 objects: []
 functions:
   - name: ns_get16
+    guard: '!__ANDROID__'
     standards:
       - bsd
     return_type: unsigned int
     arguments:
       - type: const unsigned char *
   - name: ns_get32
+    guard: '!__ANDROID__'
     standards:
       - bsd
     return_type: unsigned long
     arguments:
       - type: const unsigned char *
   - name: ns_put16
+    guard: '!__ANDROID__'
     standards:
       - bsd
     return_type: void
@@ -117,6 +122,7 @@ functions:
       - type: unsigned int
       - type: unsigned char *
   - name: ns_put32
+    guard: '!__ANDROID__'
     standards:
       - bsd
     return_type: void

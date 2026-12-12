@@ -15,7 +15,9 @@
 #define LLVM_LIBC_MACROS_SYSLOG_MACROS_H
 
 // Where syslogd listens.
+#if !defined(__ANDROID__) || defined(LIBC_FULL_BUILD)
 #define _PATH_LOG "/dev/log"
+#endif
 
 // Options for openlog
 #define LOG_PID 0x01

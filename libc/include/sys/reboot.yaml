@@ -1,4 +1,6 @@
 header: sys/reboot.h
+android_includes:
+  - linux/reboot.h
 standards:
   - linux
 macros:

@@ -9,6 +9,11 @@
 #ifndef LLVM_LIBC_TYPES_ELF64_SYM_H
 #define LLVM_LIBC_TYPES_ELF64_SYM_H
 
+#ifdef __ANDROID__
+// As bionic, which takes this from the kernel: the tag and the underlying type
+// are part of C++ names in Android's binaries.
+#include <linux/elf.h>
+#else
 #include "Elf64_Addr.h"
 #include "Elf64_Half.h"
 #include "Elf64_Word.h"
@@ -22,5 +27,6 @@ typedef struct {
   Elf64_Addr st_value;
   Elf64_Xword st_size;
 } Elf64_Sym;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF64_SYM_H

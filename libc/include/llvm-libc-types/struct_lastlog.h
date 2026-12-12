@@ -20,7 +20,11 @@
 // read in order. The time is the width it is on a 32 bit machine, because
 // the file is shared between 32 and 64 bit programs.
 struct lastlog {
+#ifdef __ANDROID__
+  __INT64_TYPE__ ll_time; // bionic's time_t
+#else
   int32_t ll_time;
+#endif
   char ll_line[32];
   char ll_host[256];
 };

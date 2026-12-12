@@ -23,7 +23,8 @@
 #endif
 #endif
 #if defined(__ANDROID__) &&                                                    \
-    (defined(_UAPI_LINUX_TCP_H) || defined(_LINUX_TCP_H))
+    (defined(_UAPI_LINUX_TCP_H) ||                                             \
+     (defined(_LINUX_TCP_H) || defined(_UAPI_LINUX_TCP_H)))
 #define __LLVM_LIBC_KERNEL_TCP_H 1
 #endif
 #ifndef __LLVM_LIBC_KERNEL_TCP_H

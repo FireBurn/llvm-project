@@ -1,4 +1,7 @@
 header: sys/param.h
+android_includes:
+  - endian.h
+header_template: param.h.def
 public_includes:
   - sys/types.h
 standards:
