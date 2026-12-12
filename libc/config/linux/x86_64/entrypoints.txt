@@ -476,6 +476,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.stdlib.getloadavg
     libc.src.stdlib.getprogname
     libc.src.stdlib.initstate
+    libc.src.stdlib.initstate_r
     libc.src.stdlib.l64a
     libc.src.stdlib.labs
     libc.src.stdlib.ldiv
@@ -493,11 +494,14 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.stdlib.rand
     libc.src.stdlib.rand_r
     libc.src.stdlib.random
+    libc.src.stdlib.random_r
     libc.src.stdlib.realpath
     libc.src.stdlib.setprogname
     libc.src.stdlib.setstate
+    libc.src.stdlib.setstate_r
     libc.src.stdlib.srand
     libc.src.stdlib.srandom
+    libc.src.stdlib.srandom_r
     libc.src.stdlib.strfromd
     libc.src.stdlib.strfromf
     libc.src.stdlib.strfroml
