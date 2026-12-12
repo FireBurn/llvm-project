@@ -176,6 +176,7 @@ libc_function(
     srcs = ["getnameinfo.cpp"],
     hdrs = ["getnameinfo.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         ":getnameinfo_utils",
         "//libc/hdr/types:socklen_t",
         "//libc/hdr/types:struct_sockaddr",
@@ -995,5 +996,16 @@ libc_support_library(
         "//libc/src/__support/macros:config",
         "//libc/src/__support:error_or",
         "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_function(
+    name = "__get_h_errno",
+    srcs = ["__get_h_errno.cpp"],
+    hdrs = ["__get_h_errno.h"],
+    deps = [
+        ":__h_errno_location",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:common",
     ],
 )
