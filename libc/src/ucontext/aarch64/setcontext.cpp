@@ -70,7 +70,9 @@ __attribute__((naked)) LLVM_LIBC_FUNCTION(int, setcontext,
       ldr x10, [x9, #%c[sp]]
       mov sp, x10
       ldr x10, [x9, #%c[pc]]
-      br x10
+      // ret rather than br: the context may resume after a call, where there is
+      // no landing pad for branch target identification to accept.
+      ret x10
       )" ::[sigset_size] "i"(__KERNEL_SIGSET_BYTES),
       [syscall_num] "i"(SYS_rt_sigprocmask), [sig_setmask] "i"(SIG_SETMASK),
       [magic] "i"(LIBC_FPSIMD_MAGIC), [x0] "i"(LIBC_UC_OFFSET(regs[0])),

@@ -91,6 +91,8 @@ set(TARGET_PUBLIC_HEADERS
     libc.include.sys_fanotify
     libc.include.sys_fcntl
     libc.include.sys_file
+    libc.include.sys_capability
+    libc.include.xlocale
     libc.include.sys_inotify
     libc.include.sys_ioctl
     libc.include.sys_ipc
