@@ -1,4 +1,7 @@
 header: sys/wait.h
+android_includes:
+  - linux/wait.h
+  - sys/types.h
 public_includes:
   # glibc's <sys/wait.h> pulls in all of <signal.h>: waiting on a child
   # reports how a signal ended it, and callers name and send those signals

@@ -1,4 +1,6 @@
 header: dlfcn.h
+android_includes:
+  - stdint.h
 standards:
   - posix
 macros:

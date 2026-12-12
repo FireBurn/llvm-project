@@ -1,4 +1,8 @@
 header: signal.h
+android_includes:
+  - sys/types.h
+  - sys/ucontext.h
+header_template: signal.h.def
 standards:
   - stdc
 macros:
@@ -62,6 +66,37 @@ objects:
     standards:
       - bsd
 functions:
+  - name: sigset
+    standards:
+      - posix
+    return_type: sighandler_t
+    arguments:
+      - type: int
+      - type: sighandler_t
+  - name: sigpause
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: sigignore
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: sigrelse
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: sighold
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
   - name: pthread_sigqueue
     standards:
       - gnu

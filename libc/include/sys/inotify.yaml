@@ -1,4 +1,7 @@
 header: sys/inotify.h
+android_includes:
+  - sys/types.h
+header_template: inotify.h.def
 standards:
   - linux
 macros:
@@ -76,6 +79,7 @@ functions:
       - type: const char *
       - type: uint32_t
   - name: inotify_rm_watch
+    guard: "!__ANDROID__"
     return_type: int
     arguments:
       - type: int

@@ -1,4 +1,6 @@
 header: sys/select.h
+android_includes:
+  - sys/types.h
 header_template: select.h.def
 standards:
   - posix

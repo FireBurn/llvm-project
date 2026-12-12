@@ -18,6 +18,22 @@
 #include "struct_dirent.h"
 #include "struct_stat.h"
 
+#ifdef __ANDROID__
+// bionic's size and order of members.
+typedef struct {
+  size_t gl_pathc; // The number of paths matched.
+  size_t gl_matchc;
+  size_t gl_offs; // Slots to leave empty at the front of gl_pathv.
+  int gl_flags;
+  char **gl_pathv; // The matched paths, followed by a null pointer.
+  int (*gl_errfunc)(const char *, int);
+  void (*gl_closedir)(void *);
+  struct dirent *(*gl_readdir)(void *);
+  void *(*gl_opendir)(const char *);
+  int (*gl_lstat)(const char *__restrict, struct stat *__restrict);
+  int (*gl_stat)(const char *__restrict, struct stat *__restrict);
+} glob_t;
+#else
 typedef struct {
   size_t gl_pathc; // The number of paths matched.
   char **gl_pathv; // The matched paths, followed by a null pointer.
@@ -37,5 +53,6 @@ typedef struct {
   int (*gl_lstat)(const char *__restrict, struct stat *__restrict);
   int (*gl_stat)(const char *__restrict, struct stat *__restrict);
 } glob_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_GLOB_T_H
