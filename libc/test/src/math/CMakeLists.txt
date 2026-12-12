@@ -270,6 +270,16 @@ add_fp_unittest(
 )
 
 add_fp_unittest(
+  lgammaf_r_test
+  SUITE
+    libc-math-tests
+  SRCS
+    lgammaf_r_test.cpp
+  DEPENDS
+    libc.src.math.lgammaf_r
+)
+
+add_fp_unittest(
   lgammaf_test
   NEED_MPFR
   SUITE
@@ -4253,3 +4263,25 @@ if(NOT LLVM_LIBC_FULL_BUILD)
   add_subdirectory(exhaustive)
   add_subdirectory(performance_testing)
 endif()
+
+add_fp_unittest(
+  finite_test
+  SUITE
+    libc-math-tests
+  SRCS
+    finite_test.cpp
+  DEPENDS
+    libc.src.__support.FPUtil.fp_bits
+    libc.src.math.finite
+)
+
+add_fp_unittest(
+  finitef_test
+  SUITE
+    libc-math-tests
+  SRCS
+    finitef_test.cpp
+  DEPENDS
+    libc.src.__support.FPUtil.fp_bits
+    libc.src.math.finitef
+)
