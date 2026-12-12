@@ -18,7 +18,7 @@
 // with its own record rather than with the rest of the large file names so
 // that a translation unit which does not ask for it is left free to use the
 // name itself, as the kernel headers does.
-#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE)
+#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE) || defined(__ANDROID__)
 #define rlimit64 rlimit
 #endif
 

@@ -9,8 +9,13 @@
 #ifndef LLVM_LIBC_TYPES_PTHREAD_BARRIERATTR_T_H
 #define LLVM_LIBC_TYPES_PTHREAD_BARRIERATTR_T_H
 
+#if defined(__ANDROID__)
+// bionic's definition: the type is part of C++ names in Android's binaries.
+typedef int pthread_barrierattr_t;
+#else
 typedef struct {
   int pshared;
 } pthread_barrierattr_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_PTHREAD_BARRIERATTR_T_H

@@ -1,4 +1,7 @@
 header: stdlib.h
+android_includes:
+  - alloca.h
+  - linux/wait.h
 header_template: stdlib.h.def
 standards:
   - stdc
@@ -131,6 +134,11 @@ functions:
     return_type: int
     arguments:
       - type: void
+  - name: __ctype_get_mb_cur_max
+    standards:
+      - llvm_libc_ext
+    return_type: size_t
+    arguments: []
   - name: div
     standards:
       - stdc
