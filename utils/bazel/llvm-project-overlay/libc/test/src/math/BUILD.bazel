@@ -4,7 +4,7 @@
 
 # Tests for LLVM libc math.h functions.
 
-load("//libc/test/src/math:libc_math_test_rules.bzl", "math_mpfr_test")
+load("//libc/test/src/math:libc_math_test_rules.bzl", "math_mpfr_test", "math_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -1481,3 +1481,9 @@ math_mpfr_test(name = "log10p1f16")
 math_mpfr_test(name = "lgammaf")
 
 math_mpfr_test(name = "lgammaf16")
+
+math_test(name = "lgammaf_r")
+
+math_test(name = "finite")
+
+math_test(name = "finitef")

@@ -1707,6 +1707,18 @@ add_entrypoint_object(
 )
 
 add_entrypoint_object(
+  lgammaf_r
+  SRCS
+    lgammaf_r.cpp
+  HDRS
+    ../lgammaf_r.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.math.lgamma
+)
+
+add_entrypoint_object(
   lgammaf16
   SRCS
     lgammaf16.cpp
@@ -5698,4 +5710,28 @@ add_entrypoint_object(
   DEPENDS
     libc.src.__support.common
     libc.src.__support.math.bessel
+)
+
+add_entrypoint_object(
+  finite
+  SRCS
+    finite.cpp
+  HDRS
+    ../finite.h
+  DEPENDS
+    libc.src.__support.FPUtil.fp_bits
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  finitef
+  SRCS
+    finitef.cpp
+  HDRS
+    ../finitef.h
+  DEPENDS
+    libc.src.__support.FPUtil.fp_bits
+    libc.src.__support.common
+    libc.src.__support.macros.config
 )
