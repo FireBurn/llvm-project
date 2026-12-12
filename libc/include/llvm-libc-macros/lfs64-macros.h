@@ -155,10 +155,12 @@ __END_C_DECLS
 
 #if defined(_LLVM_LIBC_STDLIB_H) && !defined(LLVM_LIBC_LFS64_STDLIB)
 #define LLVM_LIBC_LFS64_STDLIB
-#define mkstemp64 mkstemp
-#define mkostemp64 mkostemp
-#define mkstemps64 mkstemps
-#define mkostemps64 mkostemps
+__BEGIN_C_DECLS
+int mkstemp64(char *__template);
+int mkostemp64(char *__template, int __flags);
+int mkstemps64(char *__template, int __suffix_length);
+int mkostemps64(char *__template, int __suffix_length, int __flags);
+__END_C_DECLS
 #endif
 
 #if defined(_LLVM_LIBC_DIRENT_H) && !defined(LLVM_LIBC_LFS64_DIRENT)
