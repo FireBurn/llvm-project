@@ -14,11 +14,17 @@
 #ifndef LLVM_LIBC_SRC_PTHREAD___PTHREAD_CLEANUP_POP_H
 #define LLVM_LIBC_SRC_PTHREAD___PTHREAD_CLEANUP_POP_H
 
+#include "hdr/types/struct___pthread_cleanup_frame.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+void __pthread_cleanup_pop(__pthread_cleanup_frame *frame, int execute);
+#else
 void __pthread_cleanup_pop(int execute);
+#endif
 
 } // namespace LIBC_NAMESPACE_DECL
 
