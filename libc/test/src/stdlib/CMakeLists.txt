@@ -837,6 +837,26 @@ add_libc_test(
 )
 
 add_libc_test(
+  random_r_test
+  SUITE
+    libc-stdlib-tests
+  SRCS
+    random_r_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.struct_random_data
+    libc.src.errno.errno
+    libc.src.stdlib.initstate_r
+    libc.src.stdlib.random
+    libc.src.stdlib.random_r
+    libc.src.stdlib.setstate_r
+    libc.src.stdlib.srandom
+    libc.src.stdlib.srandom_r
+    libc.test.UnitTest.ErrnoCheckingTest
+)
+
+add_libc_test(
   pty_test
   SUITE
     libc-stdlib-tests

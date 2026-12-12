@@ -925,6 +925,83 @@ libc_function(
     ],
 )
 
+libc_support_library(
+    name = "random_r_util",
+    hdrs = ["random_r_util.h"],
+    deps = [
+        ":random_util",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:struct_random_data",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "random_r",
+    srcs = ["random_r.cpp"],
+    hdrs = ["random_r.h"],
+    deps = [
+        ":random_r_util",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:struct_random_data",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "srandom_r",
+    srcs = ["srandom_r.cpp"],
+    hdrs = ["srandom_r.h"],
+    deps = [
+        ":random_r_util",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:struct_random_data",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "initstate_r",
+    srcs = ["initstate_r.cpp"],
+    hdrs = ["initstate_r.h"],
+    deps = [
+        ":random_r_util",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:struct_random_data",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/errno:errno",
+    ],
+)
+
+libc_function(
+    name = "setstate_r",
+    srcs = ["setstate_r.cpp"],
+    hdrs = ["setstate_r.h"],
+    deps = [
+        ":random_r_util",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:struct_random_data",
+        "//libc/src/__support:common",
+        "//libc/src/__support:libc_errno",
+        "//libc/src/__support/macros:config",
+        "//libc/src/errno:errno",
+    ],
+)
+
 libc_function(
     name = "seed48",
     srcs = ["seed48.cpp"],
