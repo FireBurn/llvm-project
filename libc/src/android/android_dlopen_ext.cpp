@@ -22,21 +22,46 @@
 
 namespace LIBC_NAMESPACE_DECL {
 
-// Only a namespace to load into is supported. The other extensions concern
-// where the object is placed or read from, and loading it somewhere other
-// than asked is worse than not loading it.
+// ANDROID_DLEXT_FORCE_LOAD is not supported: a second copy of a library
+// already loaded is not made.
 LLVM_LIBC_FUNCTION(void *, android_dlopen_ext,
                    (const char *filename, int flags,
                     const android_dlextinfo *extinfo)) {
   const ElfW(Addr) caller =
       reinterpret_cast<ElfW(Addr)>(__builtin_return_address(0));
   dl::Namespace *ns = nullptr;
-  if (extinfo != nullptr && extinfo->flags != 0) {
-    if ((extinfo->flags &
-         ~static_cast<uint64_t>(ANDROID_DLEXT_USE_NAMESPACE)) != 0) {
-      dl::set_error("android_dlopen_ext does not support the requested flags");
-      return nullptr;
-    }
+  internal::OpenExtras extra;
+  const uint64_t asked = extinfo == nullptr ? 0 : extinfo->flags;
+  constexpr uint64_t RESERVED =
+      ANDROID_DLEXT_RESERVED_ADDRESS | ANDROID_DLEXT_RESERVED_ADDRESS_HINT;
+  constexpr uint64_t RELRO =
+      ANDROID_DLEXT_WRITE_RELRO | ANDROID_DLEXT_USE_RELRO;
+  constexpr uint64_t SUPPORTED =
+      RESERVED | RELRO | ANDROID_DLEXT_USE_LIBRARY_FD |
+      ANDROID_DLEXT_USE_LIBRARY_FD_OFFSET | ANDROID_DLEXT_USE_NAMESPACE |
+      ANDROID_DLEXT_RESERVED_ADDRESS_RECURSIVE;
+  if ((asked & ~SUPPORTED) != 0 || (asked & RELRO) == RELRO ||
+      ((asked & ANDROID_DLEXT_USE_LIBRARY_FD_OFFSET) != 0 &&
+       (asked & ANDROID_DLEXT_USE_LIBRARY_FD) == 0)) {
+    dl::set_error("android_dlopen_ext does not support the requested flags");
+    return nullptr;
+  }
+  if ((asked & ANDROID_DLEXT_USE_LIBRARY_FD) != 0) {
+    extra.library_fd = extinfo->library_fd;
+    if ((asked & ANDROID_DLEXT_USE_LIBRARY_FD_OFFSET) != 0)
+      extra.library_fd_offset = extinfo->library_fd_offset;
+  }
+  if ((asked & RESERVED) != 0) {
+    extra.reserved_address = extinfo->reserved_addr;
+    extra.reserved_size = extinfo->reserved_size;
+    extra.only_a_hint = (asked & ANDROID_DLEXT_RESERVED_ADDRESS) == 0;
+    extra.recursive = (asked & ANDROID_DLEXT_RESERVED_ADDRESS_RECURSIVE) != 0;
+  }
+  if ((asked & RELRO) != 0) {
+    extra.relro_fd = extinfo->relro_fd;
+    extra.write_relro = (asked & ANDROID_DLEXT_WRITE_RELRO) != 0;
+  }
+  if ((asked & ANDROID_DLEXT_USE_NAMESPACE) != 0) {
     cpp::lock_guard lock(dl::dl_mutex);
     ns = reinterpret_cast<dl::Namespace *>(extinfo->library_namespace);
     if (ns == nullptr || !dl::valid_namespace(ns)) {
@@ -44,7 +69,7 @@ LLVM_LIBC_FUNCTION(void *, android_dlopen_ext,
       return nullptr;
     }
   }
-  return internal::dlopen_in(filename, flags, caller, ns);
+  return internal::dlopen_in(filename, flags, caller, ns, &extra);
 }
 
 } // namespace LIBC_NAMESPACE_DECL
