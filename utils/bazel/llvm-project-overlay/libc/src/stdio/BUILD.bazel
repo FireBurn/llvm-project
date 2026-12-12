@@ -897,6 +897,7 @@ libc_function(
     srcs = ["generic/setbuffer.cpp"],
     hdrs = ["setbuffer.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/hdr/types:size_t",
@@ -911,6 +912,7 @@ libc_function(
     srcs = ["generic/setlinebuf.cpp"],
     hdrs = ["setlinebuf.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:common",
