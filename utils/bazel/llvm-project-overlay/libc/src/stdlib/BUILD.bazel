@@ -819,6 +819,8 @@ libc_function(
     srcs = ["linux/mktemp.cpp"],
     hdrs = ["mktemp.h"],
     deps = [
+        "//libc/src/__support/OSUtil:linux_stat_stat_via_statx",
+        "//libc/hdr/types:struct_stat",
         ":linux_mktemp_util",
         ":stdlib_mktemp",
         "//libc/hdr:errno_macros",
