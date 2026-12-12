@@ -393,6 +393,8 @@ add_math_entrypoint_object(ilogbbf16)
 
 add_math_entrypoint_object(isnan)
 add_math_entrypoint_object(isnanf)
+add_math_entrypoint_object(finitef)
+add_math_entrypoint_object(finite)
 add_math_entrypoint_object(isnanf16)
 add_math_entrypoint_object(isnanbf16)
 add_math_entrypoint_object(isnanf128)
@@ -409,6 +411,7 @@ add_math_entrypoint_object(issignalingbf16)
 
 add_math_entrypoint_object(lgammaf)
 add_math_entrypoint_object(lgammaf16)
+add_math_entrypoint_object(lgammaf_r)
 
 add_math_entrypoint_object(llogb)
 add_math_entrypoint_object(llogbf)

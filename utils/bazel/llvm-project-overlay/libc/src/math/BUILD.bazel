@@ -498,6 +498,14 @@ libc_math_function(
 )
 
 libc_math_function(
+    name = "finite",
+)
+
+libc_math_function(
+    name = "finitef",
+)
+
+libc_math_function(
     name = "isnanf",
     additional_deps = [
         "//libc/src/__support/math:isnanf",
@@ -3778,6 +3786,11 @@ libc_math_function(
 
 libc_math_function(
     name = "lgamma",
+    additional_deps = ["//libc/src/__support/math:lgamma"],
+)
+
+libc_math_function(
+    name = "lgammaf_r",
     additional_deps = ["//libc/src/__support/math:lgamma"],
 )
 
