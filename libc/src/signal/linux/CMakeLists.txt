@@ -13,6 +13,8 @@ add_header_library(
     libc.src.__support.OSUtil.linux.sigmask
     libc.src.__support.error_or
     libc.src.__support.threads.raw_rwlock
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.linux.setxid_signal
 )
 
 add_entrypoint_object(
@@ -393,4 +395,84 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.__support.macros.null_check
     libc.src.__support.threads.thread
+)
+
+add_entrypoint_object(
+  sighold
+  SRCS
+    sighold.cpp
+  HDRS
+    ../sighold.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.__support.threads.linux.setxid_signal
+)
+
+add_entrypoint_object(
+  sigrelse
+  SRCS
+    sigrelse.cpp
+  HDRS
+    ../sigrelse.h
+  DEPENDS
+    libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  sigignore
+  SRCS
+    sigignore.cpp
+  HDRS
+    ../sigignore.h
+  DEPENDS
+    .signal_utils
+    libc.hdr.signal_macros
+    libc.hdr.types.struct_sigaction
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  sigpause
+  SRCS
+    sigpause.cpp
+  HDRS
+    ../sigpause.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.types.sigset_t
+    libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.OSUtil.linux.syscall_wrappers.rt_sigsuspend
+    libc.src.__support.common
+    libc.src.__support.error_or
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
+)
+
+add_entrypoint_object(
+  sigset
+  SRCS
+    sigset.cpp
+  HDRS
+    ../sigset.h
+  DEPENDS
+    .signal_utils
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.hdr.types.struct_sigaction
+    libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.__support.macros.config
 )

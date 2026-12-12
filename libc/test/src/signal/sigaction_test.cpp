@@ -24,6 +24,15 @@ TEST(LlvmLibcSigaction, Invalid) {
   EXPECT_THAT(LIBC_NAMESPACE::sigaction(-1, nullptr, nullptr), Fails(EINVAL));
 }
 
+#if !defined(__ANDROID__)
+// The two below SIGRTMIN are the library's own.
+TEST(LlvmLibcSigaction, Reserved) {
+  struct sigaction action = {};
+  EXPECT_THAT(LIBC_NAMESPACE::sigaction(32, &action, nullptr), Fails(EINVAL));
+  EXPECT_THAT(LIBC_NAMESPACE::sigaction(33, &action, nullptr), Fails(EINVAL));
+}
+#endif
+
 // SIGKILL cannot have its action changed, but it can be examined.
 TEST(LlvmLibcSigaction, Sigkill) {
   struct sigaction action;
