@@ -74,7 +74,7 @@ LLVM_LIBC_FUNCTION(int, __llvm_libc_init_main_thread, (void)) {
   // library placed, so there is no fixed size to report.
   main_thread_attrib.stacksize = PTHREAD_STACK_DYNAMIC_NP;
   get_tcb()->attrib = &main_thread_attrib;
-  robust::register_list(&main_thread_attrib);
+  robust::init_list(&main_thread_attrib);
   return 0;
 }
 
