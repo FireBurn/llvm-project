@@ -32,6 +32,7 @@ types:
   - type_name: lldiv_t
   - type_name: locale_t
   - type_name: rsize_t
+  - type_name: struct_random_data
   - type_name: size_t
   - type_name: wchar_t
 enums: []
@@ -205,6 +206,15 @@ functions:
       - type: unsigned int
       - type: char *
       - type: size_t
+  - name: initstate_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: unsigned int
+      - type: char *__restrict
+      - type: size_t
+      - type: struct random_data *__restrict
   - name: jrand48
     standards:
       - posix
@@ -407,6 +417,13 @@ functions:
     return_type: long
     arguments:
       - type: void
+  - name: random_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: struct random_data *__restrict
+      - type: int32_t *__restrict
   - name: realpath
     standards:
       - posix
@@ -452,6 +469,13 @@ functions:
     return_type: char *
     arguments:
       - type: char *
+  - name: setstate_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: char *__restrict
+      - type: struct random_data *__restrict
   - name: srand48
     standards:
       - posix
@@ -464,6 +488,13 @@ functions:
     return_type: void
     arguments:
       - type: unsigned int
+  - name: srandom_r
+    standards:
+      - gnu
+    return_type: int
+    arguments:
+      - type: unsigned int
+      - type: struct random_data *
   - name: strfromd
     standards:
       - stdc

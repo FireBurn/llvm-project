@@ -37,6 +37,15 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "dev_t",
+    hdrs = ["dev_t.h"],
+    deps = select({
+        "//libc:full_build": ["//libc/include:llvm_libc_types_dev_t"],
+        "//conditions:default": [],
+    }),
+)
+
+libc_support_library(
     name = "cpu_set_t",
     hdrs = ["cpu_set_t.h"],
     deps = select({
@@ -246,6 +255,11 @@ libc_support_library(
         "//libc:full_build": ["//libc/include:llvm_libc_types_struct_rusage"],
         "//conditions:default": [],
     }),
+)
+
+libc_support_library(
+    name = "struct_random_data",
+    hdrs = ["struct_random_data.h"],
 )
 
 libc_support_library(
