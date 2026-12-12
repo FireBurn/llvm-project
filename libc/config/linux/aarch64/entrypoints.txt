@@ -19,6 +19,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.android_link_namespaces
     libc.src.android.__libc_abort_message
     libc.src.android.__libc_crash_detail_page
+    libc.src.android.android_unsafe_frame_pointer_chase
     libc.src.android.android_crash_detail_register
     libc.src.android.android_crash_detail_replace_data
     libc.src.android.android_crash_detail_replace_name
@@ -49,6 +50,20 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.__openat_2
     libc.src.android.__poll_chk
     libc.src.android.__ppoll_chk
+    libc.src.android.__stpncpy_chk
+    libc.src.android.__stpcpy_chk
+    libc.src.android.__sprintf_chk
+    libc.src.android.__snprintf_chk
+    libc.src.android.__readlinkat_chk
+    libc.src.android.__readlink_chk
+    libc.src.android.__pwrite64_chk
+    libc.src.android.__pread_chk
+    libc.src.android.__pread64_chk
+    libc.src.android.__ppoll64_chk
+    libc.src.android.__memrchr_chk
+    libc.src.android.__mempcpy_chk
+    libc.src.android.__memchr_chk
+    libc.src.android.__getcwd_chk
     libc.src.android.__pwrite_chk
     libc.src.android.__recvfrom_chk
     libc.src.android.__sendto_chk
@@ -515,6 +530,7 @@ set(TARGET_LIBC_ENTRYPOINTS
 
     # netdb.h entrypoints
     libc.src.netdb.__h_errno_location
+    libc.src.netdb.__get_h_errno
 
     # utmpx.h entrypoints
     libc.src.utmpx.endutxent
@@ -1075,6 +1091,7 @@ set(TARGET_LIBM_ENTRYPOINTS
     libc.src.complex.ctanhf
 
     # fenv.h entrypoints
+    libc.src.fenv.__fe_dfl_env
     libc.src.fenv.feclearexcept
     libc.src.fenv.fedisableexcept
     libc.src.fenv.feenableexcept
@@ -1260,6 +1277,8 @@ set(TARGET_LIBM_ENTRYPOINTS
     libc.src.math.iscanonicall
     libc.src.math.isnan
     libc.src.math.isnanf
+    libc.src.math.finitef
+    libc.src.math.finite
     libc.src.math.isnanf128
     libc.src.math.isnanf80
     libc.src.math.isnanl
@@ -1281,6 +1300,7 @@ set(TARGET_LIBM_ENTRYPOINTS
     libc.src.math.lgamma
     libc.src.math.lgamma_r
     libc.src.math.lgammaf
+    libc.src.math.lgammaf_r
     libc.src.math.llogb
     libc.src.math.llogbf
     libc.src.math.llogbf128
@@ -2084,6 +2104,11 @@ if(LLVM_LIBC_FULL_BUILD)
     libc.src.signal.sig2str
     libc.src.signal.sigaction
     libc.src.signal.sigaddset
+    libc.src.signal.sighold
+    libc.src.signal.sigrelse
+    libc.src.signal.sigignore
+    libc.src.signal.sigpause
+    libc.src.signal.sigset
     libc.src.signal.sigaltstack
     libc.src.signal.sigdelset
     libc.src.signal.sigemptyset
