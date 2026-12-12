@@ -180,6 +180,7 @@ add_integration_test(
   SRCS
     pthread_rwlock_test.cpp
   DEPENDS
+    libc.src.__support.threads.pthread_attr_bits
     libc.hdr.time_macros
     libc.hdr.errno_macros
     libc.hdr.sys_mman_macros
@@ -710,3 +711,33 @@ add_integration_test(
     libc.src.pthread.pthread_mutex_trylock
     libc.src.pthread.pthread_mutex_unlock
 )
+
+add_integration_test(
+  pthread_join_null_test
+  SUITE
+    libc-pthread-integration-tests
+  SRCS
+    pthread_join_null_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.include.pthread
+    libc.src.pthread.pthread_detach
+    libc.src.pthread.pthread_join
+)
+
+if(LIBC_TARGET_TRIPLE MATCHES "aarch64.*android")
+  add_integration_test(
+    pthread_shadow_call_stack_test
+    SUITE
+      libc-pthread-integration-tests
+    SRCS
+      pthread_shadow_call_stack_test.cpp
+    DEPENDS
+      libc.hdr.stdint_proxy
+      libc.include.pthread
+      libc.src.__support.CPP.atomic
+      libc.src.pthread.pthread_create
+      libc.src.pthread.pthread_join
+      libc.src.sched.sched_yield
+  )
+endif()
