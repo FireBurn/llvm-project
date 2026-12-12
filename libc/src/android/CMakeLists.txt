@@ -147,6 +147,24 @@ add_header_library(
 )
 
 add_entrypoint_object(
+  android_unsafe_frame_pointer_chase
+  SRCS
+    android_unsafe_frame_pointer_chase.cpp
+  HDRS
+    android_unsafe_frame_pointer_chase.h
+  DEPENDS
+    libc.hdr.signal_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.hdr.types.stack_t
+    libc.src.__support.OSUtil.linux.syscall_wrappers.sigaltstack
+    libc.src.__support.common
+    libc.src.__support.threads.thread
+  COMPILE_OPTIONS
+    -fno-omit-frame-pointer
+)
+
+add_entrypoint_object(
   __libc_crash_detail_page
   SRCS
     libc_crash_detail_page.cpp
@@ -1116,6 +1134,9 @@ add_entrypoint_object(
     __libc_init.cpp
   HDRS
     __libc_init.h
+  COMPILE_OPTIONS
+    # It runs before a static executable has a stack guard to check against.
+    -fno-stack-protector
   DEPENDS
     libc.config.app_h
     libc.hdr.elf_proxy
@@ -1129,8 +1150,241 @@ add_entrypoint_object(
     libc.src.__support.threads.linux.futex_utils
     libc.src.__support.threads.linux.shadow_call_stack
     libc.src.__support.threads.thread
+    libc.src.android.debuggerd_hook
+    libc.src.compat.init_main_thread
     libc.src.stdlib.atexit
     libc.src.stdlib.exit
     libc.src.unistd.environ
     libc.startup.linux.do_start
+)
+
+add_entrypoint_object(
+  __getcwd_chk
+  SRCS
+    __getcwd_chk.cpp
+  HDRS
+    __getcwd_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.hdr.errno_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getcwd
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __memchr_chk
+  SRCS
+    __memchr_chk.cpp
+  HDRS
+    __memchr_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.string_utils
+)
+
+add_entrypoint_object(
+  __mempcpy_chk
+  SRCS
+    __mempcpy_chk.cpp
+  HDRS
+    __mempcpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+)
+
+add_entrypoint_object(
+  __memrchr_chk
+  SRCS
+    __memrchr_chk.cpp
+  HDRS
+    __memrchr_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __ppoll64_chk
+  SRCS
+    __ppoll64_chk.cpp
+  HDRS
+    __ppoll64_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.nfds_t
+    libc.hdr.types.sigset_t
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_pollfd
+    libc.hdr.types.struct_timespec
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.ppoll
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __pread64_chk
+  SRCS
+    __pread64_chk.cpp
+  HDRS
+    __pread64_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.pread
+    libc.src.__support.threads.cancel
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __pread_chk
+  SRCS
+    __pread_chk.cpp
+  HDRS
+    __pread_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.pread
+    libc.src.__support.threads.cancel
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __pwrite64_chk
+  SRCS
+    __pwrite64_chk.cpp
+  HDRS
+    __pwrite64_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.off_t
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.pwrite
+    libc.src.__support.threads.cancel
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __readlink_chk
+  SRCS
+    __readlink_chk.cpp
+  HDRS
+    __readlink_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __readlinkat_chk
+  SRCS
+    __readlinkat_chk.cpp
+  HDRS
+    __readlinkat_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.OSUtil.linux.syscall_wrappers.readlinkat
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __snprintf_chk
+  SRCS
+    __snprintf_chk.cpp
+  HDRS
+    __snprintf_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.stdio.buffer_printf
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __sprintf_chk
+  SRCS
+    __sprintf_chk.cpp
+  HDRS
+    __sprintf_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.hdr.stdint_proxy
+    libc.src.stdio.buffer_printf
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  __stpcpy_chk
+  SRCS
+    __stpcpy_chk.cpp
+  HDRS
+    __stpcpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __stpncpy_chk
+  SRCS
+    __stpncpy_chk.cpp
+  HDRS
+    __stpncpy_chk.h
+  DEPENDS
+    .fortify
+    libc.hdr.types.size_t
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+    libc.src.string.memory_utils.inline_memset
+    libc.src.string.string_utils
 )
