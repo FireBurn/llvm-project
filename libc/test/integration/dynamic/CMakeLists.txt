@@ -603,6 +603,12 @@ add_libc_dynamic_test(
 )
 
 add_libc_dynamic_test(
+  tz_alias_test
+  SRCS
+    tz_alias_test.cpp
+)
+
+add_libc_dynamic_test(
   loader_command_child
   SRCS
     loader_command_child.cpp
