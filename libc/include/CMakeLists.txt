@@ -744,6 +744,7 @@ add_header_macro(
     .llvm-libc-types.locale_t
     .llvm-libc-types.rsize_t
     .llvm-libc-types.size_t
+    .llvm-libc-types.struct_random_data
     .llvm-libc-types.wchar_t
     .llvm_libc_common_h
     .llvm-libc-macros.lfs64_macros
@@ -1636,7 +1637,9 @@ add_header_macro(
     .llvm-libc-macros.sys_time_macros
     .llvm-libc-types.fd_set
     .llvm-libc-types.struct_itimerval
+    .llvm-libc-types.struct_timespec
     .llvm-libc-types.struct_timeval
+    .llvm-libc-types.struct_timezone
     .llvm-libc-types.suseconds_t
     .llvm-libc-types.time_t
 )
