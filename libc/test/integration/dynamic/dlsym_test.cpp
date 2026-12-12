@@ -40,5 +40,17 @@ extern "C" int main() {
   CHECK(dlsym(RTLD_NEXT, "dlopen") != nullptr);
   CHECK(dlsym(RTLD_NEXT, "no_such_symbol") == nullptr);
   dlerror();
+
+  // From inside a library the search starts after that library, so what it
+  // finds is the next one in line, libc's. The call is made from the library
+  // and not from libc, whichever way the compiler lays out dlsym.
+  void *next = dlopen(LIBC_TEST_DL_NEXT, RTLD_NOW);
+  CHECK(next != nullptr);
+  using Next = void *(*)(const char *);
+  Next ask = reinterpret_cast<Next>(dlsym(next, "llvm_libc_dl_next"));
+  CHECK(ask != nullptr);
+  CHECK(ask("dlopen") == dlsym(RTLD_DEFAULT, "dlopen"));
+  CHECK(ask("llvm_libc_dl_next") == nullptr);
+  CHECK(dlclose(next) == 0);
   return failures == 0 ? 0 : 1;
 }

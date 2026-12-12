@@ -75,6 +75,13 @@ target_compile_options(libc-test-dl-sysv PRIVATE
 target_link_options(libc-test-dl-sysv PRIVATE -nostdlib
   -Wl,--hash-style=sysv)
 
+# Asks dlsym for the next definition from inside a library.
+add_library(libc-test-dl-next SHARED dl_next_object.cpp)
+target_compile_options(libc-test-dl-next PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+# dlsym comes from the libc the program loads it into.
+target_link_options(libc-test-dl-next PRIVATE -nostdlib -Wl,-z,undefs)
+
 # B needs A. The programs below load A before B, which a walk of the load
 # order backwards would initialise the wrong way round.
 add_library(libc-test-dl-order-a SHARED dl_order_a.cpp)
@@ -252,8 +259,10 @@ add_libc_dynamic_test(
     dlsym_test.cpp
   COMPILE_OPTIONS
     -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+    -DLIBC_TEST_DL_NEXT="$<TARGET_FILE:libc-test-dl-next>"
   DEPENDS
     libc-test-dl-object
+    libc-test-dl-next
 )
 
 add_libc_dynamic_test(
