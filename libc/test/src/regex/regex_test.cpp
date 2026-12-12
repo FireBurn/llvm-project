@@ -266,3 +266,87 @@ TEST(LlvmLibcRegexTest, PathologicalPatternTerminates) {
   // A nested empty repetition must not loop forever.
   EXPECT_FALSE(matches("^(a*)*$", "aaaaaaaaaaaaaaaaaaaaaaaaaaaab"));
 }
+
+TEST(LlvmLibcRegexTest, StartEnd) {
+  regex_t re;
+  ASSERT_EQ(LIBC_NAMESPACE::regcomp(&re, "^b(c)$", REG_EXTENDED), 0);
+  regmatch_t m[2];
+  m[0].rm_so = 1;
+  m[0].rm_eo = 3;
+  ASSERT_EQ(LIBC_NAMESPACE::regexec(&re, "abcd", 2, m, REG_STARTEND), 0);
+  EXPECT_EQ(static_cast<int>(m[0].rm_so), 1);
+  EXPECT_EQ(static_cast<int>(m[0].rm_eo), 3);
+  EXPECT_EQ(static_cast<int>(m[1].rm_so), 2);
+  EXPECT_EQ(static_cast<int>(m[1].rm_eo), 3);
+  LIBC_NAMESPACE::regfree(&re);
+}
+
+TEST(LlvmLibcRegexTest, TheLongestAlternativeIsTaken) {
+  struct {
+    const char *pattern;
+    const char *text;
+    int end;
+  } const cases[] = {
+      {"a|ab", "ab", 2},      {"(wee|week)(knights|night)", "weeknights", 10},
+      {"(a?)(ab)?", "ab", 2}, {"(a|ab)(c|bcd)", "abcd", 4},
+      {"x*|b", "b", 1},
+  };
+  for (const auto &c : cases) {
+    regex_t re;
+    ASSERT_EQ(LIBC_NAMESPACE::regcomp(&re, c.pattern, REG_EXTENDED), 0);
+    regmatch_t m[1];
+    ASSERT_EQ(LIBC_NAMESPACE::regexec(&re, c.text, 1, m, 0), 0);
+    EXPECT_EQ(static_cast<int>(m[0].rm_so), 0);
+    EXPECT_EQ(static_cast<int>(m[0].rm_eo), c.end);
+    LIBC_NAMESPACE::regfree(&re);
+  }
+}
+
+TEST(LlvmLibcRegexTest, LongTextMatches) {
+  static char text[1001];
+  for (size_t i = 0; i < sizeof(text) - 1; ++i)
+    text[i] = i % 2 == 0 ? 'a' : 'b';
+  EXPECT_TRUE(matches("^[ab]*$", text));
+  EXPECT_TRUE(matches("^(ab)*$", text));
+  EXPECT_TRUE(matches("^((a|b)(a|b))+$", text));
+  EXPECT_FALSE(matches("^(ab)*c", text));
+  EXPECT_FALSE(matches(".*c", text));
+  EXPECT_TRUE(matches("(a[ab]{255}){3}", text));
+}
+
+TEST(LlvmLibcRegexTest, EveryGroupIsReported) {
+  regex_t re;
+  ASSERT_EQ(LIBC_NAMESPACE::regcomp(&re, "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)",
+                                    REG_EXTENDED),
+            0);
+  regmatch_t m[13];
+  ASSERT_EQ(LIBC_NAMESPACE::regexec(&re, "abcdefghijk", 13, m, 0), 0);
+  EXPECT_EQ(static_cast<int>(m[11].rm_so), 10);
+  EXPECT_EQ(static_cast<int>(m[11].rm_eo), 11);
+  EXPECT_EQ(static_cast<int>(m[12].rm_so), -1);
+  LIBC_NAMESPACE::regfree(&re);
+}
+
+// Giving up is not the same as finding nothing.
+TEST(LlvmLibcRegexTest, GivingUpIsReported) {
+  regex_t re;
+  ASSERT_EQ(LIBC_NAMESPACE::regcomp(&re, "\\(\\(a*\\)*\\)*\\2b", 0), 0);
+  EXPECT_EQ(LIBC_NAMESPACE::regexec(
+                &re, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac", 0, nullptr, 0),
+            REG_ESPACE);
+  LIBC_NAMESPACE::regfree(&re);
+}
+
+TEST(LlvmLibcRegexTest, AGroupedAnchorMayRepeat) {
+  EXPECT_TRUE(matches("(^)*a", "a"));
+  EXPECT_TRUE(matches("a($)?", "ab"));
+}
+
+// Each further repeat must not multiply the time by the length of the text.
+TEST(LlvmLibcRegexTest, ManyRepeatsOnALongLine) {
+  static char text[20001];
+  for (size_t i = 0; i < sizeof(text) - 1; ++i)
+    text[i] = "abc"[i % 3];
+  EXPECT_EQ(match_result(".*a.*b.*c.*d", text), REG_NOMATCH);
+  EXPECT_EQ(match_result(".*a.*b.*c.*b", text), 0);
+}
