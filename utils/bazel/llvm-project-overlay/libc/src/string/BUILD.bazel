@@ -512,6 +512,8 @@ libc_function(
     srcs = ["basename.cpp"],
     hdrs = ["basename.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
+        "//libc/src/libgen:bionic_path",
         ":utils",
         "//libc/src/__support:common",
         "//libc/src/__support/macros:config",

@@ -159,6 +159,7 @@ add_entrypoint_object(
     .string_utils
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
 )
 
 add_entrypoint_object(
