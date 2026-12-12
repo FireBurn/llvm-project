@@ -14,6 +14,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/gettid.h"
 #include "src/__support/OSUtil/syscall.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 #include "src/__support/threads/raw_mutex.h"
 #include "src/__support/threads/raw_rwlock.h"
 #include "src/__support/threads/sleep.h"
@@ -285,13 +286,13 @@ static void attributed_initialization_test() {
     ASSERT_EQ(LIBC_NAMESPACE::pthread_rwlock_init(&rwlock, &attr), 0);
     ASSERT_EQ(LIBC_NAMESPACE::pthread_rwlock_destroy(&rwlock), 0);
   }
-  attr.pref = -1;
+  LIBC_NAMESPACE::rwlockattr::set_pref(attr, -1);
   {
     pthread_rwlock_t rwlock{};
     ASSERT_EQ(LIBC_NAMESPACE::pthread_rwlock_init(&rwlock, &attr), EINVAL);
   }
-  attr.pref = PTHREAD_RWLOCK_PREFER_READER_NP;
-  attr.pshared = -1;
+  LIBC_NAMESPACE::rwlockattr::set_pref(attr, PTHREAD_RWLOCK_PREFER_READER_NP);
+  LIBC_NAMESPACE::rwlockattr::set_pshared(attr, -1);
   {
     pthread_rwlock_t rwlock{};
     ASSERT_EQ(LIBC_NAMESPACE::pthread_rwlock_init(&rwlock, &attr), EINVAL);
