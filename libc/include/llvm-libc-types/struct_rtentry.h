@@ -31,12 +31,16 @@ struct rtentry {
   unsigned short int rt_flags;
   short int rt_pad2;
   unsigned long int rt_pad3;
+#ifdef __ANDROID__
+  void *rt_pad4; // as bionic's kernel header has it
+#else
   unsigned char rt_tos;
   unsigned char rt_class;
 #if defined(__LP64__) || defined(_LP64)
   short int rt_pad4[3];
 #else
   short int rt_pad4;
+#endif
 #endif
   /// How far away the destination is, counted one higher than it is.
   short int rt_metric;

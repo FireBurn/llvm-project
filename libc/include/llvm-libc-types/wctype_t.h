@@ -9,6 +9,10 @@
 #ifndef LLVM_LIBC_TYPES_WCTYPE_T_H
 #define LLVM_LIBC_TYPES_WCTYPE_T_H
 
+#ifdef __ANDROID__
+typedef long wctype_t; // bionic's width
+#else
 typedef unsigned int wctype_t;
+#endif
 
 #endif // LLVM_LIBC_TYPES_WCTYPE_T_H

@@ -910,6 +910,12 @@ add_macro_header(
 )
 
 add_macro_header(
+  android_versioning_macros
+  HDR
+    android-versioning-macros.h
+)
+
+add_macro_header(
   android_dlext_macros
   HDR
     android-dlext-macros.h

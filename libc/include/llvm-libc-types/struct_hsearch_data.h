@@ -11,7 +11,9 @@
 
 struct hsearch_data {
   void *__opaque;
+#ifndef __ANDROID__ // bionic's is the pointer alone
   unsigned int __reserved_pad[2];
+#endif
 };
 
 #endif // LLVM_LIBC_TYPES_STRUCT_HSEARCH_DATA_H

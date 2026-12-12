@@ -29,8 +29,15 @@ TEST(LlvmLibcJmpBufTest, ConsistentLayoutAcrossFpModes) {
   EXPECT_EQ(nofp.jmp_buf_align, alignof(jmp_buf));
   EXPECT_EQ(nofp.sigjmp_buf_size, sizeof(sigjmp_buf));
   EXPECT_EQ(nofp.sigjmp_buf_align, alignof(sigjmp_buf));
+#if defined(__ANDROID__) && defined(__aarch64__)
+  // bionic's: plain arrays of long, sigjmp_buf one longer.
+  EXPECT_EQ(sizeof(jmp_buf), 32 * sizeof(long));
+  EXPECT_EQ(sizeof(sigjmp_buf), 33 * sizeof(long));
+  EXPECT_GE(sizeof(jmp_buf), sizeof(__jmp_buf));
+#else
   EXPECT_EQ(sizeof(jmp_buf), sizeof(__jmp_buf));
   EXPECT_EQ(sizeof(sigjmp_buf), sizeof(__jmp_buf));
+#endif
 
 #ifdef __aarch64__
   EXPECT_EQ(sizeof(__jmp_buf::opaque), 14 * sizeof(long));

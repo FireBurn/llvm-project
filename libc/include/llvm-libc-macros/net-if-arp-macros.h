@@ -29,6 +29,10 @@
 #define ARPD_FLUSH 0x03
 
 // The largest hardware address any of the above can carry.
+#ifdef __ANDROID__ // bionic's value
+#define MAX_ADDR_LEN 32
+#else
 #define MAX_ADDR_LEN 7
+#endif
 
 #endif // LLVM_LIBC_MACROS_NET_IF_ARP_MACROS_H

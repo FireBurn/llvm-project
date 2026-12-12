@@ -1,0 +1,28 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header sys/socket.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_SYS_SOCKET_H
+#define _LLVM_LIBC_SYS_SOCKET_H
+
+#include "../__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// What bionic's header of this name brings, which Android sources rely on.
+#include <linux/types.h>
+#include <sys/types.h>
+#include "../llvm-libc-macros/fcntl-macros.h"
+#endif
+
+#endif // _LLVM_LIBC_SYS_SOCKET_H

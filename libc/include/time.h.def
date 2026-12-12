@@ -1,0 +1,27 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header time.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_TIME_H
+#define _LLVM_LIBC_TIME_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// What bionic's header of this name brings, which Android sources rely on.
+#include <linux/time_types.h>
+#include <sys/time.h>
+#endif
+
+#endif // _LLVM_LIBC_TIME_H

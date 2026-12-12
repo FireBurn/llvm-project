@@ -18,6 +18,7 @@
 #include "hdr/types/posix_spawnattr_t.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/spawn/spawn_object.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -27,7 +28,7 @@ LLVM_LIBC_FUNCTION(int, posix_spawnattr_setschedpolicy,
                    (posix_spawnattr_t * attr, int policy)) {
   if (attr == nullptr)
     return EINVAL;
-  attr->__policy = policy;
+  internal::spawn_object(attr)->__policy = policy;
   return 0;
 }
 

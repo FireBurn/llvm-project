@@ -100,6 +100,10 @@
 #define ATF_DONTPUB 0x40
 #define ATF_MAGIC 0x80
 
+#ifdef __ANDROID__ // bionic's value
+#define MAX_ADDR_LEN 32
+#else
 #define MAX_ADDR_LEN 7
+#endif
 
 #endif // LLVM_LIBC_MACROS_NETINET_IF_ETHER_MACROS_H

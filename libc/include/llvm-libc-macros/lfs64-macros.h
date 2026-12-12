@@ -21,7 +21,8 @@
 // those headers includes, but one over each header's part of it, taken once
 // that header's own guard is defined.
 
-#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE)
+// bionic declares these whether or not a program asks.
+#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE) || defined(__ANDROID__)
 
 #ifndef LLVM_LIBC_MACROS_LFS64_MACROS_H
 #define LLVM_LIBC_MACROS_LFS64_MACROS_H

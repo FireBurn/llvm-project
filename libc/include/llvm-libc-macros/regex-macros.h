@@ -32,6 +32,12 @@
 // regexec eflags
 #define REG_NOTBOL 1
 #define REG_NOTEOL 2
+// BSD: match what pmatch[0] delimits, rather than up to the first NUL.
+#define REG_STARTEND 4
+#ifdef __ANDROID__
+// bionic asks for the GNU extensions with this; they are always on here.
+#define REG_GNU 0400
+#endif
 
 // Error codes
 #define REG_NOMATCH 1

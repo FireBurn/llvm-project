@@ -20,7 +20,8 @@
 // The kernel defines this too, in <linux/in.h>. Leaving it to the
 // kernel is right only where that header has been read and its
 // guard says the definition is the kernel's.
-#if !(defined(__UAPI_DEF_IP_MREQ) && __UAPI_DEF_IP_MREQ && defined(_LINUX_IN_H))
+#if !(defined(__UAPI_DEF_IP_MREQ) && __UAPI_DEF_IP_MREQ &&                     \
+      (defined(_LINUX_IN_H) || defined(_UAPI_LINUX_IN_H)))
 struct ip_mreqn {
   struct in_addr imr_multiaddr;
   struct in_addr imr_address;

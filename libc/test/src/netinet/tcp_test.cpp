@@ -18,12 +18,14 @@
 // The header is twenty octets before any options.
 TEST(LlvmLibcNetinetTcpTest, TheHeaderIsTheSizeItIsOnTheWire) {
   ASSERT_EQ(sizeof(struct tcphdr), size_t(20));
-  ASSERT_EQ(__builtin_offsetof(struct tcphdr, th_seq), size_t(4));
-  ASSERT_EQ(__builtin_offsetof(struct tcphdr, th_win), size_t(14));
+  ASSERT_EQ(__builtin_offsetof(struct tcphdr, seq), size_t(4));
+  ASSERT_EQ(__builtin_offsetof(struct tcphdr, window), size_t(14));
   ASSERT_EQ(__builtin_offsetof(struct tcphdr, ack_seq), size_t(8));
   ASSERT_EQ(__builtin_offsetof(struct tcphdr, urg_ptr), size_t(18));
 }
 
+// bionic's struct tcphdr is the kernel's, which has no BSD names.
+#ifndef __ANDROID__
 // The names BSD gave the fields and the ones Linux gave them are two ways of
 // reaching the same octets.
 TEST(LlvmLibcNetinetTcpTest, TheTwoSetsOfNamesAgree) {
@@ -38,3 +40,4 @@ TEST(LlvmLibcNetinetTcpTest, TheTwoSetsOfNamesAgree) {
   ASSERT_EQ(header.doff, uint16_t(5));
   ASSERT_EQ(header.window, uint16_t(0x4321));
 }
+#endif // __ANDROID__

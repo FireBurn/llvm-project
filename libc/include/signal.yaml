@@ -1,4 +1,8 @@
 header: signal.h
+android_includes:
+  - sys/types.h
+  - sys/ucontext.h
+header_template: signal.h.def
 standards:
   - stdc
 macros:
