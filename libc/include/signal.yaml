@@ -199,6 +199,18 @@ functions:
     return_type: int
     arguments:
       - type: sigset64_t *
+  - name: sighold
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: sigignore
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
   - name: siginterrupt
     standards:
       - posix
@@ -242,6 +254,12 @@ functions:
       - type: sigset_t *
       - type: const sigset_t *
       - type: const sigset_t *
+  - name: sigpause
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
   - name: sigpending
     standards:
       - posix
@@ -278,6 +296,19 @@ functions:
       - type: pid_t
       - type: int
       - type: const union sigval
+  - name: sigrelse
+    standards:
+      - posix
+    return_type: int
+    arguments:
+      - type: int
+  - name: sigset
+    standards:
+      - posix
+    return_type: sighandler_t
+    arguments:
+      - type: int
+      - type: sighandler_t
   - name: sigsuspend
     standards:
       - posix
