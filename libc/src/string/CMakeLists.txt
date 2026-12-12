@@ -152,6 +152,11 @@ add_entrypoint_object(
     .string_utils
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.libc_errno
+    libc.src.__support.CPP.string_view
+    libc.src.__support.macros.properties.os
+    libc.hdr.errno_macros
+    libc.hdr.limits_macros
 )
 
 add_entrypoint_object(
