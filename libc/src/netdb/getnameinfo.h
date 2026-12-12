@@ -17,12 +17,20 @@
 #include "hdr/types/socklen_t.h"
 #include "hdr/types/struct_sockaddr.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+// bionic's lengths for the two buffers are size_t.
+using getnameinfo_len_t = decltype(sizeof(0));
+#else
+using getnameinfo_len_t = socklen_t;
+#endif
+
 int getnameinfo(const struct sockaddr *__restrict addr, socklen_t addrlen,
-                char *__restrict host, socklen_t hostlen, char *__restrict serv,
-                socklen_t servlen, int flags);
+                char *__restrict host, getnameinfo_len_t hostlen,
+                char *__restrict serv, getnameinfo_len_t servlen, int flags);
 
 } // namespace LIBC_NAMESPACE_DECL
 
