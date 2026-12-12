@@ -12,6 +12,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/dlfcn/dl_namespace.h"
+#include "src/__support/elf/zip_entry.h"
 #include "src/dlfcn/namespace_types.h"
 
 #include "hdr/func/free.h"
@@ -119,11 +120,35 @@ static bool inside(const char *path, const char *dir, size_t dir_size,
   return true;
 }
 
-Namespace *default_namespace() { return &default_ns; }
+// Takes over what the startup linker read from the configuration. Its default
+// namespace is copied into the one here, so that there is only one of them.
+static void adopt_startup_namespaces() {
+  static bool adopted = false;
+  elf::ModuleSet *set = elf::process_modules();
+  if (adopted || set == nullptr || !set->linked)
+    return;
+  adopted = true;
+  auto *head = static_cast<Namespace *>(set->namespaces);
+  if (head == nullptr)
+    return;
+  default_ns = *head;
+  for (Namespace *n = &default_ns; n != nullptr; n = n->next) {
+    for (NamespaceLink *link = n->links; link != nullptr; link = link->next)
+      if (link->target == head)
+        link->target = &default_ns;
+    registry_tail = n;
+  }
+}
+
+Namespace *default_namespace() {
+  adopt_startup_namespaces();
+  return &default_ns;
+}
 
 Namespace *anonymous_namespace() { return anonymous; }
 
 bool valid_namespace(const Namespace *ns) {
+  adopt_startup_namespaces();
   for (const Namespace *n = registry_head; n != nullptr; n = n->next)
     if (n == ns)
       return true;
@@ -136,7 +161,7 @@ Namespace *namespace_of_address(ElfW(Addr) address, bool or_anonymous) {
     for (size_t i = 0; i < set->count; ++i)
       if (set->modules[i].contains(address))
         return canonical(static_cast<Namespace *>(set->mappings[i].ns));
-  return or_anonymous && anonymous != nullptr ? anonymous : &default_ns;
+  return or_anonymous && anonymous != nullptr ? anonymous : default_namespace();
 }
 
 bool namespace_sees_loaded(const Namespace *from, const Namespace *owner) {
@@ -149,6 +174,7 @@ bool namespace_sees_loaded(const Namespace *from, const Namespace *owner) {
 }
 
 Namespace *find_namespace(const char *name) {
+  adopt_startup_namespaces();
   for (Namespace *n = registry_head; n != nullptr; n = n->next)
     if (elf::same_name(n->name, name))
       return n;
@@ -207,6 +233,7 @@ Namespace *create_namespace(const char *name, const char *ld_library_path,
     set_error("a namespace needs a name");
     return nullptr;
   }
+  adopt_startup_namespaces();
   parent = canonical(parent);
   const bool shared = (type & ANDROID_NAMESPACE_TYPE_SHARED) != 0;
 
@@ -313,8 +340,28 @@ bool path_accessible(const Namespace &ns, const char *path) {
   if (!ns.isolated)
     return true;
   char resolved[PATH_MAX];
-  if (!internal::realpath_impl(path, resolved))
+  // For "archive!/entry" it is the archive that is a file; the rest is put
+  // back as written.
+  if (const char *separator = elf::zip_separator(path)) {
+    char archive[PATH_MAX];
+    const size_t size = static_cast<size_t>(separator - path);
+    if (size >= sizeof(archive))
+      return false;
+    for (size_t i = 0; i < size; ++i)
+      archive[i] = path[i];
+    archive[size] = '\0';
+    if (!internal::realpath_impl(archive, resolved))
+      return false;
+    size_t at = internal::string_length(resolved);
+    for (size_t i = 0; separator[i] != '\0'; ++i) {
+      if (at + 1 >= sizeof(resolved))
+        return false;
+      resolved[at++] = separator[i];
+    }
+    resolved[at] = '\0';
+  } else if (!internal::realpath_impl(path, resolved)) {
     return false;
+  }
   // A directory may itself be reached through a link, so what it comes to
   // counts as well as how it was written.
   auto in_list = [&](const char *list, bool recursive) {

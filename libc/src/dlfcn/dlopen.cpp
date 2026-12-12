@@ -16,11 +16,13 @@
 #include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/mutex.h"
 #include "src/__support/CPP/optional.h"
+#include "src/__support/CPP/string_view.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/newfstatat.h"
 #include "src/__support/common.h"
 #include "src/__support/elf/bind.h"
 #include "src/__support/elf/load_module.h"
 #include "src/__support/elf/passive_abi.h"
+#include "src/__support/elf/relro.h"
 #include "src/__support/elf/scope.h"
 #include "src/__support/elf/search.h"
 #include "src/__support/macros/config.h"
@@ -156,26 +158,98 @@ static bool visit_candidates_in(const Namespace &ns, const char *name,
   return false;
 }
 
+namespace {
+
+// Where the next object of one dlopen is to come from and go.
+struct Loading {
+  const internal::OpenExtras *extra = nullptr;
+  // How much of the reserved memory has been used.
+  size_t used = 0;
+  // How many objects this has loaded.
+  size_t count = 0;
+
+  // Fills in `source` for the next one, or returns false when it needs
+  // nothing special.
+  bool next(elf::LoadSource &source, elf::Placement &placement) const {
+    if (extra == nullptr)
+      return false;
+    const bool first = count == 0;
+    if (first) {
+      source.fd = extra->library_fd;
+      source.fd_offset = static_cast<off_t>(extra->library_fd_offset);
+    }
+    if (extra->reserved_address != nullptr && (first || extra->recursive)) {
+      placement.address = static_cast<char *>(extra->reserved_address) + used;
+      placement.room = extra->reserved_size - used;
+      placement.only_a_hint = extra->only_a_hint;
+      source.placement = &placement;
+    }
+    return true;
+  }
+
+  // Whether the next one is an open file, with the name only a label for it.
+  bool from_descriptor() const {
+    return extra != nullptr && extra->library_fd >= 0 && count == 0;
+  }
+
+  void loaded(const elf::MappedModule &mapping) {
+    ++count;
+    if (mapping.in_caller_space)
+      used += mapping.reservation_size;
+  }
+};
+
+} // namespace
+
 // Loads the object from the first place in the namespace it is found.
 static cpp::optional<elf::LoadedModule>
 find_and_load_in(const Namespace &ns, const char *name,
                  const elf::Module *requester, const char *origin,
                  const char *library_path, elf::SystemPaths *system_paths,
-                 size_t page_size) {
+                 size_t page_size, Loading &loading) {
   elf::LoadedModule found;
-  const bool ok = visit_candidates_in(ns, name, requester, origin, library_path,
-                                      system_paths, [&](const char *path) {
-                                        auto loaded =
-                                            elf::load_module(path, page_size);
-                                        if (!loaded.has_value())
-                                          return false;
-                                        found = loaded.value();
-                                        return true;
-                                      });
+  elf::LoadSource source;
+  elf::Placement placement;
+  const bool special = loading.next(source, placement);
+  auto load = [&](const char *path) {
+    auto loaded =
+        elf::load_module(path, page_size, special ? &source : nullptr);
+    if (!loaded.has_value())
+      return false;
+    found = loaded.value();
+    return true;
+  };
+  // An open file is what to load, whatever the name would be found as.
+  const bool ok = source.fd >= 0
+                      ? load(name)
+                      : visit_candidates_in(ns, name, requester, origin,
+                                            library_path, system_paths, load);
   if (!ok)
     return cpp::nullopt;
   found.module.found_as(name);
+  loading.loaded(found.mapping);
   return found;
+}
+
+// Whether a loaded module came from the file with this device and inode.
+static bool is_file(const elf::ModuleSet &set, size_t index, uint64_t device,
+                    uint64_t inode) {
+  uint64_t loaded_device = set.mappings[index].device;
+  uint64_t loaded_inode = set.mappings[index].inode;
+  if (loaded_inode == 0) {
+    // It is only a part of the file.
+    if (loaded_device != 0)
+      return false;
+    // The kernel mapped it, so its path is all there is to go by.
+    const char *known = set.modules[index].name();
+    struct stat existing;
+    if (known == nullptr || known[0] != '/' ||
+        !linux_syscalls::newfstatat(AT_FDCWD, known, &existing, 0))
+      return false;
+    loaded_device = existing.st_dev;
+    loaded_inode = existing.st_ino;
+  }
+  return loaded_device == device && loaded_inode == inode;
 }
 
 // The index of a module which `ns` counts as loaded and which is `name`: by
@@ -216,19 +290,29 @@ static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
   for (size_t i = 0; i < set.count; ++i) {
     if (!namespace_sees_loaded(&ns, owner_of(set, i)))
       continue;
-    uint64_t loaded_device = set.mappings[i].device;
-    uint64_t loaded_inode = set.mappings[i].inode;
-    if (loaded_inode == 0) {
-      // The kernel mapped it, so its path is all there is to go by.
-      const char *known = set.modules[i].name();
-      struct stat existing;
-      if (known == nullptr || known[0] != '/' ||
-          !linux_syscalls::newfstatat(AT_FDCWD, known, &existing, 0))
-        continue;
-      loaded_device = existing.st_dev;
-      loaded_inode = existing.st_ino;
+    if (is_file(set, i, device, inode)) {
+      found = i;
+      return true;
     }
-    if (loaded_device == device && loaded_inode == inode) {
+  }
+  return false;
+}
+
+// Finds the loaded module that came from `offset` in the file open as `fd`.
+static bool find_open_file(const elf::ModuleSet &set, const Namespace &ns,
+                           int fd, long long offset, size_t &found) {
+  struct stat file;
+  if (!linux_syscalls::newfstatat(fd, "", &file, AT_EMPTY_PATH))
+    return false;
+  const uint64_t embedded =
+      offset == 0 ? 0 : elf::embedded_id(file, static_cast<off_t>(offset));
+  for (size_t i = 0; i < set.count; ++i) {
+    if (!namespace_sees_loaded(&ns, owner_of(set, i)))
+      continue;
+    const bool same = offset == 0 ? is_file(set, i, file.st_dev, file.st_ino)
+                                  : set.mappings[i].inode == 0 &&
+                                        set.mappings[i].device == embedded;
+    if (same) {
       found = i;
       return true;
     }
@@ -322,17 +406,20 @@ static void append_module(elf::ModuleSet &set, const elf::LoadedModule &loaded,
 // Finds the library `name` for something in `ns`, loading it if it is not
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
-Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
-                 const elf::Module *requester, const char *origin,
-                 const char *library_path, elf::SystemPaths *system_paths,
-                 size_t &index) {
-  if (find_loaded(set, *ns, name, requester, origin, library_path, system_paths,
+static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
+                        const elf::Module *requester, const char *origin,
+                        const char *library_path,
+                        elf::SystemPaths *system_paths, size_t &index,
+                        Loading &loading) {
+  // dlopen_in has looked for an open file already.
+  if (!loading.from_descriptor() &&
+      find_loaded(set, *ns, name, requester, origin, library_path, system_paths,
                   index))
     return Resolved::Existing;
   if (!make_room(set))
     return Resolved::NoMemory;
   auto loaded = find_and_load_in(*ns, name, requester, origin, library_path,
-                                 system_paths, set.page_size);
+                                 system_paths, set.page_size, loading);
   if (loaded.has_value()) {
     index = set.count;
     append_module(set, loaded.value(), ns);
@@ -355,8 +442,9 @@ Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
         return Resolved::Existing;
       if (!make_room(set))
         return Resolved::NoMemory;
-      auto other = find_and_load_in(*target, name, nullptr, nullptr,
-                                    library_path, system_paths, set.page_size);
+      auto other =
+          find_and_load_in(*target, name, nullptr, nullptr, library_path,
+                           system_paths, set.page_size, loading);
       if (other.has_value()) {
         index = set.count;
         append_module(set, other.value(), target);
@@ -369,7 +457,8 @@ Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
 
 namespace internal {
 
-void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
+void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
+                const OpenExtras *extra) {
   // A statically linked program has no module set at all: the record is
   // weak and nothing defines it, so the pointer is null rather than a set
   // that says it is not linked.
@@ -384,7 +473,6 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
     return nullptr;
   }
   elf::ModuleSet &set = *modules;
-  constexpr int GLOBAL = 0x100;
   // A null path asks for a handle to the main program.
   if (path == nullptr)
     return dl::handle_for(0);
@@ -422,10 +510,18 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
         caller_module->name(), executable_path, sizeof(executable_path));
 
   size_t existing = 0;
-  if (find_loaded(set, *ns, path, caller_module, caller_origin, library_path,
-                  &system_paths, existing)) {
-    if ((mode & GLOBAL) != 0 && set.mappings[existing].local)
+  // The path of an open file is only a label for it. A plain name is more than
+  // that, as in bionic: a library that is loaded under it is the one meant.
+  const bool open_file = extra != nullptr && extra->library_fd >= 0;
+  const bool labelled = open_file && cpp::string_view(path).contains('/');
+  if ((!labelled && find_loaded(set, *ns, path, caller_module, caller_origin,
+                                library_path, &system_paths, existing)) ||
+      (open_file && find_open_file(set, *ns, extra->library_fd,
+                                   extra->library_fd_offset, existing))) {
+    if ((mode & RTLD_GLOBAL) != 0 && set.mappings[existing].local)
       elf::make_global(set, existing);
+    if ((mode & RTLD_NODELETE) != 0)
+      set.mappings[existing].nodelete = true;
     ++set.references[existing];
     return dl::handle_for(existing);
   }
@@ -445,12 +541,17 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
 
   const size_t first = set.count;
   size_t handle_index = 0;
-  const Resolved top = resolve(set, ns, path, caller_module, caller_origin,
-                               library_path, &system_paths, handle_index);
+  Loading loading;
+  loading.extra = extra;
+  const Resolved top =
+      resolve(set, ns, path, caller_module, caller_origin, library_path,
+              &system_paths, handle_index, loading);
   if (top == Resolved::Existing) {
     // Found in a namespace this one is linked to, which is where it stays.
-    if ((mode & GLOBAL) != 0 && set.mappings[handle_index].local)
+    if ((mode & RTLD_GLOBAL) != 0 && set.mappings[handle_index].local)
       elf::make_global(set, handle_index);
+    if ((mode & RTLD_NODELETE) != 0)
+      set.mappings[handle_index].nodelete = true;
     ++set.references[handle_index];
     link::announce_link_maps(r_debug::RT_CONSISTENT);
     return dl::handle_for(handle_index);
@@ -476,8 +577,9 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
       if (failed || elf::is_glibc_interpreter(name))
         return;
       size_t found = 0;
-      const Resolved result = resolve(set, home, name, &requester, nullptr,
-                                      library_path, &system_paths, found);
+      const Resolved result =
+          resolve(set, home, name, &requester, nullptr, library_path,
+                  &system_paths, found, loading);
       // It may have been opened by a path, and be wanted by its file name.
       if (result == Resolved::Existing)
         set.modules[found].found_as(name);
@@ -490,8 +592,15 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
 
   // Without RTLD_GLOBAL what was opened, and what it brought in, stays out of
   // the scope that lookups through RTLD_DEFAULT and later objects use.
-  for (size_t i = first; i < set.count; ++i)
-    set.mappings[i].local = (mode & GLOBAL) == 0;
+  for (size_t i = first; i < set.count; ++i) {
+    set.mappings[i].local = (mode & RTLD_GLOBAL) == 0;
+    // Only what was asked for by name is kept by the mode; what the object
+    // says of itself holds for whatever loaded it.
+    set.mappings[i].nodelete =
+        (i == handle_index && (mode & RTLD_NODELETE) != 0) ||
+        (set.modules[i].dynamic().value(DT_FLAGS_1).value_or(0) &
+         DF_1_NODELETE) != 0;
+  }
 
   // Bind against everything now loaded, the new objects included, so they can
   // refer to themselves and to each other as well as to what was there.
@@ -524,14 +633,32 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns) {
     }
   }
 
-  if (failed || result.unresolved != 0) {
+  // What was only written while relocating is made read-only, and shared
+  // through the file where that was asked for.
+  bool unshared = false;
+  if (!failed && result.unresolved == 0) {
+    off_t offset = 0;
+    for (size_t i = first; i < set.count && !unshared; ++i) {
+      const elf::Module &module = set.modules[i];
+      unshared = !elf::protect_relro(module.phdrs(), module.phnum(),
+                                     module.load_bias(), set.page_size);
+      if (unshared || extra == nullptr || extra->relro_fd < 0)
+        continue;
+      auto share = extra->write_relro ? elf::write_relro : elf::use_relro;
+      unshared = !share(module.phdrs(), module.phnum(), module.load_bias(),
+                        set.page_size, extra->relro_fd, offset);
+    }
+  }
+
+  if (failed || unshared || result.unresolved != 0) {
     for (size_t i = set.count; i > first; --i)
       elf::unmap_module(set.mappings[i - 1]);
     elf::set_module_count(set, first);
     ++set.generation;
     link::announce_link_maps(r_debug::RT_CONSISTENT);
     dl::set_error(failed ? "cannot open a shared object it was linked against"
-                         : "shared object has undefined symbols");
+                  : unshared ? "cannot protect or share relocated data"
+                             : "shared object has undefined symbols");
     (void)missing;
     return nullptr;
   }

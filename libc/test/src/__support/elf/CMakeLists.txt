@@ -226,3 +226,53 @@ if(LIBC_ENABLE_SHARED)
       -DLIBC_TEST_SHARED_OBJECT="$<TARGET_FILE:libc-shared>"
   )
 endif()
+
+add_libc_test(
+  ld_config_test
+  SUITE
+    libc-support-tests
+  SRCS
+    ld_config_test.cpp
+  DEPENDS
+    libc.src.__support.elf.ld_config
+)
+
+add_libc_test(
+  ld_config_namespaces_test
+  SUITE
+    libc-support-tests
+  SRCS
+    ld_config_namespaces_test.cpp
+  DEPENDS
+    libc.src.__support.elf.ld_config_namespaces
+)
+
+add_libc_test(
+  zip_entry_test
+  SUITE
+    libc-support-tests
+  SRCS
+    zip_entry_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.open
+    libc.src.__support.OSUtil.linux.syscall_wrappers.write
+    libc.src.__support.elf.zip_entry
+    libc.src.unistd.unlink
+)
+
+add_libc_test(
+  relro_test
+  SUITE
+    libc-support-tests
+  SRCS
+    relro_test.cpp
+  DEPENDS
+    libc.hdr.fcntl_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.open
+    libc.src.__support.elf.relro
+    libc.src.unistd.getpagesize
+    libc.src.unistd.unlink
+)

@@ -1127,6 +1127,7 @@ add_entrypoint_object(
     libc.src.__support.elf.passive_abi
     libc.src.__support.macros.config
     libc.src.__support.threads.linux.futex_utils
+    libc.src.__support.threads.linux.shadow_call_stack
     libc.src.__support.threads.thread
     libc.src.stdlib.atexit
     libc.src.stdlib.exit

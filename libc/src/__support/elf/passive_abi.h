@@ -63,6 +63,9 @@ struct ModuleSet {
   // Set once the startup linker has finished, so a caller can tell a linked
   // process from one that was started some other way.
   bool linked;
+  // The namespaces the loader read, the default one first, or null. It is a
+  // dl::Namespace, which this header does not describe.
+  void *namespaces;
 };
 
 // Given C linkage and a stable name so the loader can find it by symbol

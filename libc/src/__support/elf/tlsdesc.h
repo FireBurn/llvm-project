@@ -75,6 +75,9 @@ asm(R"(
   .hidden __llvm_libc_tlsdesc_static
   .type __llvm_libc_tlsdesc_static, %function
 __llvm_libc_tlsdesc_static:
+  // Reached by an indirect branch, so it needs a landing pad where BTI is
+  // enforced. Spelled as a hint so that any assembler takes it.
+  hint #34 // bti c
   ldr x0, [x0, #8]
   ret
   .size __llvm_libc_tlsdesc_static, . - __llvm_libc_tlsdesc_static
