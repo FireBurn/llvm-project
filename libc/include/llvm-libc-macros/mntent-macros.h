@@ -18,7 +18,11 @@
 #define MNTTAB "/etc/fstab"
 
 // The file listing the filesystems which are mounted.
+#ifdef __ANDROID__ // bionic's value
+#define MOUNTED "/proc/mounts"
+#else
 #define MOUNTED "/etc/mtab"
+#endif
 
 // Values for mnt_type.
 #define MNTTYPE_IGNORE "ignore"

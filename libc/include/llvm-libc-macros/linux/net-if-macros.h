@@ -18,7 +18,12 @@
 #define IF_NAMESIZE 16
 #if !(defined(__UAPI_DEF_IF_IFNAMSIZ) && __UAPI_DEF_IF_IFNAMSIZ &&             \
       defined(_LINUX_IF_H))
+#ifdef __ANDROID__
+// Written as the kernel writes it, which Android sources repeat.
+#define IFNAMSIZ 16
+#else
 #define IFNAMSIZ IF_NAMESIZE
+#endif
 #undef __UAPI_DEF_IF_IFNAMSIZ
 #define __UAPI_DEF_IF_IFNAMSIZ 0
 #endif

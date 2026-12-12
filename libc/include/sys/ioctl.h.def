@@ -1,0 +1,34 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header sys/ioctl.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_SYS_IOCTL_H
+#define _LLVM_LIBC_SYS_IOCTL_H
+
+#include "../__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// bionic's takes the request as an int, with a second form for an unsigned one.
+#ifdef __cplusplus
+extern "C" int ioctl(int, int, ...);
+extern "C++" int ioctl(int, unsigned, ...) __asm__("ioctl")
+    __attribute__((__enable_if__(1, "")));
+#else
+int ioctl(int, int, ...);
+int ioctl(int, unsigned, ...) __attribute__((__overloadable__))
+__attribute__((__enable_if__(1, ""))) __asm__("ioctl");
+#endif
+#endif
+
+#endif // _LLVM_LIBC_SYS_IOCTL_H

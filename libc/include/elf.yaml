@@ -1,4 +1,7 @@
 header: elf.h
+android_includes:
+  - linux/auxvec.h
+header_template: elf.h.def
 public_includes:
   - llvm-libc-proxy/elf_proxy.h
 standards:

@@ -18,6 +18,7 @@
 #include "hdr/types/posix_spawnattr_t.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/spawn/spawn_object.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -28,7 +29,7 @@ LLVM_LIBC_FUNCTION(int, posix_spawnattr_getsigmask,
                     sigset_t *__restrict sigmask)) {
   if (attr == nullptr || sigmask == nullptr)
     return EINVAL;
-  *sigmask = attr->__sigmask;
+  *sigmask = internal::spawn_object(attr)->__sigmask;
   return 0;
 }
 

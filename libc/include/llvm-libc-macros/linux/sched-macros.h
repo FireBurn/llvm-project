@@ -68,6 +68,61 @@
 
 #define CPU_SETSIZE __CPU_SETSIZE
 #define NCPUBITS __NCPUBITS
+#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)
+// As in bionic, only counting is a function in the library.
+#define __CPU_OP_S(setsize, destset, srcset1, srcset2, op)                     \
+  (__extension__({                                                             \
+    cpu_set_t *__dst = (destset);                                              \
+    const __cpu_set_mask_t *__a = (srcset1)->__bits;                           \
+    const __cpu_set_mask_t *__b = (srcset2)->__bits;                           \
+    __SIZE_TYPE__ __n = (setsize) / sizeof(__cpu_set_mask_t);                  \
+    for (__SIZE_TYPE__ __i = 0; __i < __n; ++__i)                              \
+      __dst->__bits[__i] = __a[__i] op __b[__i];                               \
+  }))
+#define CPU_AND_S(setsize, destset, srcset1, srcset2)                          \
+  __CPU_OP_S(setsize, destset, srcset1, srcset2, &)
+#define CPU_OR_S(setsize, destset, srcset1, srcset2)                           \
+  __CPU_OP_S(setsize, destset, srcset1, srcset2, |)
+#define CPU_XOR_S(setsize, destset, srcset1, srcset2)                          \
+  __CPU_OP_S(setsize, destset, srcset1, srcset2, ^)
+#define CPU_ZERO_S(setsize, set) __builtin_memset((set), 0, (setsize))
+#define CPU_EQUAL_S(setsize, set1, set2)                                       \
+  (__builtin_memcmp((set1), (set2), (setsize)) == 0)
+#define CPU_COUNT_S(setsize, set) __sched_cpucount((setsize), (set))
+#define CPU_SET_S(cpu, setsize, set)                                           \
+  (__extension__({                                                             \
+    __SIZE_TYPE__ __cpu = (cpu);                                               \
+    if (__cpu < 8 * (setsize))                                                 \
+      (set)->__bits[__cpu / (8 * sizeof(__cpu_set_mask_t))] |=                 \
+          1UL << (__cpu % (8 * sizeof(__cpu_set_mask_t)));                     \
+  }))
+#define CPU_CLR_S(cpu, setsize, set)                                           \
+  (__extension__({                                                             \
+    __SIZE_TYPE__ __cpu = (cpu);                                               \
+    if (__cpu < 8 * (setsize))                                                 \
+      (set)->__bits[__cpu / (8 * sizeof(__cpu_set_mask_t))] &=                 \
+          ~(1UL << (__cpu % (8 * sizeof(__cpu_set_mask_t))));                  \
+  }))
+#define CPU_ISSET_S(cpu, setsize, set)                                         \
+  (__extension__({                                                             \
+    __SIZE_TYPE__ __cpu = (cpu);                                               \
+    __cpu < 8 * (setsize) &&                                                   \
+        ((set)->__bits[__cpu / (8 * sizeof(__cpu_set_mask_t))] &               \
+         (1UL << (__cpu % (8 * sizeof(__cpu_set_mask_t))))) != 0;              \
+  }))
+#define CPU_AND(destset, srcset1, srcset2)                                     \
+  CPU_AND_S(sizeof(cpu_set_t), destset, srcset1, srcset2)
+#define CPU_OR(destset, srcset1, srcset2)                                      \
+  CPU_OR_S(sizeof(cpu_set_t), destset, srcset1, srcset2)
+#define CPU_XOR(destset, srcset1, srcset2)                                     \
+  CPU_XOR_S(sizeof(cpu_set_t), destset, srcset1, srcset2)
+#define CPU_ZERO(set) CPU_ZERO_S(sizeof(cpu_set_t), set)
+#define CPU_EQUAL(set1, set2) CPU_EQUAL_S(sizeof(cpu_set_t), set1, set2)
+#define CPU_COUNT(set) CPU_COUNT_S(sizeof(cpu_set_t), set)
+#define CPU_SET(cpu, set) CPU_SET_S(cpu, sizeof(cpu_set_t), set)
+#define CPU_CLR(cpu, set) CPU_CLR_S(cpu, sizeof(cpu_set_t), set)
+#define CPU_ISSET(cpu, set) CPU_ISSET_S(cpu, sizeof(cpu_set_t), set)
+#else
 #define CPU_AND_S(setsize, destset, srcset1, srcset2)                          \
   __sched_andcpuset(setsize, destset, srcset1, srcset2)
 #define CPU_AND(destset, srcset1, srcset2)                                     \
@@ -92,6 +147,7 @@
   __sched_xorcpuset(setsize, destset, srcset1, srcset2)
 #define CPU_XOR(destset, srcset1, srcset2)                                     \
   CPU_XOR_S(sizeof(cpu_set_t), destset, srcset1, srcset2)
+#endif
 
 #define CPU_ALLOC_SIZE(count)                                                  \
   ((((count) + NCPUBITS - 1) / NCPUBITS) * sizeof(__cpu_set_mask_t))
