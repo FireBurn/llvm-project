@@ -73,7 +73,11 @@ public:
 TEST_F(LlvmLibcUtmpxTest, TheRecordIsTheSameSizeAsGlibcs) {
   // The file is shared with other programs, so the layout is fixed, and it
   // is the same one utmp uses.
+#ifdef __ANDROID__ // bionic's session and time are wider
+  EXPECT_EQ(sizeof(struct utmpx), size_t(400));
+#else
   EXPECT_EQ(sizeof(struct utmpx), size_t(384));
+#endif
 }
 
 TEST_F(LlvmLibcUtmpxTest, WritesAndReadsBackInOrder) {
