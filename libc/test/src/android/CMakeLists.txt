@@ -199,6 +199,32 @@ add_libc_test(
     libc.src.android.__strrchr_chk
     libc.src.android.__umask_chk
     libc.src.android.__vsprintf_chk
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_pollfd
+    libc.hdr.types.struct_timespec
+    libc.src.__support.libc_errno
+    libc.src.android.android_unsafe_frame_pointer_chase
+    libc.src.android.__getcwd_chk
+    libc.src.android.__memchr_chk
+    libc.src.android.__memmove_chk
+    libc.src.android.__mempcpy_chk
+    libc.src.android.__memrchr_chk
+    libc.src.android.__memset_chk
+    libc.src.android.__poll_chk
+    libc.src.android.__ppoll_chk
+    libc.src.android.__pread_chk
+    libc.src.android.__pread64_chk
+    libc.src.android.__pwrite_chk
+    libc.src.android.__readlink_chk
+    libc.src.android.__readlinkat_chk
+    libc.src.android.__snprintf_chk
+    libc.src.android.__sprintf_chk
+    libc.src.android.__stpcpy_chk
+    libc.src.android.__stpncpy_chk
+    libc.src.android.__strlcat_chk
+    libc.src.android.__strlcpy_chk
+    libc.src.android.__write_chk
 )
 
 add_libc_test(

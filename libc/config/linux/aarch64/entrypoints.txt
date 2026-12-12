@@ -2,6 +2,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     # Android entrypoints which no header declares
     libc.src.android.android_mallopt
     libc.src.android.android_reset_stack_guards
+    libc.src.android.android_unsafe_frame_pointer_chase
     libc.src.android.__cfi_slowpath
     libc.src.android.__cfi_slowpath_diag
     libc.src.android.__cmsg_nxthdr
@@ -12,21 +13,35 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.android.__fgets_chk
     libc.src.android.__fread_chk
     libc.src.android.__fwrite_chk
+    libc.src.android.__getcwd_chk
     libc.src.android.__gnu_basename
     libc.src.android.__isnormalf
     libc.src.android.malloc_backtrace
+    libc.src.android.__memchr_chk
     libc.src.android.__memcpy_chk
     libc.src.android.__memmove_chk
+    libc.src.android.__mempcpy_chk
+    libc.src.android.__memrchr_chk
     libc.src.android.__memset_chk
     libc.src.android.__open_2
     libc.src.android.__openat_2
     libc.src.android.__poll_chk
+    libc.src.android.__ppoll64_chk
     libc.src.android.__ppoll_chk
+    libc.src.android.__pread64_chk
+    libc.src.android.__pread_chk
+    libc.src.android.__pwrite64_chk
     libc.src.android.__pwrite_chk
+    libc.src.android.__readlink_chk
+    libc.src.android.__readlinkat_chk
     libc.src.android.__recvfrom_chk
     libc.src.android.__sendto_chk
     libc.src.android.__sF
     libc.src.android.__signbitf
+    libc.src.android.__snprintf_chk
+    libc.src.android.__sprintf_chk
+    libc.src.android.__stpcpy_chk
+    libc.src.android.__stpncpy_chk
     libc.src.android.__strcat_chk
     libc.src.android.__strchr_chk
     libc.src.android.__strcpy_chk
