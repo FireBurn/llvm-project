@@ -25,6 +25,7 @@ libc_test(
     srcs = ["android_dlext_test.cpp"],
     full_build_only = True,
     deps = [
+        "//libc/src/dlfcn:dl_namespace",
         "//libc/hdr/types:android_dlextinfo",
         "//libc/include:llvm_libc_macros_android_dlext_macros",
         "//libc/src/android:create_namespace",
