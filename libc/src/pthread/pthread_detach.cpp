@@ -22,7 +22,9 @@ static_assert(sizeof(pthread_t) == sizeof(LIBC_NAMESPACE::Thread),
 
 LLVM_LIBC_FUNCTION(int, pthread_detach, (pthread_t th)) {
   auto *thread = reinterpret_cast<Thread *>(&th);
-  return thread->detach() == EINVAL ? EINVAL : 0;
+  // detach() reports the kind of detach it did, or one of these two errors.
+  const int result = thread->detach();
+  return result == ESRCH || result == EINVAL ? result : 0;
 }
 
 } // namespace LIBC_NAMESPACE_DECL
