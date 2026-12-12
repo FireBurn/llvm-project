@@ -621,6 +621,14 @@ add_libc_dynamic_test(
 )
 
 add_libc_dynamic_test(
+  rtld_fini_test
+  SRCS
+    rtld_fini_test.cpp
+  LINK_OPTIONS
+    -Wl,-e,test_entry
+)
+
+add_libc_dynamic_test(
   lock_in_init_test
   SRCS
     lock_in_init_test.cpp
