@@ -1,4 +1,6 @@
 header: sys/shm.h
+android_includes:
+  - unistd.h
 public_includes:
   - sys/ipc.h
 standards:

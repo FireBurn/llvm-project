@@ -1,4 +1,6 @@
 header: sys/sysinfo.h
+android_includes:
+  - linux/kernel.h
 standards:
   - linux
 types:

@@ -1,4 +1,8 @@
 header: sched.h
+android_includes:
+  - stddef.h
+  - sys/types.h
+header_template: sched.h.def
 standards:
   - posix
   - linux
@@ -52,6 +56,14 @@ functions:
     return_type: cpu_set_t *
     arguments:
       - type: size_t
+  - name: __sched_cpucount
+    standards:
+      - llvm_libc_ext
+    guard: __ANDROID__
+    return_type: int
+    arguments:
+      - type: size_t
+      - type: const cpu_set_t *
   - name: __sched_cpuequal
     standards:
       - llvm_libc_ext

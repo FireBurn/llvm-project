@@ -33,6 +33,10 @@
 
 %%public_api()
 
+#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)
+// bionic's accessor, which is the name Android's symbol lists promise.
+#define errno (*__errno())
+#else
 __BEGIN_C_DECLS
 
 int *__llvm_libc_errno(void) __NOEXCEPT;
@@ -40,5 +44,6 @@ int *__llvm_libc_errno(void) __NOEXCEPT;
 __END_C_DECLS
 
 #define errno (*__llvm_libc_errno())
+#endif // __ANDROID__
 
 #endif // LLVM_LIBC_ERRNO_H

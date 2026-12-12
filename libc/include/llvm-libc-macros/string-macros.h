@@ -42,8 +42,9 @@
 // There are two strerror_r. The one POSIX states fills the caller's buffer and
 // answers with an error number; the one _GNU_SOURCE asks for answers with a
 // string which may not be that buffer at all. They are separate functions, and
-// this is the name the POSIX one goes by.
-#ifndef _GNU_SOURCE
+// this is the name the POSIX one goes by. bionic's symbol of the plain name is
+// already the POSIX one.
+#if !defined(_GNU_SOURCE) && !defined(__ANDROID__)
 #define strerror_r __xpg_strerror_r
 #endif
 
