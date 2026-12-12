@@ -564,6 +564,7 @@ set(TARGET_LIBC_ENTRYPOINTS
     libc.src.mqueue.mq_unlink
 
     # netdb.h entrypoints
+    libc.src.netdb.__get_h_errno
     libc.src.netdb.__h_errno_location
 
     # sys/timeb.h entrypoints

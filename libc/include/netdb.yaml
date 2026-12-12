@@ -141,6 +141,13 @@ functions:
     return_type: const char *
     arguments:
       - type: int
+  - name: __get_h_errno
+    standards:
+      - llvm_libc_ext
+    guard: __ANDROID__
+    return_type: int *
+    arguments:
+      - type: void
   - name: getaddrinfo
     standards:
       - posix

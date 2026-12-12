@@ -21,6 +21,7 @@ add_entrypoint_object(
     .free_addresses
     libc.hdr.types.struct_addrinfo
     libc.src.__support.common
+    libc.src.__support.macros.config
 )
 
 add_entrypoint_object(
@@ -101,6 +102,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_sockaddr
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
 )
 
 add_entrypoint_object(
@@ -112,6 +114,18 @@ add_entrypoint_object(
   DEPENDS
     libc.src.__support.common
     libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  __get_h_errno
+  SRCS
+    __get_h_errno.cpp
+  HDRS
+    __get_h_errno.h
+  DEPENDS
+    .__h_errno_location
+    libc.src.__support.common
     libc.src.__support.macros.config
 )
 
