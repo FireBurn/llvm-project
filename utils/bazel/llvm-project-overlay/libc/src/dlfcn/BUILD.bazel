@@ -31,8 +31,9 @@ libc_support_library(
 libc_support_library(
     name = "dl_namespace",
     srcs = ["dl_namespace.cpp"],
-    hdrs = ["dl_namespace.h"],
+    hdrs = ["namespace_types.h", "dl_namespace.h"],
     deps = [
+        "//libc/src/__support:elf_zip_entry",
         ":dl_internal",
         "//libc/hdr/func:malloc",
         "//libc/hdr/types:size_t",
@@ -82,6 +83,8 @@ libc_support_library(
     srcs = ["dlopen.cpp"],
     hdrs = ["dlopen.h"],
     deps = [
+        "//libc/src/__support:elf_relro",
+        "//libc/hdr/types:size_t",
         ":dl_internal",
         ":dl_namespace",
         ":lazy_bind",

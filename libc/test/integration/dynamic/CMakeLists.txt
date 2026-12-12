@@ -347,6 +347,18 @@ if("libc.src.android.__sF" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
   )
 endif()
 
+if("libc.src.android.android_dlopen_ext" IN_LIST TARGET_LLVMLIBC_ENTRYPOINTS)
+  add_libc_dynamic_test(
+    android_dlopen_ext_test
+    SRCS
+      android_dlopen_ext_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+    DEPENDS
+      libc-test-dl-object
+  )
+endif()
+
 if(LIBC_CONF_BIONIC_TLS_SLOTS)
   add_libc_dynamic_test(
     bionic_tls_slots_test
