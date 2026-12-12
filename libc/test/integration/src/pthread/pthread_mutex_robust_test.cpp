@@ -233,6 +233,12 @@ static bool layout_as_glibc = false;
 static void *inspect_list(void *) {
   KernelRobustHead *head = nullptr;
   size_t size = 0;
+#ifdef __ANDROID__
+  // Android threads tell the kernel about their list when they first take a
+  // robust mutex (see robust_list.h), so take one before asking.
+  LIBC_NAMESPACE::pthread_mutex_lock(&mutex);
+  LIBC_NAMESPACE::pthread_mutex_unlock(&mutex);
+#endif
   if (LIBC_NAMESPACE::syscall_impl<long>(SYS_get_robust_list, 0, &head,
                                          &size) != 0 ||
       head == nullptr || size != sizeof(KernelRobustHead))
