@@ -51,11 +51,13 @@ LIBC_INLINE size_t find_needed(const ModuleSet &set, size_t from,
 }
 
 // Calls `visit` with the index of `root` and of every module it needs,
-// directly or not, once each. `seen` has `set.count` entries and is cleared
+// directly or not, once each. What a module needs is only followed where
+// `enter` accepts that module. `seen` has `set.count` entries and is cleared
 // here.
-template <typename F>
+template <typename F, typename G>
 LIBC_INLINE void for_each_dependency(const ModuleSet &set, size_t root,
-                                     bool *seen, size_t *queue, F visit) {
+                                     bool *seen, size_t *queue, F visit,
+                                     G enter) {
   for (size_t i = 0; i < set.count; ++i)
     seen[i] = false;
   size_t head = 0;
@@ -65,6 +67,8 @@ LIBC_INLINE void for_each_dependency(const ModuleSet &set, size_t root,
   while (head < tail) {
     const size_t at = queue[head++];
     visit(at);
+    if (at != root && !enter(at))
+      continue;
     set.modules[at].for_each_needed([&](const char *needed) {
       const size_t i = find_needed(set, at, needed);
       if (i == set.count || seen[i])
@@ -113,8 +117,16 @@ LIBC_INLINE void hide_from(const ModuleSet &set, size_t requester,
   bool *seen = static_cast<bool *>(__builtin_alloca(set.count));
   size_t *queue =
       static_cast<size_t *>(__builtin_alloca(set.count * sizeof(size_t)));
-  scope_internal::for_each_dependency(set, requester, seen, queue,
-                                      [&](size_t i) { hidden[i] = false; });
+  // A library borrowed from another namespace is seen, but what it needs there
+  // is not: otherwise this namespace would bind to the other one's copy of a
+  // library it has its own of. bionic stops at the same place.
+  scope_internal::for_each_dependency(
+      set, requester, seen, queue, [&](size_t i) { hidden[i] = false; },
+      [&](size_t i) {
+        return dl::namespace_sees_loaded(
+            home,
+            dl::canonical(static_cast<dl::Namespace *>(set.mappings[i].ns)));
+      });
 }
 
 // Makes `root` and what it needs part of the global scope, which is what
@@ -124,7 +136,8 @@ LIBC_INLINE void make_global(ModuleSet &set, size_t root) {
   size_t *queue =
       static_cast<size_t *>(__builtin_alloca(set.count * sizeof(size_t)));
   scope_internal::for_each_dependency(
-      set, root, seen, queue, [&](size_t i) { set.mappings[i].local = false; });
+      set, root, seen, queue, [&](size_t i) { set.mappings[i].local = false; },
+      [](size_t) { return true; });
 }
 
 } // namespace elf

@@ -40,6 +40,13 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
   if (--set.references[index] != 0)
     return 0;
 
+  // It stays, and is kept referred to so that a count which reached zero is
+  // not taken for a module that is gone.
+  if (set.mappings[index].nodelete) {
+    set.references[index] = 1;
+    return 0;
+  }
+
   // The objects the process started with are never unloaded, so their count
   // is left where it is rather than allowed to reach zero.
   if (index < set.static_count) {

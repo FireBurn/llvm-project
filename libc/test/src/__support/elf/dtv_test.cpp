@@ -177,7 +177,9 @@ TEST(LlvmLibcElfDtvTest, BlockStartsFromTheModulesInitialImage) {
 
   // The alignment the segment asks for has to be met.
   if (tls->p_align > 1)
-    EXPECT_EQ(reinterpret_cast<uintptr_t>(block) % tls->p_align, uintptr_t(0));
+    EXPECT_EQ(reinterpret_cast<uintptr_t>(block) %
+                  static_cast<uintptr_t>(tls->p_align),
+              uintptr_t(0));
 
   // What was initialised in the module is copied in, and the rest is zero.
   const auto *image = reinterpret_cast<const unsigned char *>(
