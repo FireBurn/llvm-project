@@ -1105,6 +1105,14 @@ add_proxy_header_library(
 )
 
 add_proxy_header_library(
+  struct_random_data
+  HDRS
+    struct_random_data.h
+  FULL_BUILD_DEPENDS
+    libc.include.llvm-libc-types.struct_random_data
+)
+
+add_proxy_header_library(
   struct_rlimit
   HDRS
     struct_rlimit.h

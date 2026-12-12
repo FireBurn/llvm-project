@@ -1277,6 +1277,79 @@ add_entrypoint_object(
     libc.src.__support.CPP.mutex
 )
 
+add_header_library(
+  random_r_util
+  HDRS
+    random_r_util.h
+  DEPENDS
+    .random_util
+    libc.hdr.types.struct_random_data
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+)
+
+add_entrypoint_object(
+  random_r
+  SRCS
+    random_r.cpp
+  HDRS
+    random_r.h
+  DEPENDS
+    .random_r_util
+    libc.hdr.errno_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.struct_random_data
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  srandom_r
+  SRCS
+    srandom_r.cpp
+  HDRS
+    srandom_r.h
+  DEPENDS
+    .random_r_util
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_random_data
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  initstate_r
+  SRCS
+    initstate_r.cpp
+  HDRS
+    initstate_r.h
+  DEPENDS
+    .random_r_util
+    libc.hdr.errno_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.struct_random_data
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
+add_entrypoint_object(
+  setstate_r
+  SRCS
+    setstate_r.cpp
+  HDRS
+    setstate_r.h
+  DEPENDS
+    .random_r_util
+    libc.hdr.errno_macros
+    libc.hdr.types.struct_random_data
+    libc.src.__support.common
+    libc.src.__support.libc_errno
+    libc.src.errno.errno
+)
+
 add_entrypoint_object(
   posix_openpt
   ALIAS
