@@ -408,6 +408,9 @@ TEST_F(LlvmLibcNssDatabasesTest, EnumerationVisitsEverySource) {
   LIBC_NAMESPACE::endpwent();
 }
 
+// bionic has no NSS: on Android group lookups come from the fixed table of
+// system ids, so a module has nothing to answer.
+#ifndef __ANDROID__
 TEST_F(LlvmLibcNssDatabasesTest, GroupsByNameAndNumber) {
   struct group *g = LIBC_NAMESPACE::getgrnam("phantoms");
   ASSERT_TRUE(g != nullptr);
@@ -417,6 +420,7 @@ TEST_F(LlvmLibcNssDatabasesTest, GroupsByNameAndNumber) {
   ASSERT_STREQ(g->gr_name, "phantoms");
   ASSERT_TRUE(LIBC_NAMESPACE::getgrnam("no-such-group") == nullptr);
 }
+#endif // __ANDROID__
 
 TEST_F(LlvmLibcNssDatabasesTest, ModulesAddToTheGroupsOfAUser) {
   gid_t groups[8];
