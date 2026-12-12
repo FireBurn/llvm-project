@@ -29,6 +29,7 @@
 #include "src/stdio/fseeko.h"
 #include "src/stdio/ftello.h"
 #include "src/stdio/tmpfile.h"
+#include "src/stdlib/mkostemps.h"
 #include "src/sys/mman/mmap.h"
 #include "src/sys/resource/getrlimit.h"
 #include "src/sys/resource/setrlimit.h"
@@ -232,6 +233,24 @@ LLVM_LIBC_FUNCTION(int, fseeko64, (FILE * stream, off_t offset, int whence)) {
 
 LLVM_LIBC_FUNCTION(off_t, ftello64, (FILE * stream)) {
   return LIBC_NAMESPACE::ftello(stream);
+}
+
+// All four are mkostemps with what the shorter names leave out filled in.
+LLVM_LIBC_FUNCTION(int, mkstemp64, (char *tmpl)) {
+  return LIBC_NAMESPACE::mkostemps(tmpl, 0, 0);
+}
+
+LLVM_LIBC_FUNCTION(int, mkostemp64, (char *tmpl, int flags)) {
+  return LIBC_NAMESPACE::mkostemps(tmpl, 0, flags);
+}
+
+LLVM_LIBC_FUNCTION(int, mkstemps64, (char *tmpl, int suffix_length)) {
+  return LIBC_NAMESPACE::mkostemps(tmpl, suffix_length, 0);
+}
+
+LLVM_LIBC_FUNCTION(int, mkostemps64,
+                   (char *tmpl, int suffix_length, int flags)) {
+  return LIBC_NAMESPACE::mkostemps(tmpl, suffix_length, flags);
 }
 
 LLVM_LIBC_FUNCTION(ssize_t, sendfile64,
