@@ -1115,6 +1115,9 @@ libc_function(
     srcs = ["__libc_init.cpp"],
     hdrs = ["__libc_init.h"],
     deps = [
+        "//libc/startup/linux:do_start",
+        ":debuggerd_hook",
+        "//libc/src/__support/threads:linux_shadow_call_stack",
         "//libc/src/__support/threads:thread_headers",
         "//libc/config:app_h",
         "//libc/hdr:elf_proxy",
