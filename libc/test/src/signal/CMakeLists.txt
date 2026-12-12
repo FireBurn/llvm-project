@@ -151,6 +151,30 @@ add_libc_test(
 )
 
 add_libc_test(
+  sigset_test
+  SUITE
+    libc-signal-tests
+  SRCS
+    sigset_test.cpp
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.signal_macros
+    libc.hdr.types.sigset_t
+    libc.hdr.types.struct_sigaction
+    libc.src.signal.raise
+    libc.src.signal.sigaction
+    libc.src.signal.sighold
+    libc.src.signal.sigignore
+    libc.src.signal.sigismember
+    libc.src.signal.sigpause
+    libc.src.signal.sigprocmask
+    libc.src.signal.sigrelse
+    libc.src.signal.sigset
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.ErrnoSetterMatcher
+)
+
+add_libc_test(
   sigtimedwait_test
   SUITE
     libc-signal-tests
