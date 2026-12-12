@@ -50,6 +50,7 @@ __asm__(".text\n"
         "  push %rdi\n" // keep the alignment
         "  call __libc_loader_start\n"
         "  pop %rdi\n"
-        "  pop %rsp\n"  // hand the program the original stack
-        "  jmp *%rax\n" // and the entry point it returned
+        "  pop %rsp\n"       // hand the program the original stack
+        "  xor %edx, %edx\n" // and no finalizer to call at exit
+        "  jmp *%rax\n"      // at the entry point it returned
         ".size _start,.-_start\n");
