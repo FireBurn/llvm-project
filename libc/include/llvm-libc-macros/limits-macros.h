@@ -551,4 +551,10 @@
 #define RE_DUP_MAX _POSIX2_RE_DUP_MAX
 #endif // RE_DUP_MAX
 
+#ifdef __ANDROID__
+// bionic's.
+#define UID_MAX UINT_MAX
+#define GID_MAX UINT_MAX
+#endif // __ANDROID__
+
 #endif // LLVM_LIBC_MACROS_LIMITS_MACROS_H

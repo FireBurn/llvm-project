@@ -100,5 +100,5 @@ TEST(LlvmLibcSysmacrosTest, MacrosWithVariablesOfTheSameName) {
   unsigned int minor = minor(dev);
   EXPECT_EQ(major, 8u);
   EXPECT_EQ(minor, 1u);
-  EXPECT_EQ(makedev(major, minor), dev);
+  EXPECT_EQ(static_cast<dev_t>(makedev(major, minor)), dev);
 }

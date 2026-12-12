@@ -9,6 +9,11 @@
 #ifndef LLVM_LIBC_TYPES_ELF32_VERDEF_H
 #define LLVM_LIBC_TYPES_ELF32_VERDEF_H
 
+#ifdef __ANDROID__
+// As bionic, which takes this from the kernel: the tag and the underlying type
+// are part of C++ names in Android's binaries.
+#include <linux/elf.h>
+#else
 #include "Elf32_Half.h"
 #include "Elf32_Word.h"
 
@@ -21,5 +26,6 @@ typedef struct {
   Elf32_Word vd_aux;
   Elf32_Word vd_next;
 } Elf32_Verdef;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF32_VERDEF_H

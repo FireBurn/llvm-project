@@ -1,4 +1,6 @@
 header: threads.h
+android_includes:
+  - pthread.h
 standards:
   - stdc
 public_includes:

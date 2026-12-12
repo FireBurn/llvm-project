@@ -12,10 +12,12 @@
 
 namespace LIBC_NAMESPACE_DECL {
 [[gnu::returns_twice]] int sigsetjmp_epilogue(sigjmp_buf buffer, int retval) {
+  // The public type may be a plain array, as bionic's is.
+  __jmp_buf *state = reinterpret_cast<__jmp_buf *>(buffer);
   if (retval)
-    signals::set_mask(buffer->sigmask);
+    signals::set_mask(state->sigmask);
   else
-    signals::get_mask(buffer->sigmask);
+    signals::get_mask(state->sigmask);
   return retval;
 }
 } // namespace LIBC_NAMESPACE_DECL

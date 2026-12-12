@@ -1,4 +1,7 @@
 header: sys/statvfs.h
+android_includes:
+  - stdint.h
+  - sys/types.h
 standards:
   - posix
 macros:

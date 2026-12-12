@@ -18,6 +18,7 @@
 #include "src/__support/checked_ptr.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
+#include "src/spawn/spawn_object.h"
 #include "src/string/memory_utils/inline_memcpy.h"
 #include "src/string/string_utils.h"
 #include <spawn.h> // For mode_t
@@ -52,13 +53,15 @@ struct BaseSpawnFileAction {
     static_assert(cpp::is_trivially_destructible_v<T>,
                   "Spawn file actions must be trivially destructible");
     BaseSpawnFileAction *new_act = act.release();
-    if (actions->__back != nullptr) {
-      auto *back = reinterpret_cast<BaseSpawnFileAction *>(actions->__back);
+    if (internal::spawn_object(actions)->__back != nullptr) {
+      auto *back = reinterpret_cast<BaseSpawnFileAction *>(
+          internal::spawn_object(actions)->__back);
       back->next = new_act;
-      actions->__back = new_act;
+      internal::spawn_object(actions)->__back = new_act;
     } else {
       // First action is being added.
-      actions->__front = actions->__back = new_act;
+      internal::spawn_object(actions)->__front =
+          internal::spawn_object(actions)->__back = new_act;
     }
   }
 
