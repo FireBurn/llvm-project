@@ -38,6 +38,7 @@ LIBC_NAMESPACE::elf::ModuleSet __llvm_libc_process_modules = {
     /*generation=*/1,
     LIBC_NAMESPACE::elf::MAX_PROCESS_MODULES,
     /*page_size=*/4096,
-    /*linked=*/false};
+    /*linked=*/false,
+    /*namespaces=*/nullptr};
 
 #endif // LIBC_COPT_SHARED_LIBRARY

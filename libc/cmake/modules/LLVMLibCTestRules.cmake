@@ -643,6 +643,11 @@ function(_link_libc_hermetic_test fq_target_name fq_build_target_name startup_ta
     target_link_libraries(${fq_build_target_name} PRIVATE $<TARGET_FILE:${LIBC_TEST_BUILTINS_TARGET}>)
     add_dependencies(${fq_build_target_name} ${LIBC_TEST_BUILTINS_TARGET})
   endif()
+  # The startup code refers to main weakly on Android, and a weak reference
+  # does not pull the test's main out of its archive.
+  if(LIBC_TARGET_TRIPLE MATCHES "android")
+    target_link_options(${fq_build_target_name} PRIVATE -Wl,-u,main)
+  endif()
 endfunction()
 
 # Helper function for create_libc_test: sets up the post-build custom target
