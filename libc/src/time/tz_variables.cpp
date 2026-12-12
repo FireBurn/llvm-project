@@ -25,3 +25,13 @@ LLVM_LIBC_VARIABLE(long, timezone) = 0;
 LLVM_LIBC_VARIABLE(int, daylight) = 0;
 
 } // namespace LIBC_NAMESPACE_DECL
+
+#if defined(LIBC_COPT_PUBLIC_PACKAGING) &&                                     \
+    !defined(LIBC_TARGET_USES_LEADING_UNDERSCORE)
+// glibc binaries refer to the same variables by these names.
+extern "C" {
+extern long __timezone [[gnu::alias("timezone")]];
+extern int __daylight [[gnu::alias("daylight")]];
+extern char *__tzname[2] __attribute__((alias("tzname")));
+}
+#endif
