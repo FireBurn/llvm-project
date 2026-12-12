@@ -51,6 +51,7 @@ add_entrypoint_object(
     libc.src.stdio.fseeko
     libc.src.stdio.ftello
     libc.src.stdio.tmpfile
+    libc.src.stdlib.mkostemps
     libc.src.sys.mman.mmap
     libc.src.sys.resource.getrlimit
     libc.src.sys.resource.setrlimit

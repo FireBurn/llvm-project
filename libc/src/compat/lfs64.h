@@ -74,6 +74,10 @@ FILE *freopen64(const char *__restrict path, const char *__restrict mode,
 int fseeko64(FILE *stream, off_t offset, int whence);
 off_t ftello64(FILE *stream);
 ssize_t sendfile64(int out_fd, int in_fd, off_t *offset, size_t count);
+int mkstemp64(char *tmpl);
+int mkostemp64(char *tmpl, int flags);
+int mkstemps64(char *tmpl, int suffix_length);
+int mkostemps64(char *tmpl, int suffix_length, int flags);
 
 } // namespace LIBC_NAMESPACE_DECL
 
