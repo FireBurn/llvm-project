@@ -15,13 +15,13 @@
 #include "hdr/fcntl_macros.h"    // For open flags
 #include "hdr/stdio_macros.h"    // For SEEK_SET
 #include "hdr/sys_stat_macros.h" // For S_ISDIR
-#include "src/__support/OSUtil/linux/stat/kernel_statx_types.h"
+#include "hdr/types/struct_stat.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fcntl.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getdents64.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/lseek.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
-#include "src/__support/OSUtil/linux/syscall_wrappers/statx.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
 
@@ -53,13 +53,12 @@ int platform_check_dir(int fd) {
     return EBADF;
 
   // 2. Verify fd refers to a directory.
-  internal::kernel_statx_buf xbuf;
-  auto result = linux_syscalls::statx(fd, "", AT_EMPTY_PATH,
-                                      internal::KERNEL_STATX_TYPE_MASK, &xbuf);
+  struct stat xbuf;
+  auto result = internal::stat_at(fd, "", AT_EMPTY_PATH, &xbuf);
   if (!result)
     return result.error();
 
-  if (!S_ISDIR(xbuf.stx_mode))
+  if (!S_ISDIR(xbuf.st_mode))
     return ENOTDIR;
 
   return 0;
