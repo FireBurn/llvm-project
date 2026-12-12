@@ -1,4 +1,6 @@
 header: arpa/nameser_compat.h
+android_includes:
+  - endian.h
 header_template: nameser_compat.h.def
 standards:
   - bsd

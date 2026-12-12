@@ -1,4 +1,7 @@
 header: sys/vfs.h
+android_includes:
+  - stdint.h
+  - sys/types.h
 public_includes:
   - sys/statfs.h
 standards:

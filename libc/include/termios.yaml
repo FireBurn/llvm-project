@@ -1,4 +1,6 @@
 header: termios.h
+android_includes:
+  - sys/types.h
 header_template: termios.h.def
 standards:
   - posix

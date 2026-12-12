@@ -46,6 +46,7 @@ add_entrypoint_object(
     libc.src.errno.errno
     libc.src.spawn.file_actions
     libc.src.signal.linux.signal_utils
+    libc.src.spawn.spawn_object
     libc.src.unistd.linux.exec_utils
     libc.hdr.spawn_macros
     libc.hdr.unistd_macros

@@ -1,0 +1,33 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// POSIX header utmpx.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_UTMPX_H
+#define _LLVM_LIBC_UTMPX_H
+
+#include "__llvm-libc-common.h"
+
+#ifdef __ANDROID__
+// As in bionic, these are the <utmp.h> functions under their POSIX names, and
+// Android's symbol lists offer only those. The declarations that give the
+// symbol come first.
+struct utmpx;
+__BEGIN_C_DECLS
+void setutxent(void) __NOEXCEPT __asm__("setutent");
+struct utmpx *getutxent(void) __NOEXCEPT __asm__("getutent");
+void endutxent(void) __NOEXCEPT __asm__("endutent");
+__END_C_DECLS
+#endif
+
+%%public_api()
+
+#endif // _LLVM_LIBC_UTMPX_H

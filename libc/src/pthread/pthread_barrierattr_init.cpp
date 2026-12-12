@@ -15,6 +15,7 @@
 
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 
 #include <pthread.h>
 
@@ -22,7 +23,7 @@ namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, pthread_barrierattr_init,
                    (pthread_barrierattr_t * attr)) {
-  attr->pshared = PTHREAD_PROCESS_PRIVATE;
+  barrierattr::set_pshared(*attr, PTHREAD_PROCESS_PRIVATE);
   return 0;
 }
 

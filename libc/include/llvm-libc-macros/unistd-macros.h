@@ -9,6 +9,7 @@
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 
+#if !defined(__ANDROID__) || defined(LIBC_FULL_BUILD)
 // confstr() variables. _CS_PATH is the search path that finds the standard
 // utilities, which is what a caller wants when it must not trust PATH.
 #define _CS_PATH 0
@@ -18,5 +19,6 @@
 // The environment a conforming program is run in.
 #define _CS_V6_ENV 1148
 #define _CS_V7_ENV 1149
+#endif
 
 #endif // LLVM_LIBC_MACROS_UNISTD_MACROS_H

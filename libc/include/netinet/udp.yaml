@@ -1,4 +1,7 @@
 header: netinet/udp.h
+android_includes:
+  - sys/types.h
+header_template: udp.h.def
 standards:
   - linux
 macros: []

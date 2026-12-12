@@ -1,4 +1,6 @@
 header: sys/signalfd.h
+android_includes:
+  - signal.h
 standards:
   - linux
 macros:

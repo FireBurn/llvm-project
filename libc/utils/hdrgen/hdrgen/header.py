@@ -116,6 +116,7 @@ class HeaderFile:
         self.merge_yaml_files = []
         self.license_text = []
         self.public_includes = []
+        self.android_includes = []
 
     def add_macro(self, macro):
         self.macros.append(macro)
@@ -290,6 +291,14 @@ class HeaderFile:
             current_guard = typ.guard
             content.append(f'#include "{relpath(path)!s}"')
         self.emit_guard(content, current_guard, None)
+
+        # What bionic's header of the same name includes besides, which code
+        # written for Android relies on. The libc itself is built without it.
+        if self.android_includes:
+            content.append("")
+            content.append("#if defined(__ANDROID__) && !defined(LIBC_FULL_BUILD)")
+            content.extend(f"#include <{file}>" for file in self.android_includes)
+            content.append("#endif")
 
         return content
 

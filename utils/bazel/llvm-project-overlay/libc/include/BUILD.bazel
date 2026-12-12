@@ -95,7 +95,10 @@ LLVM_LIBC_GENERATED_HEADERS = [
         "pty",
         has_def_template = True,
     ),
-    libc_header_info("resolv"),
+    libc_header_info(
+        "resolv",
+        has_def_template = True,
+    ),
     libc_header_info("scsi/scsi"),
     libc_header_info("scsi/scsi_ioctl"),
     libc_header_info("scsi/sg"),
@@ -117,7 +120,10 @@ LLVM_LIBC_GENERATED_HEADERS = [
         "sys/dir",
         has_def_template = True,
     ),
-    libc_header_info("sys/endian"),
+    libc_header_info(
+        "sys/endian",
+        has_def_template = True,
+    ),
     libc_header_info(
         "sys/errno",
         has_def_template = True,
@@ -155,12 +161,16 @@ LLVM_LIBC_GENERATED_HEADERS = [
     libc_header_info(
         "arpa/inet",
         other_srcs = ["htons-family.yaml"],
+        has_def_template = True,
     ),
     libc_header_info("complex"),
     libc_header_info("ctype"),
     libc_header_info("dirent"),
     libc_header_info("dlfcn"),
-    libc_header_info("elf"),
+    libc_header_info(
+        "elf",
+        has_def_template = True,
+    ),
     libc_header_info("endian"),
     libc_header_info("fcntl"),
     libc_header_info("features"),
@@ -172,6 +182,7 @@ LLVM_LIBC_GENERATED_HEADERS = [
         has_def_template = True,
     ),
     libc_header_info("locale"),
+    libc_header_info("xlocale"),
     libc_header_info(
         "netinet/in",
         has_def_template = True,
@@ -180,23 +191,44 @@ LLVM_LIBC_GENERATED_HEADERS = [
     libc_header_info("nl_types"),
     libc_header_info("poll"),
     libc_header_info("llvm-libc-proxy/elf_proxy"),
-    libc_header_info("pthread"),
-    libc_header_info("sched"),
+    libc_header_info(
+        "pthread",
+        has_def_template = True,
+    ),
+    libc_header_info(
+        "sched",
+        has_def_template = True,
+    ),
     libc_header_info("search"),
     libc_header_info("setjmp"),
-    libc_header_info("signal"),
+    libc_header_info(
+        "signal",
+        has_def_template = True,
+    ),
     libc_header_info("spawn"),
     libc_header_info("stdckdint"),
-    libc_header_info("stdint"),
-    libc_header_info("stdio"),
+    libc_header_info(
+        "stdint",
+        has_def_template = True,
+    ),
+    libc_header_info(
+        "stdio",
+        has_def_template = True,
+    ),
     libc_header_info(
         "string",
         has_def_template = True,
     ),
-    libc_header_info("strings"),
+    libc_header_info(
+        "strings",
+        has_def_template = True,
+    ),
     libc_header_info("sys/auxv"),
     libc_header_info("sys/epoll"),
-    libc_header_info("sys/ioctl"),
+    libc_header_info(
+        "sys/ioctl",
+        has_def_template = True,
+    ),
     libc_header_info("sys/ipc"),
     libc_header_info("sys/mman"),
     libc_header_info("sys/random"),
@@ -206,20 +238,30 @@ LLVM_LIBC_GENERATED_HEADERS = [
         has_def_template = True,
         other_srcs = ["sys/select-time.yaml"],
     ),
-    libc_header_info("sys/socket"),
-    libc_header_info("sys/stat"),
+    libc_header_info(
+        "sys/socket",
+        has_def_template = True,
+    ),
+    libc_header_info(
+        "sys/stat",
+        has_def_template = True,
+    ),
     libc_header_info("sys/statvfs"),
     libc_header_info("sys/system_properties"),
     libc_header_info(
         "sys/time",
         other_srcs = ["sys/select-time.yaml"],
+        has_def_template = True,
     ),
     libc_header_info("sys/timeb"),
     libc_header_info("sys/timerfd"),
     libc_header_info("sys/times"),
     libc_header_info("sys/timex"),
     libc_header_info("sys/ttydefaults"),
-    libc_header_info("sys/types"),
+    libc_header_info(
+        "sys/types",
+        has_def_template = True,
+    ),
     libc_header_info("sys/user"),
     libc_header_info("sys/utsname"),
     libc_header_info("sys/vt"),
@@ -231,13 +273,22 @@ LLVM_LIBC_GENERATED_HEADERS = [
         has_def_template = True,
     ),
     libc_header_info("threads"),
-    libc_header_info("time"),
+    libc_header_info(
+        "time",
+        has_def_template = True,
+    ),
     libc_header_info("uchar"),
     libc_header_info("ucontext"),
-    libc_header_info("unistd"),
+    libc_header_info(
+        "unistd",
+        has_def_template = True,
+    ),
     libc_header_info("utime"),
     libc_header_info("utmp"),
-    libc_header_info("utmpx"),
+    libc_header_info(
+        "utmpx",
+        has_def_template = True,
+    ),
     libc_header_info(
         "values",
         has_def_template = True,
@@ -259,6 +310,7 @@ LLVM_LIBC_GENERATED_HEADERS = [
     libc_header_info(
         "malloc",
         other_srcs = ["stdlib-malloc.yaml"],
+        has_def_template = True,
     ),
     libc_header_info("wordexp"),
 ]
@@ -717,6 +769,11 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "llvm_libc_types_dev_t",
+    hdrs = ["llvm-libc-types/dev_t.h"],
+)
+
+libc_support_library(
     name = "llvm_libc_types_suseconds_t",
     hdrs = ["llvm-libc-types/suseconds_t.h"],
 )
@@ -832,6 +889,11 @@ libc_support_library(
 libc_support_library(
     name = "llvm_libc_macros_android_api_level_macros",
     hdrs = ["llvm-libc-macros/android-api-level-macros.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_macros_android_versioning_macros",
+    hdrs = ["llvm-libc-macros/android-versioning-macros.h"],
 )
 
 libc_support_library(
@@ -1189,6 +1251,11 @@ libc_support_library(
 libc_support_library(
     name = "llvm_libc_types_pthread_barrierattr_t",
     hdrs = ["llvm-libc-types/pthread_barrierattr_t.h"],
+)
+
+libc_support_library(
+    name = "llvm_libc_types_pthread_rwlockattr_t",
+    hdrs = ["llvm-libc-types/pthread_rwlockattr_t.h"],
 )
 
 libc_support_library(

@@ -9,11 +9,17 @@
 #ifndef LLVM_LIBC_TYPES_ELF32_VERDAUX_H
 #define LLVM_LIBC_TYPES_ELF32_VERDAUX_H
 
+#ifdef __ANDROID__
+// As bionic, which takes this from the kernel: the tag and the underlying type
+// are part of C++ names in Android's binaries.
+#include <linux/elf.h>
+#else
 #include "Elf32_Word.h"
 
 typedef struct {
   Elf32_Word vda_name;
   Elf32_Word vda_next;
 } Elf32_Verdaux;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF32_VERDAUX_H

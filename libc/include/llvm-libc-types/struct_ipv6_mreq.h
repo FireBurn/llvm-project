@@ -21,10 +21,14 @@
 // kernel is right only where that header has been read and its
 // guard says the definition is the kernel's.
 #if !(defined(__UAPI_DEF_IPV6_MREQ) && __UAPI_DEF_IPV6_MREQ &&                 \
-      defined(_LINUX_IN6_H))
+      (defined(_LINUX_IN6_H) || defined(_UAPI_LINUX_IN6_H)))
 struct ipv6_mreq {
   struct in6_addr ipv6mr_multiaddr;
+#ifdef __ANDROID__
+  int ipv6mr_interface; // as bionic, where this is the kernel's int
+#else
   unsigned int ipv6mr_interface;
+#endif
 };
 
 // Say the definition here is the one, so <linux/in6.h> skips its own if it

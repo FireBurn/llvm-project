@@ -3,6 +3,16 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${LIBC_TARGET_OS})
 endif()
 
 add_header_library(
+  spawn_object
+  HDRS
+    spawn_object.h
+  DEPENDS
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
+)
+
+add_header_library(
   file_actions
   HDRS
     file_actions.h
@@ -27,6 +37,11 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_init.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.macros.properties.os
+    libc.hdr.errno_macros
     libc.include.spawn
 )
 
@@ -37,8 +52,12 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_destroy.h
   DEPENDS
-    .file_actions
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
+    .file_actions
     libc.include.spawn
 )
 
@@ -49,8 +68,12 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_adddup2.h
   DEPENDS
-    .file_actions
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
+    .file_actions
     libc.include.spawn
     libc.src.__support.checked_ptr
 )
@@ -62,7 +85,7 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_addchdir_np.h
   DEPENDS
-    .file_actions
+    libc.src.__support.CPP.new
     libc.hdr.errno_macros
     libc.include.spawn
     libc.src.__support.common
@@ -76,7 +99,7 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_addfchdir_np.h
   DEPENDS
-    .file_actions
+    libc.src.__support.CPP.new
     libc.hdr.errno_macros
     libc.include.spawn
     libc.src.__support.checked_ptr
@@ -91,8 +114,12 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_addopen.h
   DEPENDS
-    .file_actions
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
+    .file_actions
     libc.include.spawn
     libc.src.__support.macros.null_check
 )
@@ -104,8 +131,12 @@ add_entrypoint_object(
   HDRS
     posix_spawn_file_actions_addclose.h
   DEPENDS
-    .file_actions
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
+    .file_actions
     libc.include.spawn
     libc.src.__support.checked_ptr
 )
@@ -131,11 +162,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_init.h
   DEPENDS
+    libc.src.__support.CPP.new
+    libc.src.__support.alloc_checker
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -146,11 +180,13 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_destroy.h
   DEPENDS
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -161,11 +197,13 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getflags.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -176,11 +214,13 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setflags.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -191,12 +231,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getpgroup.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.pid_t
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -207,12 +249,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setpgroup.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.pid_t
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -223,12 +267,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getsigdefault.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.sigset_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -239,12 +285,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setsigdefault.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.sigset_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -255,12 +303,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getsigmask.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.sigset_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -271,12 +321,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setsigmask.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.sigset_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -287,11 +339,13 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getschedpolicy.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -302,11 +356,13 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setschedpolicy.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -317,12 +373,14 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_getschedparam.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.struct_sched_param
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )
 
 
@@ -333,10 +391,12 @@ add_entrypoint_object(
   HDRS
     posix_spawnattr_setschedparam.h
   DEPENDS
+    .spawn_object
+    libc.src.__support.CPP.new
+    libc.src.__support.common
+    libc.src.__support.macros.config
     libc.hdr.errno_macros
     libc.hdr.spawn_macros
     libc.hdr.types.posix_spawnattr_t
     libc.hdr.types.struct_sched_param
-    libc.src.__support.common
-    libc.src.__support.macros.config
 )

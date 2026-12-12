@@ -11,7 +11,12 @@
 
 #include "size_t.h"
 
+#ifdef __ANDROID__
+// C++ names carry the tag, so it has to be the one in Android's binaries.
+typedef struct sigaltstack {
+#else
 typedef struct {
+#endif
   // The order of the fields declared here should match the kernel definition
   // of stack_t in order for the SYS_sigaltstack syscall to work correctly.
   void *ss_sp;

@@ -13,7 +13,8 @@
 
 #include "include/complex.h"
 #include "include/stdlib.h"
-#ifdef LDBL_MANT_DIG
+// bionic's headers reach <limits.h>, and so <float.h>, from <stdlib.h>.
+#if defined(LDBL_MANT_DIG) && !defined(__ANDROID__)
 #error "<stdlib.h> or <complex.h> defines the <float.h> macros"
 #endif
 #include "test/UnitTest/Test.h"

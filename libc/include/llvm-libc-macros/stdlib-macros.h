@@ -20,7 +20,12 @@
 #ifndef MB_CUR_MAX
 // How wide a character is follows from the locale in force, so this is not a
 // constant. Callers size buffers by it before writing a character into one.
+#ifdef __ANDROID__
+// bionic's accessor, which is what Android's symbol lists promise.
+#define MB_CUR_MAX __ctype_get_mb_cur_max()
+#else
 #define MB_CUR_MAX (__llvm_libc_mb_cur_max)
+#endif
 #endif // MB_CUR_MAX
 
 #define RAND_MAX 2147483647

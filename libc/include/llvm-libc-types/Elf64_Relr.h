@@ -16,6 +16,11 @@
 
 #include "../llvm-libc-macros/stdint-macros.h"
 
+#ifdef __ANDROID__
+#include "Elf64_Xword.h"
+typedef Elf64_Xword Elf64_Relr; // as bionic has it
+#else
 typedef uint64_t Elf64_Relr;
+#endif
 
 #endif // LLVM_LIBC_TYPES_ELF64_RELR_H

@@ -17,7 +17,7 @@
 // The protocol numbers are the kernel's too, in <linux/in.h>. Leaving them
 // to it is right only where that header has been read.
 #if !(defined(__UAPI_DEF_IN_IPPROTO) && __UAPI_DEF_IN_IPPROTO &&               \
-      defined(_LINUX_IN_H))
+      (defined(_LINUX_IN_H) || defined(_UAPI_LINUX_IN_H)))
 #define IPPROTO_IP 0
 #define IPPROTO_ICMP 1
 #define IPPROTO_IGMP 2
@@ -51,7 +51,13 @@
 
 // One past the last of them, which is what a table indexed by protocol needs
 // to be as large as.
+#ifndef __ANDROID__
 #define IPPROTO_MAX 263
+#elif !((defined(_LINUX_IN_H) || defined(_UAPI_LINUX_IN_H)) &&                 \
+        defined(__UAPI_DEF_IN_IPPROTO) && __UAPI_DEF_IN_IPPROTO)
+// As the kernel's header has it on Android: a constant, and not a macro.
+enum { IPPROTO_MAX = 263 };
+#endif
 
 // Say the definitions here are the ones, so <linux/in.h> skips its own if
 // it is read after this.
@@ -63,7 +69,7 @@
 // number space as the protocols above. The kernel has these in
 // <linux/in6.h>.
 #if !(defined(__UAPI_DEF_IPPROTO_V6) && __UAPI_DEF_IPPROTO_V6 &&               \
-      defined(_LINUX_IN6_H))
+      (defined(_LINUX_IN6_H) || defined(_UAPI_LINUX_IN6_H)))
 #define IPPROTO_HOPOPTS 0
 #define IPPROTO_ROUTING 43
 #define IPPROTO_FRAGMENT 44

@@ -1,4 +1,7 @@
 header: sys/ucontext.h
+android_includes:
+  - signal.h
+  - sys/user.h
 public_includes:
   - ucontext.h
 standards:

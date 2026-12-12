@@ -1,4 +1,6 @@
 header: sys/auxv.h
+android_includes:
+  - linux/auxvec.h
 standards:
   - gnu
 macros:

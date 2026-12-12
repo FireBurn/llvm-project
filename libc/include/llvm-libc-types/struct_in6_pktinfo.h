@@ -21,7 +21,7 @@
 // kernel is right only where that header has been read and its
 // guard says the definition is the kernel's.
 #if !(defined(__UAPI_DEF_IN6_PKTINFO) && __UAPI_DEF_IN6_PKTINFO &&             \
-      defined(_LINUX_IN6_H))
+      (defined(_IPV6_H) || defined(_UAPI_IPV6_H)))
 struct in6_pktinfo {
   struct in6_addr ipi6_addr;
   unsigned int ipi6_ifindex;

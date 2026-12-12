@@ -1,4 +1,6 @@
 header: grp.h
+android_includes:
+  - sys/types.h
 standards:
   - posix
 types:

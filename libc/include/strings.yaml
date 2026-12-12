@@ -1,4 +1,7 @@
 header: strings.h
+android_includes:
+  - sys/types.h
+header_template: strings.h.def
 standards:
   - bsd
   - posix
