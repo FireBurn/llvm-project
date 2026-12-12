@@ -225,6 +225,7 @@ add_header(
     .mode_t
 )
 add_header(struct_pollfd HDR struct_pollfd.h)
+add_header(struct_random_data HDR struct_random_data.h)
 add_header(struct_rlimit HDR struct_rlimit.h DEPENDS .rlim_t)
 add_header(struct_sembuf HDR struct_sembuf.h)
 add_header(struct_seminfo HDR struct_seminfo.h)
