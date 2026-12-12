@@ -21,6 +21,7 @@ add_object_library(
   HDRS
     dl_namespace.h
   DEPENDS
+    libc.hdr.func.free
     libc.hdr.func.malloc
     libc.hdr.limits_macros
     libc.hdr.stdint_proxy
@@ -122,7 +123,7 @@ add_entrypoint_object(
   HDRS
     dlopen.h
   DEPENDS
-    libc.hdr.types.struct_stat
+    libc.hdr.dlfcn_macros
     libc.hdr.fcntl_macros
     libc.hdr.func.free
     libc.hdr.func.malloc
