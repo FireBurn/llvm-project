@@ -161,6 +161,10 @@ LLVM_LIBC_FUNCTION(long, sysconf, (int name)) {
     // https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/param.h#L6
     return 100;
   case _SC_PAGESIZE:
+#if _SC_PAGE_SIZE != _SC_PAGESIZE
+  // bionic numbers the two spellings apart.
+  case _SC_PAGE_SIZE:
+#endif
     return get_page_size();
   case _SC_NPROCESSORS_CONF:
     return get_nprocessors_conf();
