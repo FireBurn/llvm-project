@@ -39,9 +39,15 @@
     struct __pthread_cleanup_frame __frame;                                    \
     LIBC_NAMESPACE::__pthread_cleanup_push(&__frame, (routine), (arg));
 
+#ifdef __ANDROID__ // bionic's is given the frame too
+#define TEST_CLEANUP_POP(execute)                                              \
+  LIBC_NAMESPACE::__pthread_cleanup_pop(&__frame, (execute));                  \
+  }
+#else
 #define TEST_CLEANUP_POP(execute)                                              \
   LIBC_NAMESPACE::__pthread_cleanup_pop((execute));                            \
   }
+#endif
 
 // A thread cannot be handed a context, so what each one reports is here.
 static LIBC_NAMESPACE::cpp::Atomic<int> cleanup_ran;
