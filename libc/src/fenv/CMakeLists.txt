@@ -168,3 +168,13 @@ add_entrypoint_object(
   DEPENDS
     libc.src.__support.FPUtil.fenv_impl
 )
+
+add_entrypoint_object(
+  __fe_dfl_env
+  SRCS
+    __fe_dfl_env.cpp
+  HDRS
+    __fe_dfl_env.h
+  DEPENDS
+    libc.hdr.types.fenv_t
+)
