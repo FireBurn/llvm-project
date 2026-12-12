@@ -14,8 +14,8 @@
 #include "src/stdlib/mktemp.h"
 #include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
-#include "src/__support/OSUtil/linux/stat/kernel_statx_types.h"
-#include "src/__support/OSUtil/linux/syscall_wrappers/statx.h"
+#include "hdr/types/struct_stat.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
@@ -31,9 +31,8 @@ LLVM_LIBC_FUNCTION(char *, mktemp, (char *tmpl)) {
   LIBC_CRASH_ON_NULLPTR(tmpl);
 
   auto res = internal::mktemp_core(tmpl, [](const char *path) -> ErrorOr<int> {
-    internal::kernel_statx_buf buf;
-    auto found = linux_syscalls::statx(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW,
-                                       internal::KERNEL_STATX_TYPE_MASK, &buf);
+    struct stat buf;
+    auto found = internal::stat_at(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, &buf);
     if (found.has_value())
       return Error(EEXIST);
     if (found.error() == ENOENT)
