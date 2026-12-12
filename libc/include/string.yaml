@@ -1,5 +1,7 @@
 header_template: string.h.def
 header: string.h
+android_includes:
+  - sys/types.h
 public_includes:
   # Needed for compatibility with glibc which provides these symbols by default.
   - strings.h

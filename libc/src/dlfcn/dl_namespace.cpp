@@ -12,6 +12,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/dlfcn/dl_namespace.h"
+#include "src/dlfcn/namespace_types.h"
 
 #include "hdr/func/free.h"
 #include "hdr/func/malloc.h"

@@ -1,4 +1,6 @@
 header: langinfo.h
+android_includes:
+  - nl_types.h
 standards:
   - posix
 macros:
