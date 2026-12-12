@@ -22,11 +22,31 @@
 #define strerror_r __gnu_strerror_r
 #endif
 
+// bionic's symbol basename is the POSIX function (<libgen.h>), so the GNU one
+// declared here goes by another name. This declaration comes first to say so.
+#if defined(__ANDROID__) && !defined(basename)
+#ifdef __cplusplus
+extern "C" char *basename(const char *) __NOEXCEPT __asm__("__gnu_basename");
+#else
+char *basename(const char *) __asm__("__gnu_basename");
+#endif
+#endif
+
 %%public_api()
 
 #if defined(__ANDROID__) && !defined(_GNU_SOURCE)
 __BEGIN_C_DECLS
 int strerror_r(int, char *, size_t) __NOEXCEPT;
+__END_C_DECLS
+#endif
+
+#ifdef __ANDROID__
+// As bionic: without this, clang warns where two of these are joined by '|'.
+__BEGIN_C_DECLS
+int memcmp(const void *, const void *, size_t) __NOEXCEPT __attribute__((__pure__));
+size_t strlen(const char *) __NOEXCEPT __attribute__((__pure__));
+int strcmp(const char *, const char *) __NOEXCEPT __attribute__((__pure__));
+int strncmp(const char *, const char *, size_t) __NOEXCEPT __attribute__((__pure__));
 __END_C_DECLS
 #endif
 

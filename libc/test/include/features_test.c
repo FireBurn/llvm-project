@@ -18,6 +18,11 @@
 // these macros lands. The POSIX interfaces are what it gets, and the X/Open
 // ones, not having been asked for, are not claimed.
 TEST(DefaultSelectsPosix) {
+#ifdef __ANDROID__ // bionic defines none of these for a program
+#ifdef _POSIX_C_SOURCE
+  EXPECT_TRUE(0);
+#endif
+#else
 #ifdef _DEFAULT_SOURCE
   EXPECT_TRUE(_DEFAULT_SOURCE == 1);
 #else
@@ -35,5 +40,6 @@ TEST(DefaultSelectsPosix) {
 #endif
 #ifdef _XOPEN_SOURCE
   EXPECT_TRUE(0);
+#endif
 #endif
 }

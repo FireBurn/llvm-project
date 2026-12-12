@@ -1,0 +1,33 @@
+//===----------------------------------------------------------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+///
+/// \file
+/// C standard library header pthread.h.
+///
+//===----------------------------------------------------------------------===//
+
+#ifndef _LLVM_LIBC_PTHREAD_H
+#define _LLVM_LIBC_PTHREAD_H
+
+#include "__llvm-libc-common.h"
+
+%%public_api()
+
+#ifdef __ANDROID__
+// What bionic's header brings.
+#include <limits.h>
+#include <sys/types.h>
+#endif
+
+#ifdef __ANDROID__
+__BEGIN_C_DECLS
+void __pthread_cleanup_pop(struct __pthread_cleanup_frame *, int);
+__END_C_DECLS
+#endif
+
+#endif // _LLVM_LIBC_PTHREAD_H

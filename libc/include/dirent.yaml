@@ -1,4 +1,7 @@
 header: dirent.h
+android_includes:
+  - stdint.h
+  - sys/types.h
 public_includes:
   # MAXNAMLEN stands for NAME_MAX, which this brings in.
   - limits.h
@@ -78,6 +81,7 @@ functions:
       - type: void *
       - type: size_t
   - name: getdents64
+    guard: "!__ANDROID__"
     standards:
       - linux
     return_type: ssize_t

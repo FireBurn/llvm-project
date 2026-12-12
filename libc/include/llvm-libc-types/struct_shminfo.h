@@ -16,6 +16,12 @@
 
 // The limits shmctl reports for IPC_INFO. This is the wide layout the
 // kernel fills in, which it calls shminfo64.
+#ifdef __ANDROID__
+// bionic's is the kernel's older, narrow record.
+struct shminfo {
+  int shmmax, shmmin, shmmni, shmseg, shmall;
+};
+#else
 struct shminfo {
   unsigned long shmmax; // The largest a segment may be.
   unsigned long shmmin; // The smallest.
@@ -27,5 +33,6 @@ struct shminfo {
   unsigned long __unused3;
   unsigned long __unused4;
 };
+#endif
 
 #endif // LLVM_LIBC_TYPES_STRUCT_SHMINFO_H

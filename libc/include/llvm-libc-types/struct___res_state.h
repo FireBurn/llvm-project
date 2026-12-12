@@ -29,7 +29,7 @@ struct __res_state {
   int retry;   // How many times to ask before giving up.
   unsigned long options;
   int nscount; // How many of nsaddr_list are filled in.
-  struct sockaddr_in nsaddr_list[MAXNS];
+  struct sockaddr_in nsaddr_list[__LLVM_LIBC_MAXNS];
   unsigned short id;           // The identifier the next query will carry.
   char *dnsrch[MAXDNSRCH + 1]; // The domains an unqualified name is tried in.
   char defdname[256];          // The domain this machine is in.
@@ -54,11 +54,11 @@ struct __res_state {
     char pad[52];
     struct {
       uint16_t nscount;
-      uint16_t nsmap[MAXNS];
-      int nssocks[MAXNS];
+      uint16_t nsmap[__LLVM_LIBC_MAXNS];
+      int nssocks[__LLVM_LIBC_MAXNS];
       uint16_t nscount6;
       uint16_t nsinit;
-      struct sockaddr_in6 *nsaddrs[MAXNS];
+      struct sockaddr_in6 *nsaddrs[__LLVM_LIBC_MAXNS];
       unsigned int __glibc_reserved[2];
     } _ext;
   } _u;

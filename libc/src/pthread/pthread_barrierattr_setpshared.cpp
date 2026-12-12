@@ -16,6 +16,7 @@
 #include "hdr/errno_macros.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/pthread_attr_bits.h"
 
 #include <pthread.h>
 
@@ -25,7 +26,7 @@ LLVM_LIBC_FUNCTION(int, pthread_barrierattr_setpshared,
                    (pthread_barrierattr_t * attr, int pshared)) {
   if (pshared != PTHREAD_PROCESS_SHARED && pshared != PTHREAD_PROCESS_PRIVATE)
     return EINVAL;
-  attr->pshared = pshared;
+  barrierattr::set_pshared(*attr, pshared);
   return 0;
 }
 
