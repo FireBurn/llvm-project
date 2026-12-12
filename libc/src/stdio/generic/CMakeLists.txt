@@ -642,6 +642,7 @@ add_generic_entrypoint_object(
 
 list(APPEND scanf_deps
   libc.src.__support.arg_list
+  libc.src.__support.libc_errno
   libc.src.stdio.scanf_core.vfscanf_internal
   libc.hdr.types.FILE
 )
@@ -890,6 +891,7 @@ add_generic_entrypoint_object(
     libc.src.__support.File.file
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
 )
 
 add_generic_entrypoint_object(
@@ -905,6 +907,7 @@ add_generic_entrypoint_object(
     libc.src.__support.File.file
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
 )
 
 add_generic_entrypoint_object(

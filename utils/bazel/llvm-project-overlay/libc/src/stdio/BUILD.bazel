@@ -25,6 +25,7 @@ libc_support_library(
         "//libc/src/__support/File:file",
         "//libc/src/__support/File:platform_file",
         "//libc/src/__support/macros:config",
+        "//libc/src/android:__sF",
     ],
 )
 
@@ -38,6 +39,7 @@ libc_support_library(
         "//libc/src/__support/File:file",
         "//libc/src/__support/File:platform_file",
         "//libc/src/__support/macros:config",
+        "//libc/src/android:__sF",
     ],
 )
 
@@ -51,6 +53,7 @@ libc_support_library(
         "//libc/src/__support/File:file",
         "//libc/src/__support/File:platform_file",
         "//libc/src/__support/macros:config",
+        "//libc/src/android:__sF",
     ],
 )
 
@@ -460,8 +463,10 @@ libc_support_library(
     deps = [
         ":scanf_main",
         ":scanf_reader",
+        ":ungetc",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:error_or",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
@@ -478,6 +483,7 @@ libc_function(
         ":vfscanf_internal",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
     ],
@@ -492,6 +498,7 @@ libc_function(
         ":vfscanf_internal",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
     ],
@@ -505,6 +512,7 @@ libc_function(
         ":vfscanf_internal",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
     ],
@@ -518,6 +526,7 @@ libc_function(
         ":vfscanf_internal",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
     ],
@@ -533,6 +542,7 @@ libc_function(
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/CPP:limits",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
@@ -549,6 +559,7 @@ libc_function(
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:arg_list",
+        "//libc/src/__support:libc_errno",
         "//libc/src/__support/CPP:limits",
         "//libc/src/__support/File:file",
         "//libc/src/__support/macros:config",
@@ -911,6 +922,7 @@ libc_function(
     srcs = ["generic/setbuffer.cpp"],
     hdrs = ["setbuffer.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/hdr/types:size_t",
@@ -925,6 +937,7 @@ libc_function(
     srcs = ["generic/setlinebuf.cpp"],
     hdrs = ["setlinebuf.h"],
     deps = [
+        "//libc/src/__support/macros/properties:os",
         "//libc/hdr:stdio_macros",
         "//libc/hdr/types:FILE",
         "//libc/src/__support:common",
