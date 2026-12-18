@@ -211,6 +211,7 @@ X86TargetMachine::getSubtargetImpl(const Function &F) const {
   Attrs.MinLegalVecWidth = FnAttrs.getAttribute("min-legal-vector-width");
   Attrs.SoftFloat = FnAttrs.getAttribute("use-soft-float");
   Attrs.StackAlignOverride = M->getOverrideStackAlignment();
+  Attrs.SoftFloatABI = M->getFloatABI() == FloatABI::Soft;
 
   if (const X86Subtarget *ST = LastSubtarget.lookup(FnAttrs, M, Attrs))
     return ST;
@@ -259,6 +260,9 @@ X86TargetMachine::getSubtargetImpl(const Function &F) const {
   if (Attrs.StackAlignOverride)
     raw_svector_ostream(Key) << 's' << Attrs.StackAlignOverride;
 
+  if (Attrs.SoftFloatABI)
+    Key += "fsoft";
+
   // Add CPU to the Key.
   Key += CPU;
 
@@ -290,7 +294,7 @@ X86TargetMachine::getSubtargetImpl(const Function &F) const {
     I = std::make_unique<X86Subtarget>(TargetTriple, CPU, TuneCPU, FS, *this,
                                        MaybeAlign(Attrs.StackAlignOverride),
                                        PreferVectorWidthOverride,
-                                       RequiredVectorWidth);
+                                       RequiredVectorWidth, Attrs.SoftFloatABI);
   }
   LastSubtarget.set(FnAttrs, M, Attrs, I.get());
   return I.get();

@@ -21,6 +21,7 @@
 #include "X86TargetMachine.h"
 #include "llvm/ADT/Statistic.h"
 #include "llvm/Analysis/ObjCARCUtil.h"
+#include "llvm/CodeGen/Analysis.h"
 #include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineModuleInfo.h"
 #include "llvm/CodeGen/WinEHFuncInfo.h"
@@ -110,9 +111,29 @@ handleMaskRegisterForCallingConv(unsigned NumElts, CallingConv::ID CC,
   return {MVT::INVALID_SIMPLE_VALUE_TYPE, 0};
 }
 
+// Under a soft float ABI a floating-point value crosses a call as the integer
+// of its width and a vector crosses it element by element, so that no x87,
+// SSE or AVX register is involved whatever the function itself uses. x87 long
+// double keeps its usual convention: it is passed in memory, and returning it
+// in ST0 needs x87 whatever the float ABI.
+static bool isSoftFloatABIType(const X86Subtarget &Subtarget, EVT VT) {
+  return Subtarget.useSoftFloatABI() &&
+         (VT.isVector() || VT.isFloatingPoint()) &&
+         VT.getScalarType() != MVT::f80;
+}
+
+static EVT getSoftFloatABIElementType(EVT VT) {
+  EVT EltVT = VT.getScalarType();
+  return EltVT.isFloatingPoint() ? EltVT.changeTypeToInteger() : EltVT;
+}
+
 MVT X86TargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
                                                      CallingConv::ID CC,
                                                      EVT VT) const {
+  if (isSoftFloatABIType(Subtarget, VT))
+    return TargetLowering::getRegisterTypeForCallingConv(
+        Context, CC, getSoftFloatABIElementType(VT));
+
   if (VT.isVector()) {
     if (VT.getVectorElementType() == MVT::i1 && Subtarget.hasAVX512()) {
       unsigned NumElts = VT.getVectorNumElements();
@@ -149,6 +170,12 @@ MVT X86TargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
 unsigned X86TargetLowering::getNumRegistersForCallingConv(LLVMContext &Context,
                                                           CallingConv::ID CC,
                                                           EVT VT) const {
+  if (isSoftFloatABIType(Subtarget, VT)) {
+    unsigned NumElts = VT.isVector() ? VT.getVectorNumElements() : 1;
+    return NumElts * TargetLowering::getNumRegistersForCallingConv(
+                         Context, CC, getSoftFloatABIElementType(VT));
+  }
+
   if (VT.isVector()) {
     if (VT.getVectorElementType() == MVT::i1 && Subtarget.hasAVX512()) {
       unsigned NumElts = VT.getVectorNumElements();
@@ -184,6 +211,16 @@ unsigned X86TargetLowering::getNumRegistersForCallingConv(LLVMContext &Context,
 unsigned X86TargetLowering::getVectorTypeBreakdownForCallingConv(
     LLVMContext &Context, CallingConv::ID CC, EVT VT, EVT &IntermediateVT,
     unsigned &NumIntermediates, MVT &RegisterVT) const {
+  // Each element is passed as a scalar of its own type, so the count agrees
+  // with getNumRegistersForCallingConv for every element type.
+  if (isSoftFloatABIType(Subtarget, VT)) {
+    IntermediateVT = VT.getVectorElementType();
+    NumIntermediates = VT.getVectorNumElements();
+    RegisterVT = getRegisterTypeForCallingConv(Context, CC, IntermediateVT);
+    return NumIntermediates *
+           getNumRegistersForCallingConv(Context, CC, IntermediateVT);
+  }
+
   // Break wide or odd vXi1 vectors into scalars to match avx2 behavior.
   if (VT.isVectorOf(MVT::i1) && Subtarget.hasAVX512() &&
       (!isPowerOf2_32(VT.getVectorNumElements()) ||
@@ -251,8 +288,9 @@ bool X86TargetLowering::functionArgumentNeedsConsecutiveRegisters(
   if (Ty->isIntegerTy(128))
     return true;
 
-  // On x86-32, fp128 acts the same as i128.
-  if (Subtarget.is32Bit() && Ty->isFP128Ty())
+  // On x86-32, fp128 acts the same as i128, and so does it on x86-64 under a
+  // soft float ABI, where it is passed in GPRs.
+  if ((Subtarget.is32Bit() || Subtarget.useSoftFloatABI()) && Ty->isFP128Ty())
     return true;
 
   return false;
@@ -1483,7 +1521,7 @@ static ArrayRef<MCPhysReg> get64BitArgumentXMMs(MachineFunction &MF,
     return {};
   }
 
-  bool isSoftFloat = Subtarget.useSoftFloat();
+  bool isSoftFloat = Subtarget.useSoftFloat() || Subtarget.useSoftFloatABI();
   if (isSoftFloat || !Subtarget.hasSSE1())
     // Kernel mode asks for SSE to be disabled, so there are no XMM argument
     // registers.
@@ -1659,15 +1697,18 @@ void VarArgsLoweringHelper::createVarArgAreaAndStoreRegisters(
 void VarArgsLoweringHelper::forwardMustTailParameters(SDValue &Chain) {
   // Find the largest legal vector type.
   MVT VecVT = MVT::Other;
-  // FIXME: Only some x86_32 calling conventions support AVX512.
-  if (Subtarget.useAVX512Regs() &&
-      (is64Bit() || (CallConv == CallingConv::X86_VectorCall ||
-                     CallConv == CallingConv::Intel_OCL_BI)))
-    VecVT = MVT::v16f32;
-  else if (Subtarget.hasAVX())
-    VecVT = MVT::v8f32;
-  else if (Subtarget.hasSSE2())
-    VecVT = MVT::v4f32;
+  // A soft float ABI passes no argument in a vector register.
+  if (!Subtarget.useSoftFloatABI()) {
+    // FIXME: Only some x86_32 calling conventions support AVX512.
+    if (Subtarget.useAVX512Regs() &&
+        (is64Bit() || (CallConv == CallingConv::X86_VectorCall ||
+                       CallConv == CallingConv::Intel_OCL_BI)))
+      VecVT = MVT::v16f32;
+    else if (Subtarget.hasAVX())
+      VecVT = MVT::v8f32;
+    else if (Subtarget.hasSSE2())
+      VecVT = MVT::v4f32;
+  }
 
   // We forward some GPRs and some vector types.
   SmallVector<MVT, 2> RegParmTypes;
@@ -1711,6 +1752,23 @@ void VarArgsLoweringHelper::lowerVarArgsParameters(SDValue &Chain,
     forwardMustTailParameters(Chain);
 }
 
+/// The soft float ABI has no convention for x86_fp80, which needs x87 to be
+/// returned, or for the vector calling conventions.
+static void diagnoseSoftFloatABI(SelectionDAG &DAG, const SDLoc &DL,
+                                 const X86Subtarget &Subtarget,
+                                 CallingConv::ID CC, ArrayRef<EVT> VTs) {
+  const char *Msg = nullptr;
+  if (CC == CallingConv::X86_VectorCall || CC == CallingConv::Intel_OCL_BI)
+    Msg = "this calling convention is not supported under a soft float ABI";
+  else if (any_of(VTs, [](EVT VT) { return VT == MVT::f80; }))
+    Msg = "x86_fp80 cannot be passed or returned under a soft float ABI";
+  if (!Msg)
+    return;
+  const Function &F = DAG.getMachineFunction().getFunction();
+  DAG.getContext()->diagnose(
+      DiagnosticInfoUnsupported(F, Msg, DL.getDebugLoc()));
+}
+
 SDValue X86TargetLowering::LowerFormalArguments(
     SDValue Chain, CallingConv::ID CallConv, bool IsVarArg,
     const SmallVectorImpl<ISD::InputArg> &Ins, const SDLoc &dl,
@@ -1726,6 +1784,14 @@ SDValue X86TargetLowering::LowerFormalArguments(
   MachineFrameInfo &MFI = MF.getFrameInfo();
   bool Is64Bit = Subtarget.is64Bit();
   bool IsWin64 = Subtarget.isCallingConvWin64(CallConv);
+
+  if (Subtarget.useSoftFloatABI()) {
+    SmallVector<EVT, 4> VTs;
+    ComputeValueVTs(*this, DAG.getDataLayout(), F.getReturnType(), VTs);
+    for (const ISD::InputArg &In : Ins)
+      VTs.push_back(In.ArgVT);
+    diagnoseSoftFloatABI(DAG, dl, Subtarget, CallConv, VTs);
+  }
 
   // On x86_64 with x87 disabled, x86_fp80 cannot be handled: the type would
   // need to be returned/passed in x87 registers (FP0/FP1) which are
@@ -2106,6 +2172,15 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
   MachineFunction &MF = DAG.getMachineFunction();
   bool Is64Bit        = Subtarget.is64Bit();
   bool IsWin64 = Subtarget.isCallingConvWin64(CallConv);
+
+  if (Subtarget.useSoftFloatABI()) {
+    SmallVector<EVT, 8> VTs;
+    for (const ISD::OutputArg &Out : Outs)
+      VTs.push_back(Out.ArgVT);
+    for (const ISD::InputArg &In : Ins)
+      VTs.push_back(In.ArgVT);
+    diagnoseSoftFloatABI(DAG, dl, Subtarget, CallConv, VTs);
+  }
   bool ShouldGuaranteeTCO = shouldGuaranteeTCO(
       CallConv, MF.getTarget().Options.GuaranteedTailCallOpt);
   X86MachineFunctionInfo *X86Info = MF.getInfo<X86MachineFunctionInfo>();
@@ -2465,7 +2540,8 @@ X86TargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
   }
 
   if (Is64Bit && isVarArg && !IsWin64 && !IsMustTail &&
-      (Subtarget.hasSSE1() || !M->getModuleFlag("SkipRaxSetup"))) {
+      ((Subtarget.hasSSE1() && !Subtarget.useSoftFloatABI()) ||
+       !M->getModuleFlag("SkipRaxSetup"))) {
     // From AMD64 ABI document:
     // For calls that may call functions that use varargs or stdargs
     // (prototype-less calls or calls to functions containing ellipsis (...) in

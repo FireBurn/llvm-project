@@ -36,13 +36,15 @@ class X86TargetMachine final : public CodeGenTargetMachineImpl {
   struct SubtargetAttrs {
     Attribute CPU, TuneCPU, FS, PreferVecWidth, MinLegalVecWidth, SoftFloat;
     unsigned StackAlignOverride = 0;
+    bool SoftFloatABI = false;
 
     bool operator==(const SubtargetAttrs &RHS) const {
       return CPU == RHS.CPU && TuneCPU == RHS.TuneCPU && FS == RHS.FS &&
              PreferVecWidth == RHS.PreferVecWidth &&
              MinLegalVecWidth == RHS.MinLegalVecWidth &&
              SoftFloat == RHS.SoftFloat &&
-             StackAlignOverride == RHS.StackAlignOverride;
+             StackAlignOverride == RHS.StackAlignOverride &&
+             SoftFloatABI == RHS.SoftFloatABI;
     }
 
     bool operator!=(const SubtargetAttrs &RHS) const { return !(*this == RHS); }

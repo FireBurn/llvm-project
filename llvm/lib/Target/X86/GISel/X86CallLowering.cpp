@@ -150,9 +150,12 @@ bool X86CallLowering::lowerReturn(MachineIRBuilder &MIRBuilder,
   assert(((Val && !VRegs.empty()) || (!Val && VRegs.empty())) &&
          "Return value without a vreg");
   MachineFunction &MF = MIRBuilder.getMF();
+  const auto &STI = MF.getSubtarget<X86Subtarget>();
+  // The soft float ABI is only implemented in SelectionDAG.
+  if (STI.useSoftFloatABI())
+    return false;
   auto MIB = MIRBuilder.buildInstrNoInsert(X86::RET).addImm(0);
   auto FuncInfo = MF.getInfo<X86MachineFunctionInfo>();
-  const auto &STI = MF.getSubtarget<X86Subtarget>();
   Register RetReg = STI.is64Bit() ? X86::RAX : X86::EAX;
 
   if (!FLI.CanLowerReturn) {
@@ -270,6 +273,9 @@ bool X86CallLowering::lowerFormalArguments(MachineIRBuilder &MIRBuilder,
   auto DL = MF.getDataLayout();
   auto FuncInfo = MF.getInfo<X86MachineFunctionInfo>();
 
+  if (MF.getSubtarget<X86Subtarget>().useSoftFloatABI())
+    return false;
+
   SmallVector<ArgInfo, 8> SplitArgs;
 
   if (!FLI.CanLowerReturn)
@@ -328,6 +334,9 @@ bool X86CallLowering::lowerCall(MachineIRBuilder &MIRBuilder,
   const X86Subtarget &STI = MF.getSubtarget<X86Subtarget>();
   const TargetInstrInfo &TII = *STI.getInstrInfo();
   const X86RegisterInfo *TRI = STI.getRegisterInfo();
+
+  if (STI.useSoftFloatABI())
+    return false;
 
   // Handle only Linux C, X86_64_SysV calling conventions for now.
   if (!STI.isTargetLinux() || !(Info.CallConv == CallingConv::C ||
