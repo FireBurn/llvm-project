@@ -2999,6 +2999,11 @@ X86TargetLowering::getPreferredVectorAction(MVT VT) const {
 FastISel *X86TargetLowering::createFastISel(
     FunctionLoweringInfo &funcInfo, const TargetLibraryInfo *libInfo,
     const LibcallLoweringInfo *libcallLowering) const {
+  // Fast instruction selection lowers arguments, calls and returns without
+  // the calling-convention type hooks the soft float ABI is built on. A
+  // soft-float function needs none of them.
+  if (Subtarget.useSoftFloatABI() && !Subtarget.useSoftFloat())
+    return nullptr;
   return X86::createFastISel(funcInfo, libInfo, libcallLowering);
 }
 
@@ -27179,11 +27184,38 @@ SDValue X86TargetLowering::LowerVAARG(SDValue Op, SelectionDAG &DAG) const {
   // TODO: Implement the AMD64 ABI in its entirety. This simple
   // selection mechanism works only for the basic types.
   assert(ArgVT != MVT::f80 && "va_arg for f80 not yet implemented");
-  if (ArgVT.isFloatingPoint() && ArgSize <= 16 /*bytes*/) {
+
+  // A soft float ABI passes a vector element by element, each in its own
+  // eightbyte, so read it back the same way.
+  if (Subtarget.useSoftFloatABI() && ArgVT.isVector()) {
+    EVT EltVT = ArgVT.getVectorElementType();
+    if (EltVT == MVT::i1) {
+      DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
+          MF.getFunction(), "va_arg of a boolean vector under a soft float ABI",
+          dl.getDebugLoc()));
+      return DAG.getMergeValues({DAG.getUNDEF(ArgVT), Chain}, dl);
+    }
+    llvm::Align EltAlign = DAG.getDataLayout().getABITypeAlign(
+        EltVT.getTypeForEVT(*DAG.getContext()));
+    SmallVector<SDValue, 16> Elts;
+    for (unsigned I = 0, E = ArgVT.getVectorNumElements(); I != E; ++I) {
+      SDValue Elt = DAG.getVAArg(EltVT, dl, Chain, SrcPtr, Op.getOperand(2),
+                                 EltAlign.value());
+      Chain = Elt.getValue(1);
+      Elts.push_back(Elt);
+    }
+    return DAG.getMergeValues({DAG.getBuildVector(ArgVT, dl, Elts), Chain}, dl);
+  }
+
+  if (ArgVT.isFloatingPoint() && ArgSize <= 16 /*bytes*/ &&
+      !Subtarget.useSoftFloatABI()) {
     ArgMode = 2;  // Argument passed in XMM register. Use fp_offset.
   } else {
-    assert(ArgVT.isInteger() && ArgSize <= 32 /*bytes*/ &&
-           "Unhandled argument type in LowerVAARG");
+    // A soft float ABI passes floating-point values in GPRs.
+    assert((ArgVT.isInteger() || Subtarget.useSoftFloatABI()) &&
+           ArgSize <= 32 /*bytes*/ && "Unhandled argument type in LowerVAARG");
+    assert(!(Subtarget.useSoftFloatABI() && ArgVT.isVector()) &&
+           "vector va_arg is read element by element");
     ArgMode = 1;  // Argument passed in GPR64 register(s). Use gp_offset.
   }
 
@@ -27208,8 +27240,12 @@ SDValue X86TargetLowering::LowerVAARG(SDValue Op, SelectionDAG &DAG) const {
       MachineMemOperand::MOLoad | MachineMemOperand::MOStore);
   Chain = VAARG.getValue(1);
 
-  // Load the next argument and return it
-  return DAG.getLoad(ArgVT, dl, Chain, VAARG, MachinePointerInfo());
+  // Load the next argument and return it. A value read from the GPR save
+  // area is only 8-byte aligned, whatever its type.
+  MaybeAlign LoadAlign;
+  if (ArgMode == 1 && Subtarget.useSoftFloatABI())
+    LoadAlign = llvm::Align(8);
+  return DAG.getLoad(ArgVT, dl, Chain, VAARG, MachinePointerInfo(), LoadAlign);
 }
 
 static SDValue LowerVACOPY(SDValue Op, const X86Subtarget &Subtarget,
@@ -37741,11 +37777,13 @@ X86TargetLowering::EmitVAARGWithCustomInserter(MachineInstr &MI,
           .setOperandDead(3); // implicit-def $eflags
     }
 
-    // Compute the offset for the next argument
+    // Compute the offset for the next argument. Under a soft float ABI an
+    // fp128 takes two GPRs.
+    unsigned GPAdvance = Subtarget.useSoftFloatABI() ? ArgSizeA8 : 8;
     Register NextOffsetReg = MRI.createVirtualRegister(OffsetRegClass);
     BuildMI(offsetMBB, MIMD, TII->get(X86::ADD32ri), NextOffsetReg)
         .addReg(OffsetReg)
-        .addImm(UseFPOffset ? 16 : 8)
+        .addImm(UseFPOffset ? 16 : GPAdvance)
         .setOperandDead(3); // implicit-def $eflags
 
     // Store it back into the va_list.

@@ -109,6 +109,9 @@ class X86Subtarget final : public X86GenSubtargetInfo {
   /// Required vector width from function attribute.
   unsigned RequiredVectorWidth;
 
+  /// The module's float ABI is soft.
+  bool SoftFloatABI;
+
   bool HasUserReservedRegisters;
 
   X86SelectionDAGInfo TSInfo;
@@ -124,8 +127,8 @@ public:
   ///
   X86Subtarget(const Triple &TT, StringRef CPU, StringRef TuneCPU, StringRef FS,
                const X86TargetMachine &TM, MaybeAlign StackAlignOverride,
-               unsigned PreferVectorWidthOverride,
-               unsigned RequiredVectorWidth);
+               unsigned PreferVectorWidthOverride, unsigned RequiredVectorWidth,
+               bool SoftFloatABI);
   ~X86Subtarget() override;
 
   const X86Options &getCLOpts() const { return CLOpts; }
@@ -241,6 +244,17 @@ public:
 
   unsigned getPreferVectorWidth() const { return PreferVectorWidth; }
   unsigned getRequiredVectorWidth() const { return RequiredVectorWidth; }
+
+  /// Whether calls pass floating-point and vector values in general-purpose
+  /// registers. This follows the module's float ABI, not the function's
+  /// features, so a function that uses SSE or AVX internally still calls and
+  /// is called the same way as one built without them. A soft-float subtarget
+  /// passes them the same way. Only x86-64 ELF targets take this from the
+  /// module: IAMCU already asks for this float ABI and defines its own
+  /// convention.
+  bool useSoftFloatABI() const {
+    return SoftFloatABI && is64Bit() && TargetTriple.isOSBinFormatELF();
+  }
 
   // Helper functions to determine when we should allow widening to 512-bit
   // during codegen.

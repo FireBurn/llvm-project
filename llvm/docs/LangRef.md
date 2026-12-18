@@ -9813,7 +9813,11 @@ value is an `MDString` and must be one of:
     independent of whether floating-point hardware is used to perform
     operations; see the `use-soft-float` function attribute for that. For
     instance, both ARM's soft and softfp modes would use this value, since
-    they share the same calling convention.
+    they share the same calling convention. On x86-64 ELF targets, a function
+    that uses SSE or AVX internally calls and is called the same way as one
+    built without them: `fp128` is passed like `i128`, and vectors element by
+    element. `x86_fp80`, which only fits in x87 registers, and the vector
+    calling conventions are diagnosed.
 
 * - `"hard"`
   - The hardware floating-point calling convention is used: floating-point
@@ -9822,7 +9826,9 @@ value is an `MDString` and must be one of:
 
 When the flag is absent, the target's default floating-point ABI is used. The
 flag must use the `error` merge behavior, so that linking modules with
-conflicting floating-point ABIs is rejected. For example:
+conflicting floating-point ABIs is rejected. A module without the flag can be
+linked with one that has it, and then takes its value, so a producer that
+relies on the soft ABI should set the flag on every module. For example:
 ```
 !llvm.module.flags = !{!0}
 !0 = !{i32 1, !"float-abi", !"hard"}

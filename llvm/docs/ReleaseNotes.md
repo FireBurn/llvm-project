@@ -499,6 +499,11 @@ Makes programs 10x faster by doing Special New Thing.
 
 ### Changes to the X86 Backend
 
+* The `"float-abi"` module flag set to `"soft"` now passes floating-point and
+  vector values in general-purpose registers on x86-64 ELF targets, even when
+  the function uses SSE or AVX instructions internally. `x86_fp80` arguments
+  and returns are diagnosed. 32-bit x86 is unaffected.
+
 * Added assembler and code generation support for the `AVX10_V2_AUX`
   instruction set.
 * Added `avx10.3` target feature and assembler and code generation support for
