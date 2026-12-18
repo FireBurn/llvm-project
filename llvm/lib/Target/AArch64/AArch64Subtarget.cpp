@@ -304,7 +304,8 @@ AArch64Subtarget::AArch64Subtarget(const Triple &TT, StringRef CPU,
                                    unsigned MaxSVEVectorSizeInBitsOverride,
                                    bool IsStreaming, bool IsStreamingCompatible,
                                    bool HasMinSize,
-                                   bool EnableSRLTSubregToRegMitigation)
+                                   bool EnableSRLTSubregToRegMitigation,
+                                   bool SoftFloatABI)
     : AArch64GenSubtargetInfo(TT, CPU, TuneCPU, FS),
       CLOpts(static_cast<const AArch64TargetMachine &>(TM).getCLOpts()),
       ReserveXRegister(AArch64::GPR64commonRegClass.getNumRegs()),
@@ -315,6 +316,7 @@ AArch64Subtarget::AArch64Subtarget(const Triple &TT, StringRef CPU,
       MinSVEVectorSizeInBits(MinSVEVectorSizeInBitsOverride),
       MaxSVEVectorSizeInBits(MaxSVEVectorSizeInBitsOverride),
       EnableSRLTSubregToRegMitigation(EnableSRLTSubregToRegMitigation),
+      SoftFloatABI(SoftFloatABI),
       // To benefit from SME2's strided-register multi-vector load/store
       // instructions we'll need to enable subreg liveness. Our longer
       // term aim is to make this the default, regardless of streaming

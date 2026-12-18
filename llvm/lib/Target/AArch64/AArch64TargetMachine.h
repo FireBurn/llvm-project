@@ -34,12 +34,13 @@ protected:
   struct SubtargetAttrs {
     Attribute CPU, TuneCPU, FS, SMEnabled, SMBody, SMCompatible, MinSize,
         VScaleRange;
+    bool SoftFloatABI = false;
 
     bool operator==(const SubtargetAttrs &RHS) const {
       return CPU == RHS.CPU && TuneCPU == RHS.TuneCPU && FS == RHS.FS &&
              SMEnabled == RHS.SMEnabled && SMBody == RHS.SMBody &&
              SMCompatible == RHS.SMCompatible && MinSize == RHS.MinSize &&
-             VScaleRange == RHS.VScaleRange;
+             VScaleRange == RHS.VScaleRange && SoftFloatABI == RHS.SoftFloatABI;
     }
 
     bool operator!=(const SubtargetAttrs &RHS) const { return !(*this == RHS); }

@@ -332,6 +332,11 @@ Makes programs 10x faster by doing Special New Thing.
 
 ### Changes to the AArch64 Backend
 
+* The `"float-abi"` module flag set to `"soft"` now passes floating-point and
+  fixed-length vector values in general-purpose registers even when the
+  function uses FP or Advanced SIMD instructions internally, on ELF targets.
+  Scalable arguments and returns are diagnosed.
+
 * Added support for C2-Pro, C2-Ultra and Neoverse N4 CPUs.
 
 * Added support for hardening return address signing against PACMAN attacks.
