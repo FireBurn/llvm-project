@@ -464,6 +464,10 @@ bool AArch64CallLowering::lowerReturn(MachineIRBuilder &MIRBuilder,
                                       ArrayRef<Register> VRegs,
                                       FunctionLoweringInfo &FLI,
                                       Register SwiftErrorVReg) const {
+  // The soft float ABI is only implemented in SelectionDAG.
+  const auto &ST = MIRBuilder.getMF().getSubtarget<AArch64Subtarget>();
+  if (ST.useSoftFloatABI() && ST.hasFPARMv8())
+    return false;
   auto MIB = MIRBuilder.buildInstrNoInsert(AArch64::RET_ReallyLR);
   assert(((Val && !VRegs.empty()) || (!Val && VRegs.empty())) &&
          "Return value without a vreg");
@@ -762,6 +766,9 @@ bool AArch64CallLowering::lowerFormalArguments(
   // Arm64EC has extra requirements for varargs calls which are only implemented
   // in SelectionDAG; bail out for now.
   if (F.isVarArg() && Subtarget.isWindowsArm64EC())
+    return false;
+
+  if (Subtarget.useSoftFloatABI() && Subtarget.hasFPARMv8())
     return false;
 
   // Arm64EC thunks have a special calling convention which is only implemented
@@ -1384,6 +1391,9 @@ bool AArch64CallLowering::lowerCall(MachineIRBuilder &MIRBuilder,
   auto &DL = F.getDataLayout();
   const AArch64TargetLowering &TLI = *getTLI<AArch64TargetLowering>();
   const AArch64Subtarget &Subtarget = MF.getSubtarget<AArch64Subtarget>();
+
+  if (Subtarget.useSoftFloatABI() && Subtarget.hasFPARMv8())
+    return false;
 
   // Arm64EC has extra requirements for varargs calls; bail out for now.
   //

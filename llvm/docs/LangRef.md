@@ -9813,10 +9813,11 @@ value is an `MDString` and must be one of:
     independent of whether floating-point hardware is used to perform
     operations; see the `use-soft-float` function attribute for that. For
     instance, both ARM's soft and softfp modes would use this value, since
-    they share the same calling convention. On x86-64 ELF targets, a function
-    that uses SSE or AVX internally calls and is called the same way as one
-    built without them: `fp128` is passed like `i128`, and vectors element by
-    element. `x86_fp80`, which only fits in x87 registers, and the vector
+    they share the same calling convention. On x86-64 and AArch64 ELF targets,
+    a function that uses SSE, AVX or Advanced SIMD internally calls and is
+    called the same way as one built without them: `fp128` is passed like
+    `i128`, and fixed-length vectors element by element. Values that only fit
+    in FP or vector registers (`x86_fp80` and scalable types) and the vector
     calling conventions are diagnosed.
 
 * - `"hard"`

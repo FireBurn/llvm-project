@@ -3242,6 +3242,11 @@ bool AArch64TargetLowering::allowsMisalignedMemoryAccesses(
 FastISel *AArch64TargetLowering::createFastISel(
     FunctionLoweringInfo &funcInfo, const TargetLibraryInfo *libInfo,
     const LibcallLoweringInfo *libcallLowering) const {
+  // Fast instruction selection lowers arguments, calls and returns without
+  // the calling-convention type hooks the soft float ABI is built on. A
+  // function without FP needs none of them.
+  if (Subtarget->useSoftFloatABI() && Subtarget->hasFPARMv8())
+    return nullptr;
   return AArch64::createFastISel(funcInfo, libInfo, libcallLowering);
 }
 
@@ -9496,12 +9501,37 @@ SDValue AArch64TargetLowering::lowerEHPadEntry(SDValue Chain, SDLoc const &DL,
   return Chain;
 }
 
+/// A soft float ABI has no way to pass a scalable type, which only fits in SVE
+/// registers, and does not define the vector calling conventions. Reports the
+/// first of these that \p CC or \p VTs use and returns true if there was one.
+static bool diagnoseSoftFloatABI(SelectionDAG &DAG, const SDLoc &DL,
+                                 CallingConv::ID CC, ArrayRef<EVT> VTs) {
+  const char *Msg = nullptr;
+  if (CC == CallingConv::AArch64_VectorCall ||
+      CC == CallingConv::AArch64_SVE_VectorCall)
+    Msg = "this calling convention is not supported under a soft float ABI";
+  else if (any_of(VTs, [](EVT VT) { return VT.isScalableVT(); }))
+    Msg = "scalable types cannot be passed or returned under a soft float ABI";
+  if (!Msg)
+    return false;
+  DAG.getContext()->diagnose(DiagnosticInfoUnsupported(
+      DAG.getMachineFunction().getFunction(), Msg, DL.getDebugLoc()));
+  return true;
+}
+
 SDValue AArch64TargetLowering::LowerFormalArguments(
     SDValue Chain, CallingConv::ID CallConv, bool isVarArg,
     const SmallVectorImpl<ISD::InputArg> &Ins, const SDLoc &DL,
     SelectionDAG &DAG, SmallVectorImpl<SDValue> &InVals) const {
   MachineFunction &MF = DAG.getMachineFunction();
   const Function &F = MF.getFunction();
+  if (Subtarget->useSoftFloatABI()) {
+    SmallVector<EVT, 4> VTs;
+    ComputeValueVTs(*this, DAG.getDataLayout(), F.getReturnType(), VTs);
+    for (const ISD::InputArg &In : Ins)
+      VTs.push_back(In.ArgVT);
+    diagnoseSoftFloatABI(DAG, DL, CallConv, VTs);
+  }
   MachineFrameInfo &MFI = MF.getFrameInfo();
   bool IsWin64 =
       Subtarget->isCallingConvWin64(F.getCallingConv(), F.isVarArg());
@@ -9848,7 +9878,9 @@ SDValue AArch64TargetLowering::LowerFormalArguments(
     if (MFI.hasMustTailInVarArgFunc()) {
       SmallVector<MVT, 2> RegParmTypes;
       RegParmTypes.push_back(MVT::i64);
-      RegParmTypes.push_back(MVT::f128);
+      // Under a soft float ABI no argument arrives in an FPR.
+      if (Subtarget->hasFPARMv8() && !Subtarget->useSoftFloatABI())
+        RegParmTypes.push_back(MVT::f128);
       // Compute the set of forwarded registers. The rest are scratch.
       SmallVectorImpl<ForwardedRegister> &Forwards =
                                        FuncInfo->getForwardedMustTailRegParms();
@@ -10024,7 +10056,8 @@ void AArch64TargetLowering::saveVarArgRegisters(CCState &CCInfo,
   FuncInfo->setVarArgsGPRIndex(GPRIdx);
   FuncInfo->setVarArgsGPRSize(GPRSaveSize);
 
-  if (Subtarget->hasFPARMv8() && !IsWin64) {
+  // Under a soft float ABI no variadic argument arrives in an FPR.
+  if (Subtarget->hasFPARMv8() && !Subtarget->useSoftFloatABI() && !IsWin64) {
     auto FPRArgRegs = AArch64::getFPRArgRegs();
     const unsigned NumFPRArgRegs = FPRArgRegs.size();
     unsigned FirstVariadicFPR = CCInfo.getFirstUnallocated(FPRArgRegs);
@@ -10640,6 +10673,20 @@ AArch64TargetLowering::LowerCall(CallLoweringInfo &CLI,
   CallingConv::ID &CallConv = CLI.CallConv;
   bool IsVarArg = CLI.IsVarArg;
   const CallBase *CB = CLI.CB;
+  if (Subtarget->useSoftFloatABI()) {
+    SmallVector<EVT, 8> VTs;
+    for (const ISD::OutputArg &Out : Outs)
+      VTs.push_back(Out.ArgVT);
+    for (const ISD::InputArg &In : Ins)
+      VTs.push_back(In.ArgVT);
+    // Lowering the call would only fail again on the same types.
+    if (diagnoseSoftFloatABI(DAG, DL, CallConv, VTs)) {
+      CLI.IsTailCall = false;
+      for (const ISD::InputArg &In : Ins)
+        InVals.push_back(DAG.getUNDEF(In.VT));
+      return CLI.Chain;
+    }
+  }
 
   MachineFunction &MF = DAG.getMachineFunction();
   MachineFunction::CallSiteInfo CSInfo;
@@ -37665,9 +37712,27 @@ unsigned AArch64TargetLowering::getMinimumJumpTableEntries() const {
   return Subtarget->getMinimumJumpTableEntries();
 }
 
+// Under a soft float ABI a floating-point value crosses a call as the integer
+// of its width and a fixed-length vector crosses it element by element, so
+// that no FP or SIMD register is involved whatever the function itself uses.
+// Scalable vectors have no such form; calls that pass them are diagnosed.
+static bool isSoftFloatABIType(const AArch64Subtarget &Subtarget, EVT VT) {
+  return Subtarget.useSoftFloatABI() && !VT.isScalableVT() &&
+         (VT.isVector() || VT.isFloatingPoint());
+}
+
+static EVT getSoftFloatABIElementType(EVT VT) {
+  EVT EltVT = VT.getScalarType();
+  return EltVT.isFloatingPoint() ? EltVT.changeTypeToInteger() : EltVT;
+}
+
 MVT AArch64TargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
                                                          CallingConv::ID CC,
                                                          EVT VT) const {
+  if (isSoftFloatABIType(*Subtarget, VT))
+    return TargetLowering::getRegisterTypeForCallingConv(
+        Context, CC, getSoftFloatABIElementType(VT));
+
   bool NonUnitFixedLengthVector =
       VT.isFixedLengthVector() && !VT.getVectorElementCount().isScalar();
   if (!NonUnitFixedLengthVector || !Subtarget->useSVEForFixedLengthVectors())
@@ -37683,6 +37748,12 @@ MVT AArch64TargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
 
 unsigned AArch64TargetLowering::getNumRegistersForCallingConv(
     LLVMContext &Context, CallingConv::ID CC, EVT VT) const {
+  if (isSoftFloatABIType(*Subtarget, VT)) {
+    unsigned NumElts = VT.isVector() ? VT.getVectorNumElements() : 1;
+    return NumElts * TargetLowering::getNumRegistersForCallingConv(
+                         Context, CC, getSoftFloatABIElementType(VT));
+  }
+
   bool NonUnitFixedLengthVector =
       VT.isFixedLengthVector() && !VT.getVectorElementCount().isScalar();
   if (!NonUnitFixedLengthVector || !Subtarget->useSVEForFixedLengthVectors())
@@ -37698,6 +37769,16 @@ unsigned AArch64TargetLowering::getNumRegistersForCallingConv(
 unsigned AArch64TargetLowering::getVectorTypeBreakdownForCallingConv(
     LLVMContext &Context, CallingConv::ID CC, EVT VT, EVT &IntermediateVT,
     unsigned &NumIntermediates, MVT &RegisterVT) const {
+  // Each element is passed as a scalar of its own type, so the count agrees
+  // with getNumRegistersForCallingConv for every element type.
+  if (isSoftFloatABIType(*Subtarget, VT)) {
+    IntermediateVT = VT.getVectorElementType();
+    NumIntermediates = VT.getVectorNumElements();
+    RegisterVT = getRegisterTypeForCallingConv(Context, CC, IntermediateVT);
+    return NumIntermediates *
+           getNumRegistersForCallingConv(Context, CC, IntermediateVT);
+  }
+
   int NumRegs = TargetLowering::getVectorTypeBreakdownForCallingConv(
       Context, CC, VT, IntermediateVT, NumIntermediates, RegisterVT);
   if (!RegisterVT.isFixedLengthVector() ||

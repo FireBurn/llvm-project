@@ -280,6 +280,7 @@ AArch64TargetMachine::getSubtargetImpl(const Function &F) const {
   Attrs.SMCompatible = FnAttrs.getAttribute("aarch64_pstate_sm_compatible");
   Attrs.MinSize = FnAttrs.getAttribute(Attribute::MinSize);
   Attrs.VScaleRange = FnAttrs.getAttribute(Attribute::VScaleRange);
+  Attrs.SoftFloatABI = M->getFloatABI() == FloatABI::Soft;
 
   if (const AArch64Subtarget *ST = LastSubtarget.lookup(FnAttrs, M, Attrs))
     return ST;
@@ -336,13 +337,15 @@ AArch64TargetMachine::getSubtargetImpl(const Function &F) const {
   Key += FS;
   Key += "HasMinSize=";
   Key += utostr(HasMinSize);
+  Key += "SoftFloatABI=";
+  Key += utostr(Attrs.SoftFloatABI);
 
   auto &I = SubtargetMap[Key];
   if (!I) {
     I = std::make_unique<AArch64Subtarget>(
         TargetTriple, CPU, TuneCPU, FS, *this, isLittle, MinSVEVectorSize,
         MaxSVEVectorSize, IsStreaming, IsStreamingCompatible, HasMinSize,
-        CLOpts.srlt_mitigate_sr2r);
+        CLOpts.srlt_mitigate_sr2r, Attrs.SoftFloatABI);
   }
 
   if (IsStreaming && !I->hasSME())

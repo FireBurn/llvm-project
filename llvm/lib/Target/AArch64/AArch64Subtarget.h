@@ -110,6 +110,7 @@ protected:
   unsigned MinSVEVectorSizeInBits;
   unsigned MaxSVEVectorSizeInBits;
   bool EnableSRLTSubregToRegMitigation;
+  bool SoftFloatABI;
   unsigned VScaleForTuning = 1;
   TailFoldingOpts DefaultSVETFOpts = TailFoldingOpts::Disabled;
 
@@ -151,7 +152,8 @@ public:
                    unsigned MaxSVEVectorSizeInBitsOverride = 0,
                    bool IsStreaming = false, bool IsStreamingCompatible = false,
                    bool HasMinSize = false,
-                   bool EnableSRLTSubregToRegMitigation = false);
+                   bool EnableSRLTSubregToRegMitigation = false,
+                   bool SoftFloatABI = false);
 
   const AArch64Options &getCLOpts() const { return CLOpts; }
 
@@ -525,6 +527,13 @@ public:
   bool enableSRLTSubregToRegMitigation() const {
     return EnableSRLTSubregToRegMitigation;
   }
+
+  /// Whether calls pass floating-point and vector values in general-purpose
+  /// registers. This follows the module's float ABI, not the function's
+  /// features, so a function that uses FP or Advanced SIMD internally still
+  /// calls and is called the same way as one built without them. Only ELF
+  /// targets take this from the module.
+  bool useSoftFloatABI() const { return SoftFloatABI && isTargetELF(); }
 
   /// Choose a method of checking LR before performing a tail call.
   AArch64PAuth::AuthCheckMethod
