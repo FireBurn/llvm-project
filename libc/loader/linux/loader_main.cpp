@@ -13,6 +13,7 @@
 
 #include "loader/linux/loader_main.h"
 
+#include "hdr/sys_auxv_macros.h"
 #include "src/__support/OSUtil/io.h"
 #include "src/__support/OSUtil/syscall.h"
 
@@ -23,6 +24,18 @@
 #include "src/__support/macros/properties/architectures.h"
 #include <linux/prctl.h>
 #include <sys/syscall.h>
+
+// The compiler copies larger structures, the loaded modules among them, with a
+// call to memcpy, and the loader has no libc to take it from. It may be
+// reached before relocation, so it is hidden like the rest.
+extern "C" __attribute__((visibility("hidden"))) void *
+memcpy(void *__restrict dest, const void *__restrict src, __SIZE_TYPE__ count) {
+  auto *d = static_cast<unsigned char *>(dest);
+  auto *s = static_cast<const unsigned char *>(src);
+  for (__SIZE_TYPE__ i = 0; i < count; ++i)
+    d[i] = s[i];
+  return dest;
+}
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -131,6 +144,11 @@ uintptr_t loader_link(void *stack_pointer) {
   // Only a loader which is the program has no interpreter base.
   if (stack.auxval(AT_BASE).value_or(0) == 0)
     stack = run_program_directly(stack_pointer, page_size);
+
+  // The kernel sets this for a program that has more privileges than its
+  // caller, such as a set-user-ID one.
+  if (stack.auxval(AT_SECURE).value_or(1) != 0)
+    stack.remove_unsafe_environment();
 
   auto image = elf::executable_from(stack);
   if (!image)

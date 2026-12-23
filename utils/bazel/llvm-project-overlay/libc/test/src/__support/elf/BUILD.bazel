@@ -96,6 +96,7 @@ libc_test(
     name = "startup_stack_test",
     srcs = ["startup_stack_test.cpp"],
     deps = [
+        "//libc/hdr:sys_auxv_macros",
         "//libc/src/__support:elf_startup_stack",
     ],
 )

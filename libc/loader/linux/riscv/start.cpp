@@ -22,18 +22,6 @@
 extern "C" __attribute__((visibility("hidden"))) const ElfW(Dyn) _DYNAMIC[];
 extern "C" __attribute__((visibility("hidden"))) const char __ehdr_start[];
 
-// The compiler copies larger structures, the loaded modules among them, with a
-// call to memcpy, and the loader has no libc to take it from. It may be
-// reached before relocation, so it is hidden like the rest.
-extern "C" __attribute__((visibility("hidden"))) void *
-memcpy(void *__restrict dest, const void *__restrict src, __SIZE_TYPE__ count) {
-  auto *d = static_cast<unsigned char *>(dest);
-  auto *s = static_cast<const unsigned char *>(src);
-  for (__SIZE_TYPE__ i = 0; i < count; ++i)
-    d[i] = s[i];
-  return dest;
-}
-
 namespace LIBC_NAMESPACE_DECL {
 
 extern "C" [[gnu::used]] uintptr_t __libc_loader_start(void *stack_pointer) {
