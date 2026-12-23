@@ -16,6 +16,7 @@
 #include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/mutex.h"
 #include "src/__support/CPP/optional.h"
+#include "src/__support/CPP/string_view.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/newfstatat.h"
 #include "src/__support/common.h"
 #include "src/__support/elf/bind.h"
@@ -416,6 +417,24 @@ static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
   return Resolved::Missing;
 }
 
+// Finds a module by a name without a directory in the namespaces that `ns` is
+// linked to for that name.
+static bool find_loaded_in_links(const elf::ModuleSet &set, const Namespace &ns,
+                                 const char *name, const char *library_path,
+                                 elf::SystemPaths *system_paths,
+                                 size_t &found) {
+  if (cpp::string_view(name).contains('/'))
+    return false;
+  for (const Namespace *from = &ns; from != nullptr; from = from->shared_from)
+    for (const NamespaceLink *link = from->links; link != nullptr;
+         link = link->next)
+      if (link_allows(*link, name) &&
+          find_loaded(set, *link->target, name, nullptr, nullptr, library_path,
+                      system_paths, found))
+        return true;
+  return false;
+}
+
 namespace internal {
 
 void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
@@ -482,9 +501,20 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   }
 
   // RTLD_NOLOAD asks only for an object that is in the process already.
-  constexpr int NOLOAD = 0x4;
-  if ((mode & NOLOAD) != 0)
+  if ((mode & RTLD_NOLOAD) != 0) {
+    if (find_loaded_in_links(set, *ns, path, library_path, &system_paths,
+                             existing)) {
+      if ((mode & RTLD_NODELETE) != 0)
+        set.mappings[existing].nodelete = true;
+      ++set.references[existing];
+      return dl::handle_for(existing);
+    }
+#ifdef __ANDROID__
+    // Android programs print dlerror() after this fails without a check.
+    dl::set_error(path, "the shared object is not loaded");
+#endif
     return nullptr;
+  }
 
   WriteGuard write;
   if (!make_room(set)) {
