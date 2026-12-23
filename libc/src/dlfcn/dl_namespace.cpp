@@ -12,6 +12,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/dlfcn/dl_namespace.h"
+#include "hdr/types/size_t.h"
+#include "src/__support/CPP/mutex.h"
 #include "src/__support/elf/zip_entry.h"
 #include "src/dlfcn/namespace_types.h"
 
@@ -271,6 +273,22 @@ Namespace *create_namespace(const char *name, const char *ld_library_path,
   if ((type & ANDROID_NAMESPACE_TYPE_ALSO_USED_AS_ANONYMOUS) != 0)
     anonymous = ns;
   return ns;
+}
+
+Namespace *create_namespace_for(ElfW(Addr) caller, const char *name,
+                                const char *ld_library_path,
+                                const char *default_library_path, uint64_t type,
+                                const char *permitted_paths,
+                                Namespace *parent) {
+  cpp::lock_guard lock(dl_mutex);
+  if (parent == nullptr) {
+    parent = namespace_of_address(caller, false);
+  } else if (!valid_namespace(parent)) {
+    set_error("the parent is not a namespace");
+    return nullptr;
+  }
+  return create_namespace(name, ld_library_path, default_library_path, type,
+                          permitted_paths, parent);
 }
 
 bool link_namespaces(Namespace *from, Namespace *to, const char *sonames) {
