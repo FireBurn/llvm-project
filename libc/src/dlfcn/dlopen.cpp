@@ -585,6 +585,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
         dl::enable_lazy_binding(set.modules[i]);
       result.bound += one.bound;
       result.unresolved += one.unresolved;
+      if (result.missing == nullptr)
+        result.missing = one.missing;
     }
   }
 
@@ -606,15 +608,20 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   }
 
   if (failed || unshared || result.unresolved != 0) {
+    // The names are in the objects, so copy them before those are unmapped.
+    if (missing != nullptr)
+      dl::set_error(missing,
+                    "cannot open a shared object it was linked against");
+    else if (result.missing != nullptr)
+      dl::set_error(result.missing, "undefined symbol");
+    else
+      dl::set_error(unshared ? "cannot protect or share relocated data"
+                             : "shared object has undefined symbols");
     for (size_t i = set.count; i > first; --i)
       elf::unmap_module(set.mappings[i - 1]);
     elf::set_module_count(set, first);
     ++set.generation;
     link::announce_link_maps(r_debug::RT_CONSISTENT);
-    dl::set_error(failed ? "cannot open a shared object it was linked against"
-                  : unshared ? "cannot protect or share relocated data"
-                             : "shared object has undefined symbols");
-    (void)missing;
     return nullptr;
   }
 
