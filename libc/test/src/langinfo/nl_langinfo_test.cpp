@@ -90,6 +90,18 @@ TEST_F(LlvmLibcLanginfo, DefaultLocaleItems) {
   EXPECT_STREQ(LIBC_NAMESPACE::nl_langinfo(NOEXPR), "^[nN]");
 }
 
+TEST_F(LlvmLibcLanginfo, UsesThreadLocale) {
+  if constexpr (!LIBC_NAMESPACE::ENABLE_RUNTIME_LOCALE)
+    return;
+
+  LIBC_NAMESPACE::set_thread_locale(&LIBC_NAMESPACE::c_locale);
+  EXPECT_STREQ(LIBC_NAMESPACE::nl_langinfo(CODESET),
+               LIBC_NAMESPACE::C_CTYPE_DATA.codeset);
+  LIBC_NAMESPACE::set_thread_locale(&LIBC_NAMESPACE::utf8_locale);
+  EXPECT_STREQ(LIBC_NAMESPACE::nl_langinfo(CODESET), "UTF-8");
+  LIBC_NAMESPACE::set_thread_locale(nullptr);
+}
+
 TEST_F(LlvmLibcLanginfo, StaticLocaleItemsL) {
   locale_t c_loc = &LIBC_NAMESPACE::c_locale;
   locale_t utf8_loc = &LIBC_NAMESPACE::utf8_locale;

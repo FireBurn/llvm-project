@@ -34,7 +34,9 @@ add_entrypoint_object(
     nl_langinfo.h
   DEPENDS
     .langinfo_utils
+    libc.hdr.types.locale_t
     libc.hdr.types.nl_item
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.locale.locale
 )

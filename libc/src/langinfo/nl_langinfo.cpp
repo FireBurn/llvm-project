@@ -15,12 +15,17 @@
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 #include "src/langinfo/langinfo_utils.h"
+#include "src/locale/locale.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(char *, nl_langinfo, (nl_item item)) {
+  // A null thread locale means that the global one is in use.
+  locale_t loc = get_thread_locale();
+  if (loc == nullptr)
+    loc = get_global_locale();
   // POSIX requires a char * return type, though callers may not modify it.
-  return const_cast<char *>(get_default_langinfo_string(item));
+  return const_cast<char *>(get_langinfo_string(item, loc));
 }
 
 } // namespace LIBC_NAMESPACE_DECL
