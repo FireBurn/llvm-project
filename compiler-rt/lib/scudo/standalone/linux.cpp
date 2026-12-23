@@ -168,12 +168,18 @@ u64 getMonotonicTimeFast() {
 }
 
 u32 getNumberOfCPUs() {
+#if defined(__ANDROID__)
+  // Android's seccomp policies may kill a process that calls sched_getaffinity.
+  const long Count = sysconf(_SC_NPROCESSORS_CONF);
+  return Count > 0 ? static_cast<u32>(Count) : 0;
+#else
   cpu_set_t CPUs;
   // sched_getaffinity can fail for a variety of legitimate reasons (lack of
   // CAP_SYS_NICE, syscall filtering, etc), in which case we shall return 0.
   if (sched_getaffinity(0, sizeof(cpu_set_t), &CPUs) != 0)
     return 0;
   return static_cast<u32>(CPU_COUNT(&CPUs));
+#endif
 }
 
 u32 getThreadID() {
