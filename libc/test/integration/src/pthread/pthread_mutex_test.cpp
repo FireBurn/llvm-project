@@ -282,6 +282,25 @@ void static_kind_initializers() {
   ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_unlock(&checking), EPERM);
 }
 
+#ifdef __ANDROID__
+// The initialisers in Android binaries have the type in the first word.
+void android_static_initializers() {
+  pthread_mutex_t recursive = PTHREAD_MUTEX_INITIALIZER;
+  *reinterpret_cast<unsigned *>(&recursive) = 0x4000;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_lock(&recursive), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_trylock(&recursive), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_unlock(&recursive), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_unlock(&recursive), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_destroy(&recursive), 0);
+
+  pthread_mutex_t checking = PTHREAD_MUTEX_INITIALIZER;
+  *reinterpret_cast<unsigned *>(&checking) = 0x8000;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_trylock(&checking), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_lock(&checking), EDEADLK);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_unlock(&checking), 0);
+}
+#endif
+
 void error_checking_mutex_test() {
   pthread_mutexattr_t attr;
   pthread_mutex_t error_checking_mutex;
@@ -458,6 +477,9 @@ TEST_MAIN() {
   recursive_mutex_test();
   initializer_acts_the_same_as_null_attr();
   static_kind_initializers();
+#ifdef __ANDROID__
+  android_static_initializers();
+#endif
   error_checking_mutex_test();
   multiple_waiters();
   timedlock_test();
