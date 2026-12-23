@@ -12,12 +12,14 @@
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/mutex.h"
+#include "src/pthread/android_mutex_initializer.h"
 
 #include <pthread.h>
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, pthread_mutex_lock, (pthread_mutex_t * mutex)) {
+  adopt_android_initializer(mutex);
   MutexError err = reinterpret_cast<Mutex *>(mutex)->lock();
   if (err == MutexError::DEADLOCK)
     return EDEADLK;
