@@ -130,6 +130,7 @@ add_entrypoint_object(
     libc.src.unistd.environ
     libc.src.__support.CPP.mutex
     libc.src.__support.CPP.optional
+    libc.src.__support.CPP.string_view
     libc.src.__support.elf.passive_abi
     libc.src.__support.threads.mutex
     libc.src.dlfcn.dl_internal

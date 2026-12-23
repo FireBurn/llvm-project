@@ -95,6 +95,8 @@ extern "C" int main() {
   CHECK(android_link_namespaces(linked, one, "libother.so"));
   CHECK(open_in("libnstest.so", linked) == nullptr);
   CHECK(android_link_namespaces(linked, one, "libother.so:libnstest.so"));
+  CHECK(open_in("libnstest.so", linked, RTLD_NOW | RTLD_NOLOAD) == in_one);
+  CHECK(open_in("libother.so", linked, RTLD_NOW | RTLD_NOLOAD) == nullptr);
   CHECK(open_in("libnstest.so", linked) == in_one);
 
   // What a library needs is found by the namespace the library is in. The
