@@ -374,10 +374,8 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.stdint_proxy
     libc.hdr.types.android_dlextinfo
-    libc.src.__support.CPP.mutex
     libc.src.__support.common
     libc.src.__support.macros.config
-    libc.src.dlfcn.dl_internal
     libc.src.dlfcn.dl_namespace
 )
 
@@ -434,6 +432,77 @@ add_entrypoint_object(
     android_link_namespaces.cpp
   HDRS
     android_link_namespaces.h
+  DEPENDS
+    libc.hdr.types.android_dlextinfo
+    libc.src.__support.CPP.mutex
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.dlfcn.dl_internal
+    libc.src.dlfcn.dl_namespace
+)
+
+add_entrypoint_object(
+  __loader_dlopen
+  SRCS
+    __loader_dlopen.cpp
+  HDRS
+    __loader_dlopen.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.dlfcn.dlopen
+)
+
+add_entrypoint_object(
+  __loader_android_create_namespace
+  SRCS
+    __loader_android_create_namespace.cpp
+  HDRS
+    __loader_android_create_namespace.h
+  DEPENDS
+    libc.hdr.stdint_proxy
+    libc.hdr.types.android_dlextinfo
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.dlfcn.dl_namespace
+)
+
+add_entrypoint_object(
+  __loader_android_get_exported_namespace
+  SRCS
+    __loader_android_get_exported_namespace.cpp
+  HDRS
+    __loader_android_get_exported_namespace.h
+  DEPENDS
+    libc.hdr.types.android_dlextinfo
+    libc.src.__support.CPP.mutex
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.dlfcn.dl_internal
+    libc.src.dlfcn.dl_namespace
+)
+
+add_entrypoint_object(
+  __loader_android_link_namespaces
+  SRCS
+    __loader_android_link_namespaces.cpp
+  HDRS
+    __loader_android_link_namespaces.h
+  DEPENDS
+    libc.hdr.types.android_dlextinfo
+    libc.src.__support.CPP.mutex
+    libc.src.__support.common
+    libc.src.__support.macros.config
+    libc.src.dlfcn.dl_internal
+    libc.src.dlfcn.dl_namespace
+)
+
+add_entrypoint_object(
+  __loader_android_link_namespaces_all_libs
+  SRCS
+    __loader_android_link_namespaces_all_libs.cpp
+  HDRS
+    __loader_android_link_namespaces_all_libs.h
   DEPENDS
     libc.hdr.types.android_dlextinfo
     libc.src.__support.CPP.mutex
