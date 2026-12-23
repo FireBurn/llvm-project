@@ -87,6 +87,13 @@ Namespace *create_namespace(const char *name, const char *ld_library_path,
                             const char *default_library_path, uint64_t type,
                             const char *permitted_paths, Namespace *parent);
 
+// The same, but takes dl_mutex and checks the parent. Without a parent, the
+// namespace of the module that contains `caller` is the one.
+Namespace *create_namespace_for(ElfW(Addr) caller, const char *name,
+                                const char *ld_library_path,
+                                const char *default_library_path, uint64_t type,
+                                const char *permitted_paths, Namespace *parent);
+
 // Lets `from` take the libraries named in `sonames` (colon separated, null for
 // all of them) from `to`.
 bool link_namespaces(Namespace *from, Namespace *to, const char *sonames);
