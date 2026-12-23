@@ -157,19 +157,15 @@ public:
   LIBC_INLINE cpp::optional<Resolved>
   find(const char *name, size_t first = 0,
        const char *version = nullptr) const {
-    for (size_t i = first; i < count_; ++i) {
-      if (hidden_ != nullptr && hidden_[i])
-        continue;
-      const ElfW(Sym) *symbol = modules_[i].symbols().lookup(name, version);
-      if (symbol == nullptr)
-        continue;
-      // A symbol the module only references rather than defines has no
-      // section, and must not satisfy the lookup.
-      if (symbol->st_shndx == SHN_UNDEF)
-        continue;
-      return Resolved{symbol_address(modules_[i], *symbol), i, symbol->st_value,
-                      symbol->st_size, symbol_is_ifunc(symbol->st_info)};
-    }
+    if (front_ != nullptr)
+      for (size_t i = first; i < count_; ++i)
+        if (front_[i])
+          if (auto found = find_in(i, name, version))
+            return found;
+    for (size_t i = first; i < count_; ++i)
+      if (front_ == nullptr || !front_[i])
+        if (auto found = find_in(i, name, version))
+          return found;
     return cpp::nullopt;
   }
 
@@ -237,6 +233,9 @@ public:
   // opened RTLD_LOCAL that the requester has no claim on.
   LIBC_INLINE void set_hidden(const bool *hidden) { hidden_ = hidden; }
 
+  // Modules that a lookup searches before the others, one entry for each.
+  LIBC_INLINE void set_front(const bool *front) { front_ = front; }
+
   // How many modules, from the first, have a place in every thread's static
   // block. Those opened later have a block per thread made on demand, and a
   // descriptor for one of their thread locals needs `dynamic_descriptor`,
@@ -252,10 +251,25 @@ public:
   }
 
 private:
+  LIBC_INLINE cpp::optional<Resolved> find_in(size_t index, const char *name,
+                                              const char *version) const {
+    if (hidden_ != nullptr && hidden_[index])
+      return cpp::nullopt;
+    const ElfW(Sym) *symbol = modules_[index].symbols().lookup(name, version);
+    // A symbol the module only references rather than defines has no section,
+    // and must not satisfy the lookup.
+    if (symbol == nullptr || symbol->st_shndx == SHN_UNDEF)
+      return cpp::nullopt;
+    return Resolved{symbol_address(modules_[index], *symbol), index,
+                    symbol->st_value, symbol->st_size,
+                    symbol_is_ifunc(symbol->st_info)};
+  }
+
   const Module *modules_;
   size_t count_;
   const intptr_t *tls_offsets_ = nullptr;
   const bool *hidden_ = nullptr;
+  const bool *front_ = nullptr;
   size_t static_count_ = static_cast<size_t>(-1);
   ElfW(Addr) dynamic_descriptor_ = 0;
 };
