@@ -562,8 +562,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
                                 library_path, &system_paths, existing)) ||
       (open_file && find_open_file(set, *ns, extra->library_fd,
                                    extra->library_fd_offset, existing))) {
-    if ((mode & RTLD_GLOBAL) != 0 && set.mappings[existing].local)
+    if ((mode & RTLD_GLOBAL) != 0) {
       elf::make_global(set, existing);
+      set.mappings[existing].opened_global = true;
+    }
     if ((mode & RTLD_NODELETE) != 0)
       set.mappings[existing].nodelete = true;
     ++set.references[existing];
@@ -574,8 +576,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   if ((mode & RTLD_NOLOAD) != 0) {
     if (!labelled && find_loaded_in_links(set, *ns, path, library_path,
                                           &system_paths, existing)) {
-      if ((mode & RTLD_GLOBAL) != 0 && set.mappings[existing].local)
+      if ((mode & RTLD_GLOBAL) != 0) {
         elf::make_global(set, existing);
+        set.mappings[existing].opened_global = true;
+      }
       if ((mode & RTLD_NODELETE) != 0)
         set.mappings[existing].nodelete = true;
       ++set.references[existing];
@@ -605,8 +609,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
               &system_paths, handle_index, loading);
   if (top == Resolved::Existing) {
     // Found in a namespace this one is linked to, which is where it stays.
-    if ((mode & RTLD_GLOBAL) != 0 && set.mappings[handle_index].local)
+    if ((mode & RTLD_GLOBAL) != 0) {
       elf::make_global(set, handle_index);
+      set.mappings[handle_index].opened_global = true;
+    }
     if ((mode & RTLD_NODELETE) != 0)
       set.mappings[handle_index].nodelete = true;
     ++set.references[handle_index];
@@ -651,6 +657,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // the scope that lookups through RTLD_DEFAULT and later objects use.
   for (size_t i = first; i < set.count; ++i) {
     set.mappings[i].local = (mode & RTLD_GLOBAL) == 0;
+    set.mappings[i].opened_global =
+        i == handle_index && (mode & RTLD_GLOBAL) != 0;
     // Only what was asked for by name is kept by the mode; what the object
     // says of itself holds for whatever loaded it.
     set.mappings[i].nodelete =
@@ -676,10 +684,26 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     order.set_static_tls(set.static_count, dl::dynamic_tls_descriptor());
     bool *hidden = static_cast<bool *>(__builtin_alloca(set.count));
     order.set_hidden(hidden);
+#ifdef __ANDROID__
+    // What is being opened now joins the global group only for later objects.
+    bool *front = static_cast<bool *>(__builtin_alloca(set.count));
+    for (size_t i = 0; i < set.count; ++i)
+      front[i] =
+          i < first ? elf::in_global_group(set, i) : elf::always_global(set, i);
+    order.set_front(front);
+#endif
     // Dependencies come after what needs them, and are bound first because a
     // resolver runs their code.
     for (size_t i = set.count; i-- > first;) {
-      elf::hide_from(set, i, hidden);
+      size_t root = i;
+#ifdef __ANDROID__
+      // A symbol is looked up in everything that was opened, starting at the
+      // object that was asked for, so a dependency binds to its definition of
+      // something both define. An object in another namespace starts at itself.
+      if (owner_of(set, i) == owner_of(set, handle_index))
+        root = handle_index;
+#endif
+      elf::hide_from(set, root, hidden);
       const bool defer = lazy && dl::can_bind_lazily(set.modules[i]);
       const elf::BindResult one =
           elf::bind_module(set.modules[i], i, order, defer);
