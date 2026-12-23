@@ -61,6 +61,8 @@ struct MappedModule {
   // not to be (DF_1_NODELETE). Code in it may be running when dlclose is
   // called for it, and objects of its types may outlive the call.
   bool nodelete = false;
+  // Opened by name with RTLD_GLOBAL, so in the global group.
+  bool opened_global = false;
   // The file it was mapped from, for an object that is a file of its own. The
   // inode is zero for the others, and for what the kernel mapped.
   uint64_t device = 0;
