@@ -25,9 +25,9 @@ namespace {
 bool filled_in(const char *tmpl, size_t suffix) {
   size_t end = LIBC_NAMESPACE::strlen(tmpl) - suffix;
   for (size_t i = end - 6; i < end; ++i)
-    if (tmpl[i] == 'X')
-      return false;
-  return true;
+    if (tmpl[i] != 'X')
+      return true;
+  return false;
 }
 
 } // namespace
