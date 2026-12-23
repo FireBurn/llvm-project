@@ -585,6 +585,19 @@ add_libc_dynamic_test(
 )
 
 add_libc_dynamic_test(
+  dlopen_error_test
+  SRCS
+    dlopen_error_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_MISSING_OBJECT="$<TARGET_FILE:libc-test-dl-missing-object>"
+    -DLIBC_TEST_DL_ABSENT_NAME="$<TARGET_FILE_NAME:libc-test-dl-absent>"
+    -DLIBC_TEST_DL_USER="$<TARGET_FILE:libc-test-dl-user>"
+  DEPENDS
+    libc-test-dl-missing-object
+    libc-test-dl-user
+)
+
+add_libc_dynamic_test(
   environ_alias_test
   SRCS
     environ_alias_test.cpp
