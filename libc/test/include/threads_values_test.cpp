@@ -24,7 +24,13 @@ TEST(LlvmLibcThreadsValuesTest, SuccessIsZero) {
 }
 
 TEST(LlvmLibcThreadsValuesTest, MutexTypesAreDistinctBits) {
+#ifdef __ANDROID__
+  EXPECT_EQ(static_cast<int>(mtx_plain), 1);
+  EXPECT_EQ(static_cast<int>(mtx_recursive), 2);
+  EXPECT_EQ(static_cast<int>(mtx_timed), 4);
+#else
   EXPECT_EQ(static_cast<int>(mtx_plain), 0);
   EXPECT_EQ(static_cast<int>(mtx_recursive), 1);
   EXPECT_EQ(static_cast<int>(mtx_timed), 2);
+#endif
 }
