@@ -307,7 +307,10 @@ static bool find_open_file(const elf::ModuleSet &set, const Namespace &ns,
   const uint64_t embedded =
       offset == 0 ? 0 : elf::embedded_id(file, static_cast<off_t>(offset));
   for (size_t i = 0; i < set.count; ++i) {
-    if (!namespace_sees_loaded(&ns, owner_of(set, i)))
+    const char *soname = set.modules[i].soname();
+    if (!namespace_sees_loaded(&ns, owner_of(set, i)) &&
+        (soname == nullptr ||
+         !dl::namespace_provides(&ns, owner_of(set, i), soname)))
       continue;
     const bool same = offset == 0 ? is_file(set, i, file.st_dev, file.st_ino)
                                   : set.mappings[i].inode == 0 &&
@@ -403,6 +406,46 @@ static void append_module(elf::ModuleSet &set, const elf::LoadedModule &loaded,
   elf::set_module_count(set, at + 1);
 }
 
+// Finds a loaded module in the namespaces that `ns` is linked to, where the
+// link lets it through. A path stands for the file it leads to, wherever `ns`
+// may load files from: what is asked for is there already. Android's programs
+// open the system's libraries by path like this.
+static bool find_loaded_in_links(const elf::ModuleSet &set, const Namespace &ns,
+                                 const char *name, const char *library_path,
+                                 elf::SystemPaths *system_paths,
+                                 size_t &found) {
+  if (cpp::string_view(name).contains('/')) {
+    // find_loaded has compared everything that `ns` sees without a link.
+    bool restricted = ns.isolated;
+    for (const Namespace *from = &ns; from != nullptr; from = from->shared_from)
+      restricted = restricted || from->links != nullptr;
+    if (!restricted)
+      return false;
+    struct stat file;
+    if (!linux_syscalls::newfstatat(AT_FDCWD, name, &file, 0) ||
+        (file.st_mode & S_IFMT) != S_IFREG)
+      return false;
+    for (size_t i = 0; i < set.count; ++i) {
+      const char *soname = set.modules[i].soname();
+      if (soname != nullptr &&
+          dl::namespace_provides(&ns, owner_of(set, i), soname) &&
+          is_file(set, i, file.st_dev, file.st_ino)) {
+        found = i;
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const Namespace *from = &ns; from != nullptr; from = from->shared_from)
+    for (const NamespaceLink *link = from->links; link != nullptr;
+         link = link->next)
+      if (link_allows(*link, name) &&
+          find_loaded(set, *link->target, name, nullptr, nullptr, library_path,
+                      system_paths, found))
+        return true;
+  return false;
+}
+
 // Finds the library `name` for something in `ns`, loading it if it is not
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
@@ -416,6 +459,10 @@ static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
       find_loaded(set, *ns, name, requester, origin, library_path, system_paths,
                   index))
     return Resolved::Existing;
+  const bool slash = cpp::string_view(name).contains('/');
+  if (slash && !loading.from_descriptor() &&
+      find_loaded_in_links(set, *ns, name, library_path, system_paths, index))
+    return Resolved::Existing;
   if (!make_room(set))
     return Resolved::NoMemory;
   auto loaded = find_and_load_in(*ns, name, requester, origin, library_path,
@@ -426,9 +473,6 @@ static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
     return Resolved::Loaded;
   }
 
-  bool slash = false;
-  for (const char *p = name; *p != '\0'; ++p)
-    slash = slash || *p == '/';
   if (slash)
     return Resolved::Missing;
   for (const Namespace *from = ns; from != nullptr; from = from->shared_from) {
@@ -526,9 +570,22 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   }
 
   // RTLD_NOLOAD asks only for an object that is in the process already.
-  constexpr int NOLOAD = 0x4;
-  if ((mode & NOLOAD) != 0)
+  if ((mode & RTLD_NOLOAD) != 0) {
+    if (!labelled && find_loaded_in_links(set, *ns, path, library_path,
+                                          &system_paths, existing)) {
+      if ((mode & RTLD_GLOBAL) != 0 && set.mappings[existing].local)
+        elf::make_global(set, existing);
+      if ((mode & RTLD_NODELETE) != 0)
+        set.mappings[existing].nodelete = true;
+      ++set.references[existing];
+      return dl::handle_for(existing);
+    }
+#ifdef __ANDROID__
+    // Android programs print dlerror() after this fails without a check.
+    dl::set_error(path, "the shared object is not loaded");
+#endif
     return nullptr;
+  }
 
   WriteGuard write;
   if (!make_room(set)) {

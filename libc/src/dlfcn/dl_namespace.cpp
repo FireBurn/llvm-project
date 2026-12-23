@@ -221,7 +221,7 @@ bool namespace_provides(const Namespace *from, const Namespace *owner,
     return true;
   for (const Namespace *n = from; n != nullptr; n = n->shared_from)
     for (const NamespaceLink *l = n->links; l != nullptr; l = l->next)
-      if (l->target == owner && link_allows(*l, soname))
+      if (namespace_sees_loaded(l->target, owner) && link_allows(*l, soname))
         return true;
   return false;
 }

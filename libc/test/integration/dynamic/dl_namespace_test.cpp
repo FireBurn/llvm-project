@@ -94,8 +94,17 @@ extern "C" int main() {
   CHECK(open_in("libnstest.so", linked) == nullptr);
   CHECK(android_link_namespaces(linked, one, "libother.so"));
   CHECK(open_in("libnstest.so", linked) == nullptr);
+  CHECK(open_in(LLVM_LIBC_TEST_NS_ONE "/libnstest.so", linked) == nullptr);
   CHECK(android_link_namespaces(linked, one, "libother.so:libnstest.so"));
+  CHECK(open_in("libnstest.so", linked, RTLD_NOW | RTLD_NOLOAD) == in_one);
+  CHECK(open_in("libother.so", linked, RTLD_NOW | RTLD_NOLOAD) == nullptr);
   CHECK(open_in("libnstest.so", linked) == in_one);
+  // One that is loaded already can be asked for by its path too, but no path
+  // leads to one that is not.
+  CHECK(open_in(LLVM_LIBC_TEST_NS_ONE "/libnstest.so", linked) == in_one);
+  CHECK(open_in(LLVM_LIBC_TEST_NS_ONE "/libnstest.so", linked,
+                RTLD_NOW | RTLD_NOLOAD) == in_one);
+  CHECK(open_in(LLVM_LIBC_TEST_NS_USER "/libnsuser.so", linked) == nullptr);
 
   // What a library needs is found by the namespace the library is in. The
   // user is built against the copy answering 1.
