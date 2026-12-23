@@ -16,6 +16,16 @@ package(
 licenses(["notice"])
 
 libc_support_library(
+    name = "android_mutex_initializer",
+    hdrs = ["android_mutex_initializer.h"],
+    deps = [
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros:optimization",
+    ],
+)
+
+libc_support_library(
     name = "pthread_attr",
     hdrs = ["pthread_attr.h"],
     deps = [
