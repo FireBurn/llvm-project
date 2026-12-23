@@ -2,6 +2,11 @@ set(TARGET_LIBC_ENTRYPOINTS
     # Android entrypoints which no header declares
     libc.src.android.android_mallopt
     libc.src.android.android_reset_stack_guards
+    libc.src.android.__loader_android_create_namespace
+    libc.src.android.__loader_android_get_exported_namespace
+    libc.src.android.__loader_android_link_namespaces
+    libc.src.android.__loader_android_link_namespaces_all_libs
+    libc.src.android.__loader_dlopen
     libc.src.android.malloc_backtrace
 
     # android/api-level.h entrypoints
