@@ -27,13 +27,16 @@ namespace linux_syscalls {
 
 LIBC_INLINE ErrorOr<int> fchmodat(int fd, const char *path, mode_t mode,
                                   int flags) {
+  // Some seccomp policies do not allow fchmodat2, which is only needed for
+  // flags.
+  if (flags != 0) {
 #if defined(SYS_fchmodat2)
-  auto ret = syscall_checked<int>(SYS_fchmodat2, fd, path, mode, flags);
-  if (ret || ret.error() != ENOSYS)
-    return ret;
+    auto ret = syscall_checked<int>(SYS_fchmodat2, fd, path, mode, flags);
+    if (ret || ret.error() != ENOSYS)
+      return ret;
 #endif
-  if (flags != 0)
     return Error(ENOTSUP);
+  }
   LIBC_SANITIZER_SYSCALL_PRE(fchmodat, fd, path, mode);
   auto syscall_ret = syscall_checked<int>(SYS_fchmodat, fd, path, mode);
   LIBC_SANITIZER_SYSCALL_POST(fchmodat, syscall_result_to_long(syscall_ret), fd,
