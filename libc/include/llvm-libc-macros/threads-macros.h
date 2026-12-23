@@ -19,6 +19,17 @@
 /// Maximum number of destructor iterations for thread-specific storage.
 #define TSS_DTOR_ITERATIONS __LLVM_LIBC_TSS_DTOR_ITERATIONS
 
+// The values are part of the ABI on Android.
+#ifdef __ANDROID__
+#define __LLVM_LIBC_MTX_PLAIN 1
+#define __LLVM_LIBC_MTX_RECURSIVE 2
+#define __LLVM_LIBC_MTX_TIMED 4
+#else
+#define __LLVM_LIBC_MTX_PLAIN 0
+#define __LLVM_LIBC_MTX_RECURSIVE 1
+#define __LLVM_LIBC_MTX_TIMED 2
+#endif
+
 // C23 made this a keyword. Before that it is spelled with an underscore and
 // the plain name is a macro, which is what code written against C11 uses.
 #if !defined(__cplusplus) &&                                                   \
