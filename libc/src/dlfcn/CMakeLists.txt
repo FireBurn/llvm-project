@@ -132,6 +132,10 @@ add_entrypoint_object(
     libc.include.dlfcn
     libc.src.__support.CPP.mutex
     libc.src.__support.CPP.optional
+    libc.src.__support.CPP.string_view
+    libc.src.__support.OSUtil.linux.syscall_wrappers.newfstatat
+    libc.src.__support.elf.bind
+    libc.src.__support.elf.load_module
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.relro
     libc.src.__support.elf.scope
