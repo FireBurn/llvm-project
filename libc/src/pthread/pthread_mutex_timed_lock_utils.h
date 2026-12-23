@@ -20,6 +20,7 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/mutex.h"
 #include "src/__support/time/abs_timeout.h"
+#include "src/pthread/android_mutex_initializer.h"
 
 #include <pthread.h>
 
@@ -30,6 +31,7 @@ namespace pthread_mutex_utils {
 // deadline read on the realtime clock or on the monotonic one.
 LIBC_INLINE int timed_lock(pthread_mutex_t *mutex,
                            const struct timespec *abstime, bool is_realtime) {
+  adopt_android_initializer(mutex);
   if (abstime == nullptr)
     return EINVAL;
 

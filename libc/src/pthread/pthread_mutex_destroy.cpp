@@ -13,12 +13,14 @@
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/mutex.h"
 #include "src/__support/threads/mutex_common.h"
+#include "src/pthread/android_mutex_initializer.h"
 
 #include <pthread.h>
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, pthread_mutex_destroy, (pthread_mutex_t * mutex)) {
+  adopt_android_initializer(mutex);
   auto *m = reinterpret_cast<Mutex *>(mutex);
   return Mutex::destroy(m) == MutexError::BUSY ? EBUSY : 0;
 }
