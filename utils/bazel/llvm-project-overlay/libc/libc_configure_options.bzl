@@ -56,6 +56,10 @@ LIBC_CONFIGURE_COMMON_OPTIONS = [
 
     # Documentation in libc/src/__support/FPUtil/FEnvImpl.h
     # "LIBC_MATH_UNDERFLOW_BOUNDARY=LIBC_MATH_UNDERFLOW_BOUNDARY_DEFAULT",
+
+    # Documentation in libc/config/config.json
+    "LIBC_CONF_DEFAULT_LOCALE=\\\"C.UTF-8\\\"",
+    "LIBC_CONF_ENABLE_RUNTIME_LOCALE",
 ]
 
 LIBC_CONFIGURE_OVERLAY_OPTIONS = [
