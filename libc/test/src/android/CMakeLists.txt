@@ -105,6 +105,21 @@ add_libc_test(
 )
 
 add_libc_test(
+  loader_namespace_test
+  SUITE
+    libc-android-tests
+  SRCS
+    loader_namespace_test.cpp
+  DEPENDS
+    libc.src.android.__loader_android_create_namespace
+    libc.src.android.__loader_android_get_exported_namespace
+    libc.src.android.__loader_android_link_namespaces
+    libc.src.android.__loader_android_link_namespaces_all_libs
+    libc.src.android.__loader_dlopen
+    libc.src.dlfcn.dlerror
+)
+
+add_libc_test(
   android_dlext_test
   SUITE
     libc-android-tests
