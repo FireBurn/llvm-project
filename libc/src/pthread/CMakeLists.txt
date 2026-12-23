@@ -723,6 +723,17 @@ add_entrypoint_object(
     libc.src.__support.threads.mutex
 )
 
+add_header_library(
+  android_mutex_initializer
+  HDRS
+    android_mutex_initializer.h
+  DEPENDS
+    libc.include.pthread
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.optimization
+)
+
 add_entrypoint_object(
   pthread_mutex_destroy
   SRCS
@@ -730,6 +741,7 @@ add_entrypoint_object(
   HDRS
     pthread_mutex_destroy.h
   DEPENDS
+    .android_mutex_initializer
     libc.hdr.errno_macros
     libc.include.pthread
     libc.src.__support.threads.mutex
@@ -740,6 +752,7 @@ add_header_library(
   HDRS
     pthread_mutex_timed_lock_utils.h
   DEPENDS
+    .android_mutex_initializer
     libc.hdr.errno_macros
     libc.hdr.types.struct_timespec
     libc.include.pthread
@@ -810,6 +823,7 @@ add_entrypoint_object(
     libc.include.pthread
 )
 
+
 add_entrypoint_object(
   pthread_mutex_lock
   SRCS
@@ -817,6 +831,7 @@ add_entrypoint_object(
   HDRS
     pthread_mutex_lock.h
   DEPENDS
+    .android_mutex_initializer
     libc.hdr.errno_macros
     libc.include.pthread
     libc.src.__support.threads.mutex
@@ -829,6 +844,7 @@ add_entrypoint_object(
   HDRS
     pthread_mutex_trylock.h
   DEPENDS
+    .android_mutex_initializer
     libc.hdr.errno_macros
     libc.include.pthread
     libc.src.__support.threads.mutex
@@ -860,6 +876,7 @@ add_object_library(
     libc.hdr.pthread_macros
     libc.hdr.types.pthread_attr_t
     libc.hdr.types.pthread_t
+    libc.hdr.types.size_t
     libc.include.pthread
     libc.src.__support.CPP.optional
     libc.src.__support.common
