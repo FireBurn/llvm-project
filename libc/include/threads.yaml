@@ -23,11 +23,11 @@ types:
   - type_name: tss_dtor_t
 enums:
   - name: mtx_plain
-    value: 0
+    value: __LLVM_LIBC_MTX_PLAIN
   - name: mtx_recursive
-    value: 1
+    value: __LLVM_LIBC_MTX_RECURSIVE
   - name: mtx_timed
-    value: 2
+    value: __LLVM_LIBC_MTX_TIMED
   - name: thrd_success
     value: 0
   - name: thrd_busy
