@@ -25,6 +25,7 @@ add_object_library(
     libc.hdr.limits_macros
     libc.hdr.stdint_proxy
     libc.include.llvm-libc-macros.android_dlext_macros
+    libc.src.__support.CPP.mutex
     libc.src.__support.OSUtil.linux.realpath
     libc.src.__support.elf.passive_abi
     libc.src.__support.macros.attributes
