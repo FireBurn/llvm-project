@@ -86,6 +86,35 @@ TEST(LlvmLibcElfBindTest, BindsLibmAgainstLibc) {
   unmap_module(c.mapping);
 }
 
+TEST(LlvmLibcElfBindTest, SearchesTheModulesInFrontFirst) {
+  auto libc = load_module(LIBC_PATH, PAGE);
+  auto copy = load_module(LIBC_PATH, PAGE);
+  ASSERT_TRUE(libc.has_value());
+  ASSERT_TRUE(copy.has_value());
+  Module modules[] = {libc->module, copy->module};
+  SearchOrder order(modules, 2);
+
+  auto found = order.find("strlen");
+  ASSERT_TRUE(found.has_value());
+  EXPECT_EQ(found->module, size_t(0));
+
+  const bool front[] = {false, true};
+  order.set_front(front);
+  found = order.find("strlen");
+  ASSERT_TRUE(found.has_value());
+  EXPECT_EQ(found->module, size_t(1));
+
+  // A module that is hidden is not found in front either.
+  const bool hidden[] = {false, true};
+  order.set_hidden(hidden);
+  found = order.find("strlen");
+  ASSERT_TRUE(found.has_value());
+  EXPECT_EQ(found->module, size_t(0));
+
+  unmap_module(libc->mapping);
+  unmap_module(copy->mapping);
+}
+
 TEST(LlvmLibcElfBindTest, EmptySearchOrderResolvesNothing) {
   SearchOrder order(nullptr, 0);
   EXPECT_FALSE(order.resolve("printf").has_value());

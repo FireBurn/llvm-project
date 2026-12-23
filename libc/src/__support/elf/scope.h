@@ -109,6 +109,22 @@ LIBC_INLINE bool any_other_namespace(const ModuleSet &set, size_t requester) {
   return false;
 }
 
+#ifdef __ANDROID__
+// Whether a module is the executable or is marked DF_1_GLOBAL.
+LIBC_INLINE bool always_global(const ModuleSet &set, size_t index) {
+  return index == 0 ||
+         (set.modules[index].dynamic().value(DT_FLAGS_1).value_or(0) &
+          DF_1_GLOBAL) != 0;
+}
+
+// Whether a module is in the global group, which also has what was opened with
+// RTLD_GLOBAL. Android searches the group before everything else, libc
+// included, so that an object in it can interpose on libc.
+LIBC_INLINE bool in_global_group(const ModuleSet &set, size_t index) {
+  return set.mappings[index].opened_global || always_global(set, index);
+}
+#endif
+
 // Marks in `hidden` (set.count entries) the modules that `requester` cannot
 // see: the local ones it does not need, and the ones in other namespaces that
 // it does not need.
@@ -122,6 +138,11 @@ LIBC_INLINE void hide_from(const ModuleSet &set, size_t requester,
         !dl::namespace_sees_loaded(
             home,
             dl::canonical(static_cast<dl::Namespace *>(set.mappings[i].ns)));
+#ifdef __ANDROID__
+  for (size_t i = 0; i < set.count; ++i)
+    if (!set.mappings[i].local && always_global(set, i))
+      hidden[i] = false;
+#endif
   if (!any_local(set) && !any_other_namespace(set, requester))
     return;
   bool *seen = static_cast<bool *>(__builtin_alloca(set.count));
