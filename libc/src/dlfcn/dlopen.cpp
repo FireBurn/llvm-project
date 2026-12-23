@@ -456,6 +456,11 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // A null path asks for a handle to the main program.
   if (path == nullptr)
     return dl::handle_for(0);
+#ifdef __ANDROID__
+  // The Android loader has this name. Here its interface is part of libc.
+  if (same_name(path, "ld-android.so"))
+    path = "libc.so";
+#endif
 
   const elf::Module *caller_module = nullptr;
   size_t caller_index = 0;
@@ -723,10 +728,22 @@ void *dlopen_impl(const char *path, int mode) {
 
 } // namespace internal
 
+#if defined(__ANDROID__) && defined(LIBC_COPT_PUBLIC_PACKAGING)
+extern "C" void *__loader_dlopen(const char *, int, const void *);
+
+// Some programs find the interface of the loader by following this call.
+LLVM_LIBC_FUNCTION(void *, dlopen, (const char *path, int mode)) {
+  void *handle = __loader_dlopen(path, mode, __builtin_return_address(0));
+  // Keep it a call rather than a jump.
+  asm volatile("" : "+r"(handle));
+  return handle;
+}
+#else
 LLVM_LIBC_FUNCTION(void *, dlopen, (const char *path, int mode)) {
   return internal::dlopen_in(
       path, mode, reinterpret_cast<ElfW(Addr)>(__builtin_return_address(0)),
       nullptr);
 }
+#endif
 
 } // namespace LIBC_NAMESPACE_DECL

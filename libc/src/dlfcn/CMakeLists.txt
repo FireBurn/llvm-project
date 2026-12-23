@@ -27,6 +27,7 @@ add_object_library(
     libc.hdr.stdint_proxy
     libc.hdr.types.size_t
     libc.include.llvm-libc-macros.android_dlext_macros
+    libc.src.__support.CPP.mutex
     libc.src.__support.OSUtil.linux.realpath
     libc.src.__support.elf.passive_abi
     libc.src.__support.elf.zip_entry
@@ -146,7 +147,7 @@ add_entrypoint_object(
     libc.src.dlfcn.lazy_bind
     libc.src.link._r_debug
     libc.src.link.link_maps
-    libc.include.dlfcn
+    libc.src.unistd.environ
 )
 
 add_entrypoint_object(
@@ -176,7 +177,6 @@ add_entrypoint_object(
     libc.src.__support.elf.passive_abi
     libc.src.__support.threads.mutex
     libc.src.dlfcn.dl_internal
-    libc.include.dlfcn
 )
 
 add_object_library(
