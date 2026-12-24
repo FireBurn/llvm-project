@@ -19,16 +19,19 @@ add_entrypoint_object(
     libc.src.string.string_utils
     libc.src.__support.math_extras
     libc.src.stdlib.qsort_util
+    libc.hdr.dirent_macros
     libc.hdr.fcntl_macros
     libc.hdr.types.struct_dirent
     libc.src.__support.File.dir
     libc.src.__support.File.platform_dir
     libc.src.__support.OSUtil.linux.stat.stat_at
     libc.src.__support.common
+    libc.src.__support.dynamic_buffer
     libc.src.__support.error_or
     libc.src.__support.libc_errno
     libc.src.__support.macros.config
     libc.src.fnmatch.fnmatch_matcher
+    libc.src.pwd.home_directory
 )
 
 add_entrypoint_object(

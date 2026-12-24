@@ -7,6 +7,7 @@ add_libc_test(
   SRCS
     glob_test.cpp
   DEPENDS
+    libc.hdr.dirent_macros
     libc.hdr.fcntl_macros
     libc.hdr.glob_macros
     libc.hdr.sys_stat_macros
@@ -19,6 +20,8 @@ add_libc_test(
     libc.src.glob.glob
     libc.src.glob.globfree
     libc.src.stdio.remove
+    libc.src.stdlib.setenv
+    libc.src.stdlib.unsetenv
     libc.src.sys.stat.mkdir
     libc.src.unistd.close
     libc.src.unistd.rmdir

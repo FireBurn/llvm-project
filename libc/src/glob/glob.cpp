@@ -13,6 +13,7 @@
 
 #include "src/glob/glob.h"
 
+#include "hdr/dirent_macros.h"
 #include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/fnmatch_macros.h"
@@ -28,11 +29,13 @@
 #include "src/__support/File/dir.h"
 #include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/common.h"
+#include "src/__support/dynamic_buffer.h"
 #include "src/__support/error_or.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/math_extras.h"
 #include "src/fnmatch/fnmatch_matcher.h"
+#include "src/pwd/home_directory.h"
 #include "src/stdlib/qsort_util.h"
 #include "src/string/string_utils.h"
 
@@ -210,6 +213,8 @@ struct Walk {
   DirSource source;
   bool aborted = false;
   bool out_of_memory = false;
+  // GLOB_TILDE_CHECK was given and a tilde names nobody.
+  bool no_home = false;
 
   // Joins |prefix| and |name| into a freshly allocated path.
   char *join(string_view prefix, string_view name, bool mark_dir) {
@@ -242,6 +247,13 @@ struct Walk {
   // Expands |pattern| against |prefix|, which already names an existing
   // directory and ends in '/' unless it is empty.
   void expand(string_view prefix, string_view pattern, PathList &out);
+
+  // Expands |pattern| once for each way through its brace expressions.
+  void expand_braces(string_view pattern, PathList &out);
+
+  // Expands |pattern|, whose tilde stands for a home directory if the flags
+  // say so.
+  void expand_tilde(string_view pattern, PathList &out);
 };
 
 } // namespace
@@ -250,11 +262,10 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
   if (aborted || out_of_memory)
     return;
 
-  // The pattern ran out at a '/', which the prefix already carries, so the
-  // prefix is the whole match. GLOB_MARK has nothing to add: the slash it asks
-  // for is there.
+  // The pattern ran out at a '/', which the prefix already carries, or was a
+  // tilde alone, so the prefix is the whole match.
   if (pattern.empty()) {
-    char *result = duplicate(prefix);
+    char *result = join(prefix, string_view(), true);
     if (result == nullptr) {
       out_of_memory = true;
       return;
@@ -362,14 +373,22 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
     out_of_memory = true;
     return;
   }
-  const int fnmatch_flags =
-      FNM_PERIOD | FNM_PATHNAME | (noescape ? FNM_NOESCAPE : 0);
+  const int fnmatch_flags = FNM_PATHNAME |
+                            ((flags & GLOB_PERIOD) ? 0 : FNM_PERIOD) |
+                            (noescape ? FNM_NOESCAPE : 0);
 
   PathList matches;
   while (struct ::dirent *entry = source.readdir(dir)) {
     string_view name(&entry->d_name[0]);
     if (!fnmatch_internal::Matcher(pattern_text, name.data(), fnmatch_flags)
              .run())
+      continue;
+    // Only a directory is of use where more of the pattern follows or the
+    // caller asked for directories. Going by the entry's type avoids a stat,
+    // which SELinux can refuse on a file in a directory that may be read. The
+    // type is a hint, so an entry whose type is not known stays.
+    if ((!last || (flags & GLOB_ONLYDIR)) && entry->d_type != DT_UNKNOWN &&
+        entry->d_type != DT_DIR && entry->d_type != DT_LNK)
       continue;
     char *joined = join(prefix, name, last);
     if (joined == nullptr) {
@@ -421,6 +440,124 @@ void Walk::expand(string_view prefix, string_view pattern, PathList &out) {
   matches.clear();
 }
 
+// The position of the comma or closing brace that ends the alternative which
+// starts at |i|, past any brace expression inside it.
+static size_t alternative_end(string_view pattern, size_t i, bool noescape) {
+  size_t depth = 0;
+  for (; i < pattern.size(); ++i) {
+    const char c = pattern[i];
+    if (c == '\\' && !noescape)
+      ++i;
+    else if (c == '{')
+      ++depth;
+    else if (depth == 0 && (c == ',' || c == '}'))
+      return i;
+    else if (c == '}')
+      --depth;
+  }
+  return string_view::npos;
+}
+
+void Walk::expand_braces(string_view pattern, PathList &out) {
+  const bool noescape = (flags & GLOB_NOESCAPE) != 0;
+  size_t open = 0;
+  size_t close = string_view::npos;
+  for (; open < pattern.size(); ++open) {
+    if (pattern[open] == '\\' && !noescape) {
+      ++open;
+      continue;
+    }
+    if (pattern[open] != '{')
+      continue;
+    // As in csh, "{}" stands for itself.
+    if (open + 1 < pattern.size() && pattern[open + 1] == '}') {
+      ++open;
+      continue;
+    }
+    close = alternative_end(pattern, open + 1, noescape);
+    while (close != string_view::npos && pattern[close] == ',')
+      close = alternative_end(pattern, close + 1, noescape);
+    break;
+  }
+  if (close == string_view::npos) {
+    expand_tilde(pattern, out);
+    return;
+  }
+
+  const string_view before = pattern.substr(0, open);
+  const string_view after = pattern.substr(close + 1);
+  for (size_t start = open + 1; start <= close;) {
+    const size_t end = alternative_end(pattern, start, noescape);
+    char *head = join(before, pattern.substr(start, end - start), false);
+    char *whole = head == nullptr ? nullptr : join(head, after, false);
+    ::free(head);
+    if (whole == nullptr) {
+      out_of_memory = true;
+      return;
+    }
+    expand_braces(string_view(whole), out);
+    ::free(whole);
+    if (aborted || out_of_memory)
+      return;
+    start = end + 1;
+  }
+}
+
+void Walk::expand_tilde(string_view pattern, PathList &out) {
+  if ((flags & (GLOB_TILDE | GLOB_TILDE_CHECK)) == 0 || pattern.empty() ||
+      pattern[0] != '~') {
+    expand(string_view(), pattern, out);
+    return;
+  }
+
+  const size_t slash = pattern.find_first_of('/');
+  const bool alone = slash == string_view::npos;
+  char *user =
+      duplicate(alone ? pattern.substr(1) : pattern.substr(1, slash - 1));
+  if (user == nullptr) {
+    out_of_memory = true;
+    return;
+  }
+  ScopedDynamicBuffer buffer;
+  ErrorOr<const char *> home = pwd::home_directory(user, buffer);
+  ::free(user);
+  if (!home) {
+    out_of_memory = true;
+    return;
+  }
+  if (home.value() == nullptr) {
+    if (flags & GLOB_TILDE_CHECK)
+      no_home = true;
+    else
+      expand(string_view(), pattern, out);
+    return;
+  }
+
+  // What the directory's name holds is literal, so it goes in as the prefix.
+  const string_view directory(home.value());
+  const bool add_slash = !alone && !directory.ends_with('/');
+  char *prefix = join(directory, add_slash ? "/" : "", false);
+  if (prefix == nullptr) {
+    out_of_memory = true;
+    return;
+  }
+  expand(string_view(prefix), alone ? string_view() : pattern.substr(slash + 1),
+         out);
+  ::free(prefix);
+}
+
+// Whether the pattern has a character that can match more than itself.
+static bool has_magic(string_view pattern, bool noescape) {
+  for (size_t i = 0; i < pattern.size(); ++i) {
+    const char c = pattern[i];
+    if (c == '*' || c == '?' || c == '[')
+      return true;
+    if (c == '\\' && !noescape)
+      ++i;
+  }
+  return false;
+}
+
 namespace internal {
 
 int glob_impl(const char *__restrict pattern, int flags,
@@ -453,7 +590,10 @@ int glob_impl(const char *__restrict pattern, int flags,
                    pglob->gl_readdir != nullptr &&
                    pglob->gl_closedir != nullptr && pglob->gl_stat != nullptr;
   Walk walk{flags, errfunc, DirSource{alt ? pglob : nullptr}};
-  walk.expand(string_view(), string_view(pattern), found);
+  if (flags & GLOB_BRACE)
+    walk.expand_braces(string_view(pattern), found);
+  else
+    walk.expand_tilde(string_view(pattern), found);
 
   if (walk.out_of_memory) {
     found.clear();
@@ -464,8 +604,12 @@ int glob_impl(const char *__restrict pattern, int flags,
     return GLOB_ABORTED;
   }
 
-  // With GLOB_NOCHECK a pattern which matched nothing stands for itself.
-  if (found.size() == 0 && (flags & GLOB_NOCHECK)) {
+  // With GLOB_NOCHECK a pattern which matched nothing stands for itself, and
+  // with GLOB_NOMAGIC one that could only have matched itself does.
+  const bool magic =
+      has_magic(string_view(pattern), (flags & GLOB_NOESCAPE) != 0);
+  if (found.size() == 0 && !walk.no_home &&
+      ((flags & GLOB_NOCHECK) || ((flags & GLOB_NOMAGIC) && !magic))) {
     char *literal = duplicate(string_view(pattern));
     if (literal == nullptr || !found.append(literal)) {
       ::free(literal);
@@ -510,6 +654,7 @@ int glob_impl(const char *__restrict pattern, int flags,
 
   pglob->gl_pathv = paths;
   pglob->gl_pathc = previous + added;
+  pglob->gl_flags = (flags & ~GLOB_MAGCHAR) | (magic ? GLOB_MAGCHAR : 0);
   return 0;
 }
 
