@@ -25,6 +25,7 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.wait4
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
@@ -38,6 +39,7 @@ add_entrypoint_object(
     libc.hdr.types.pid_t
     libc.hdr.types.struct_rusage
     libc.src.__support.OSUtil.linux.syscall_wrappers.wait4
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 

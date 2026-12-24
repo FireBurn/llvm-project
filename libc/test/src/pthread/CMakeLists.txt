@@ -197,10 +197,13 @@ add_libc_test(
     libc.src.semaphore.sem_init
     libc.src.semaphore.sem_timedwait
     libc.src.semaphore.sem_wait
+    libc.src.sys.epoll.epoll_create1
+    libc.src.sys.epoll.epoll_wait
     libc.src.time.clock_nanosleep
     libc.src.unistd.close
     libc.src.unistd.pipe
     libc.src.unistd.read
+    libc.src.unistd.usleep
     libc.src.unistd.write
 )
 

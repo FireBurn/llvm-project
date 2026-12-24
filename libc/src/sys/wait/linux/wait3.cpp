@@ -17,12 +17,14 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(pid_t, wait3,
                    (int *wait_status, int options, struct rusage *usage)) {
-  auto result = linux_syscalls::wait4(-1, wait_status, options, usage);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::wait4(-1, wait_status, options, usage); });
   if (!result.has_value()) {
     libc_errno = result.error();
     return -1;
