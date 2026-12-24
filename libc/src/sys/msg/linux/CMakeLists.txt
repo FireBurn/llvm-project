@@ -37,6 +37,7 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.msgsnd
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
@@ -52,5 +53,6 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.msgrcv
     libc.src.__support.common
     libc.src.__support.macros.config
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
