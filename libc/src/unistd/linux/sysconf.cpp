@@ -44,7 +44,7 @@ long get_arg_max() {
   struct rlimit limits;
   ErrorOr<int> ret = linux_syscalls::getrlimit(RLIMIT_STACK, &limits);
   if (!ret) {
-    libc_errno = -ret.error();
+    libc_errno = ret.error();
     return -1;
   }
   if (limits.rlim_cur == ~0ULL)
@@ -58,7 +58,7 @@ long get_open_max() {
   struct rlimit limits;
   ErrorOr<int> ret = linux_syscalls::getrlimit(RLIMIT_NOFILE, &limits);
   if (!ret) {
-    libc_errno = -ret.error();
+    libc_errno = ret.error();
     return -1;
   }
   if (limits.rlim_cur == ~0ULL)
@@ -88,7 +88,7 @@ long get_phys_pages() {
   struct ::sysinfo info;
   ErrorOr<int> ret = linux_syscalls::sysinfo(&info);
   if (!ret) {
-    libc_errno = -ret.error();
+    libc_errno = ret.error();
     return -1;
   }
   cpp::optional<unsigned long> page_size = auxv::get(AT_PAGESZ);
