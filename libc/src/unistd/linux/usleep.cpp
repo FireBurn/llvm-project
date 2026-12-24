@@ -17,6 +17,7 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -24,7 +25,8 @@ LLVM_LIBC_FUNCTION(int, usleep, (useconds_t usec)) {
   static_assert(sizeof(useconds_t) >= 4, "Avoids overflow in ns computation");
   constexpr useconds_t US_IN_S = 1'000'000;
   struct timespec ts = {usec / US_IN_S, (usec % US_IN_S) * 1000};
-  auto result = linux_syscalls::nanosleep(&ts, nullptr);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::nanosleep(&ts, nullptr); });
   if (!result) {
     libc_errno = result.error();
     return -1;
