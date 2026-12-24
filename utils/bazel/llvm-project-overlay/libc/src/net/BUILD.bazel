@@ -16,21 +16,33 @@ package(
 licenses(["notice"])
 
 libc_support_library(
+    name = "if_linux_interface_socket",
+    hdrs = ["if/linux/interface_socket.h"],
+    deps = [
+        "//libc/hdr:sys_socket_macros",
+        "//libc/src/__support:error_or",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:socket",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support/macros/properties:os",
+    ],
+)
+
+libc_support_library(
     name = "if_linux_if_nametoindex_impl",
     srcs = ["if/linux/if_nametoindex_impl.cpp"],
     hdrs = ["if/linux/if_nametoindex_impl.h"],
     deps = [
+        ":if_linux_interface_socket",
         "//libc/hdr:errno_macros",
         "//libc/hdr:net_if_macros",
         "//libc/hdr:sys_ioctl_macros",
-        "//libc/hdr:sys_socket_macros",
         "//libc/hdr/types:struct_ifreq",
         "//libc/src/__support:common",
         "//libc/src/__support:error_or",
         "//libc/src/__support/CPP:string_view",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:close",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:ioctl",
-        "//libc/src/__support/OSUtil/linux/syscall_wrappers:socket",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:null_check",
         "//libc/src/string/memory_utils:memory_utils",
@@ -65,17 +77,16 @@ libc_support_library(
     srcs = ["if/linux/if_indextoname_impl.cpp"],
     hdrs = ["if/linux/if_indextoname_impl.h"],
     deps = [
+        ":if_linux_interface_socket",
         "//libc/hdr:errno_macros",
         "//libc/hdr:net_if_macros",
         "//libc/hdr:sys_ioctl_macros",
-        "//libc/hdr:sys_socket_macros",
         "//libc/hdr/types:struct_ifreq",
         "//libc/src/__support:common",
         "//libc/src/__support:error_or",
         "//libc/src/__support/CPP:string_view",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:close",
         "//libc/src/__support/OSUtil/linux/syscall_wrappers:ioctl",
-        "//libc/src/__support/OSUtil/linux/syscall_wrappers:socket",
         "//libc/src/__support/macros:config",
         "//libc/src/__support/macros:null_check",
         "//libc/src/string:utils",
