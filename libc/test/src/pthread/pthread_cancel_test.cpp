@@ -42,6 +42,7 @@
 #include "src/semaphore/sem_init.h"
 #include "src/semaphore/sem_timedwait.h"
 #include "src/semaphore/sem_wait.h"
+#include "src/time/clock_nanosleep.h"
 #include "src/unistd/close.h"
 #include "src/unistd/pipe.h"
 #include "src/unistd/read.h"
@@ -188,6 +189,13 @@ static void *blocked_in_sem_wait(void *) {
 
 static void *blocked_in_sem_timedwait(void *) {
   LIBC_NAMESPACE::sem_timedwait(&semaphore, &FAR_AWAY);
+  return nullptr;
+}
+
+static void *blocked_in_clock_nanosleep(void *) {
+  reached_loop.store(1);
+  LIBC_NAMESPACE::clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &FAR_AWAY,
+                                  nullptr);
   return nullptr;
 }
 
@@ -396,6 +404,15 @@ TEST(LlvmLibcPthreadCancelTest, CancelsASemaphoreWait) {
     }
   }
   EXPECT_EQ(LIBC_NAMESPACE::sem_destroy(&semaphore), 0);
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsAClockNanosleep) {
+  reset();
+  pthread_t thread;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr,
+                                           blocked_in_clock_nanosleep, nullptr),
+            0);
+  EXPECT_EQ(cancel_after_it_starts(thread, reached_loop), PTHREAD_CANCELED);
 }
 
 // The request comes at every point from before the thread starts to when it is
