@@ -19,6 +19,7 @@
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -27,7 +28,8 @@ LLVM_LIBC_FUNCTION(int, thrd_sleep,
                     struct timespec *remaining)) {
   LIBC_CRASH_ON_NULLPTR(duration);
 
-  auto result = linux_syscalls::nanosleep(duration, remaining);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::nanosleep(duration, remaining); });
   if (!result) {
     if (result.error() == EINTR)
       return -1;
