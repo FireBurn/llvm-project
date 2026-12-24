@@ -20,6 +20,7 @@ libc_function(
     srcs = ["glob.cpp"],
     hdrs = ["glob.h"],
     deps = [
+        "//libc/hdr:dirent_macros",
         "//libc/hdr:fcntl_macros",
         "//libc/hdr/func:free",
         "//libc/hdr/func:malloc",
@@ -31,6 +32,7 @@ libc_function(
         "//libc/hdr:limits_macros",
         "//libc/hdr:sys_stat_macros",
         "//libc/hdr/types:struct_dirent",
+        "//libc/src/__support:dynamic_buffer",
         "//libc/src/__support:error_or",
         "//libc/src/__support:math_extras",
         "//libc/src/__support/CPP:string_view",
@@ -46,6 +48,7 @@ libc_function(
         "//libc/src/errno:errno",
         "//libc/src/fnmatch:fnmatch",
         "//libc/src/fnmatch:fnmatch_matcher",
+        "//libc/src/pwd:home_directory",
         "//libc/src/stdlib:qsort_util",
         "//libc/src/string:utils",
         "//libc/src/sys/stat:stat",
