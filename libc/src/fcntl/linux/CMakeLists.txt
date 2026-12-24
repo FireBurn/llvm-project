@@ -8,6 +8,7 @@ add_entrypoint_object(
     libc.hdr.fcntl_macros
     libc.src.__support.OSUtil.linux.syscall_wrappers.open
     libc.src.__support.OSUtil.osutil
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
@@ -33,6 +34,7 @@ add_entrypoint_object(
     libc.hdr.fcntl_macros
     libc.src.__support.OSUtil.linux.syscall_wrappers.fcntl
     libc.src.__support.OSUtil.osutil
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
