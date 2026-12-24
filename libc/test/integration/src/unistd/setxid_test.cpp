@@ -18,8 +18,12 @@
 #include "src/pthread/pthread_create.h"
 #include "src/pthread/pthread_exit.h"
 #include "src/pthread/pthread_join.h"
+#include "src/signal/pthread_kill.h"
 #include "src/signal/pthread_sigmask.h"
+#include "src/signal/sigdelset.h"
 #include "src/signal/sigfillset.h"
+#include "src/signal/signal.h"
+#include "src/signal/sigsuspend.h"
 #include "src/sys/wait/waitpid.h"
 #include "src/time/nanosleep.h"
 #include "src/unistd/_exit.h"
@@ -56,6 +60,39 @@ static void *worker(void *arg) {
   // The credentials of this thread, which the kernel keeps per thread.
   return reinterpret_cast<void *>(
       LIBC_NAMESPACE::syscall_impl<long>(SYS_getuid));
+}
+
+static void ignore(int) {}
+
+// Every signal but one stays blocked for as long as this waits, and the one
+// used here must not be among them.
+static void *wait_with_signals_blocked(void *) {
+  sigset_t all;
+  LIBC_NAMESPACE::sigfillset(&all);
+  LIBC_NAMESPACE::pthread_sigmask(SIG_BLOCK, &all, nullptr);
+  LIBC_NAMESPACE::sigdelset(&all, SIGUSR1);
+  started.fetch_add(1);
+  LIBC_NAMESPACE::sigsuspend(&all);
+  return nullptr;
+}
+
+static void change_during_sigsuspend() {
+  LIBC_NAMESPACE::signal(SIGUSR1, ignore);
+  pthread_t thread;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr,
+                                           wait_with_signals_blocked, nullptr),
+            0);
+  while (started.load() == 0)
+    ;
+  // Long enough for the thread to be in the call.
+  timespec moment = {0, 50'000'000};
+  LIBC_NAMESPACE::nanosleep(&moment, nullptr);
+  ASSERT_EQ(
+      LIBC_NAMESPACE::setreuid(static_cast<uid_t>(-1), static_cast<uid_t>(-1)),
+      0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_kill(thread, SIGUSR1), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, nullptr), 0);
+  started.store(0);
 }
 
 static void *change_after_the_first_thread_exits(void *) {
@@ -108,6 +145,7 @@ static void change_after_fork_with_the_lock_held() {
 TEST_MAIN() {
   change_after_fork_with_the_lock_held();
   change_without_the_first_thread();
+  change_during_sigsuspend();
 
   pthread_t threads[THREADS];
   for (int i = 0; i < THREADS; ++i)

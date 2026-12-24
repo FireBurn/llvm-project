@@ -243,6 +243,8 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.types.sigset_t
     libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.linux.setxid_signal
     libc.src.errno.errno
 )
 
@@ -266,6 +268,8 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.types.sigset_t
     libc.src.__support.OSUtil.linux.sigmask
+    libc.src.__support.threads.cancel
+    libc.src.__support.threads.linux.setxid_signal
     libc.src.errno.errno
 )
 

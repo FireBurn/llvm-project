@@ -96,10 +96,12 @@ static void handler(int, siginfo_t *, void *) {
     if (w->tid == self)
       return;
 
+  // Counted before it is listed: setxid reads the count once every thread is
+  // in the list.
+  request.registered.fetch_add(1);
   Waiter me{self, request.waiters.load()};
   while (!request.waiters.compare_exchange_strong(me.next, &me))
     ;
-  request.registered.fetch_add(1);
   request.registered.notify_one();
 
   wait_while(request.phase, COLLECT);

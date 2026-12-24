@@ -69,8 +69,12 @@ add_integration_test(
     libc.src.pthread.pthread_create
     libc.src.pthread.pthread_exit
     libc.src.pthread.pthread_join
+    libc.src.signal.pthread_kill
     libc.src.signal.pthread_sigmask
+    libc.src.signal.sigdelset
     libc.src.signal.sigfillset
+    libc.src.signal.signal
+    libc.src.signal.sigsuspend
     libc.src.sys.wait.waitpid
     libc.src.time.nanosleep
     libc.src.unistd._exit

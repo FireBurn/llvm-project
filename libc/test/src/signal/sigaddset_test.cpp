@@ -26,4 +26,11 @@ TEST(LlvmLibcSignalTest, SigaddsetInvalid) {
   EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, NSIG), Fails(EINVAL));
   EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, 0), Fails(EINVAL));
   EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, NSIG - 1), Succeeds());
+
+#ifdef __linux__
+  // The library uses the ones below SIGRTMIN.
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN - 1), Fails(EINVAL));
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN - 2), Fails(EINVAL));
+  EXPECT_THAT(LIBC_NAMESPACE::sigaddset(&sigset, SIGRTMIN), Succeeds());
+#endif
 }
