@@ -62,6 +62,19 @@ libc_test(
 )
 
 libc_test(
+    name = "self_relocate_test",
+    srcs = ["self_relocate_test.cpp"],
+    deps = [
+        "//libc/hdr:elf_macros",
+        "//libc/hdr:link_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support:elf_relocation",
+        "//libc/src/__support:elf_self_relocate",
+    ],
+)
+
+libc_test(
     name = "tls_layout_test",
     srcs = ["tls_layout_test.cpp"],
     deps = [

@@ -39,6 +39,8 @@ namespace elf {
                                                  ElfW(Addr) load_bias) {
   const ElfW(Rela) *rela = nullptr;
   size_t rela_size = 0;
+  const ElfW(Addr) *relr = nullptr;
+  size_t relr_size = 0;
 
   for (const ElfW(Dyn) *entry = dynamic; entry->d_tag != DT_NULL; ++entry) {
     switch (entry->d_tag) {
@@ -49,8 +51,36 @@ namespace elf {
     case DT_RELASZ:
       rela_size = entry->d_un.d_val;
       break;
+    case DT_RELR:
+      relr =
+          reinterpret_cast<const ElfW(Addr) *>(entry->d_un.d_ptr + load_bias);
+      break;
+    case DT_RELRSZ:
+      relr_size = entry->d_un.d_val;
+      break;
     default:
       break;
+    }
+  }
+
+  // The packed form, which a linker told to pack relative relocations writes
+  // instead. An even entry is the address of a word to relocate, and an odd one
+  // a bitmap of which of the words after that are to be relocated as well.
+  // Written out for the same reason as the loop below.
+  if (relr != nullptr) {
+    const size_t bits = 8 * sizeof(ElfW(Addr)) - 1;
+    ElfW(Addr) *where = nullptr;
+    for (size_t i = 0; i < relr_size / sizeof(ElfW(Addr)); ++i) {
+      ElfW(Addr) entry = relr[i];
+      if ((entry & 1) == 0) {
+        where = reinterpret_cast<ElfW(Addr) *>(load_bias + entry);
+        *where++ += load_bias;
+        continue;
+      }
+      for (size_t bit = 0; (entry >>= 1) != 0; ++bit)
+        if ((entry & 1) != 0)
+          where[bit] += load_bias;
+      where += bits;
     }
   }
 

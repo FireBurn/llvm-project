@@ -528,6 +528,20 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "elf_self_relocate",
+    hdrs = ["elf/self_relocate.h"],
+    deps = [
+        ":elf_relocation",
+        "//libc/hdr:elf_macros",
+        "//libc/hdr:elf_proxy",
+        "//libc/hdr:link_macros",
+        "//libc/hdr/types:size_t",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_support_library(
     name = "elf_module",
     hdrs = ["elf/module.h"],
     deps = [
