@@ -24,6 +24,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/socket.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/macros/properties/os.h"
 #include "src/string/memory_utils/inline_memcpy.h"
 #include "src/string/string_utils.h"
 
@@ -34,8 +35,14 @@ namespace internal {
 ErrorOr<char *> if_indextoname_impl(unsigned int ifindex, char *ifname) {
   LIBC_CRASH_ON_NULLPTR(ifname);
 
+  // Android's SELinux policy allows these ioctls on internet sockets only.
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  const int domain = AF_INET;
+#else
+  const int domain = AF_UNIX;
+#endif
   ErrorOr<int> fd =
-      linux_syscalls::socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+      linux_syscalls::socket(domain, SOCK_DGRAM | SOCK_CLOEXEC, 0);
   if (!fd.has_value())
     return Error(fd.error());
 

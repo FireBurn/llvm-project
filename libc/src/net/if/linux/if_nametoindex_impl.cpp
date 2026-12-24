@@ -24,6 +24,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/socket.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/macros/properties/os.h"
 #include "src/string/memory_utils/inline_memcpy.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -37,8 +38,14 @@ ErrorOr<unsigned int> if_nametoindex_impl(const char *ifname) {
   if (name.empty() || name.size() >= IF_NAMESIZE)
     return Error(ENODEV);
 
+  // Android's SELinux policy allows these ioctls on internet sockets only.
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  const int domain = AF_INET;
+#else
+  const int domain = AF_UNIX;
+#endif
   ErrorOr<int> fd =
-      linux_syscalls::socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+      linux_syscalls::socket(domain, SOCK_DGRAM | SOCK_CLOEXEC, 0);
   if (!fd.has_value())
     return Error(fd.error());
 
