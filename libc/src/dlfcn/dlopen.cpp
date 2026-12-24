@@ -153,12 +153,15 @@ static bool visit_candidates_in(const Namespace &ns, const char *name,
     return true;
   if (elf::visit_path_list(ns.default_library_path, name, nullptr, allowed))
     return true;
-  if (is_default)
+  if (is_default) {
+    size_t index = 0;
     for (const char *dir : elf::DEFAULT_SEARCH_PATHS) {
       char path[elf::MAX_SEARCH_PATH];
-      if (elf::join_path(dir, name, path, sizeof(path)) && allowed(path))
+      if (elf::default_path_applies(index++, name) &&
+          elf::join_path(dir, name, path, sizeof(path)) && allowed(path))
         return true;
     }
+  }
   return false;
 }
 

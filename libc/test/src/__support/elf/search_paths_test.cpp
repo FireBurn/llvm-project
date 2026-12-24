@@ -16,12 +16,14 @@
 #include "src/__support/elf/search.h"
 #include "src/fcntl/open.h"
 #include "src/unistd/close.h"
+#include "src/unistd/symlink.h"
 #include "src/unistd/unlink.h"
 #include "src/unistd/write.h"
 #include "test/UnitTest/Test.h"
 
 #include <link.h>
 
+using LIBC_NAMESPACE::elf::is_dangling_link;
 using LIBC_NAMESPACE::elf::is_glibc_interpreter;
 using LIBC_NAMESPACE::elf::library_path_from;
 using LIBC_NAMESPACE::elf::Module;
@@ -209,4 +211,25 @@ TEST(LlvmLibcElfSearchPathsTest, OtherLibrariesAreNotGlibcInterpreters) {
   ASSERT_FALSE(is_glibc_interpreter("ld-linux-x86-64.so.22"));
   ASSERT_FALSE(is_glibc_interpreter("xld-linux-x86-64.so.2"));
   ASSERT_FALSE(is_glibc_interpreter(""));
+}
+
+TEST(LlvmLibcElfSearchPathsTest, OnlyALinkToNothingIsDangling) {
+  auto file = libc_make_test_file_path("dangling_link.file");
+  auto link = libc_make_test_file_path("dangling_link.link");
+  LIBC_NAMESPACE::unlink(file);
+  LIBC_NAMESPACE::unlink(link);
+  // Nothing there at all.
+  ASSERT_FALSE(is_dangling_link(link));
+
+  ASSERT_EQ(LIBC_NAMESPACE::symlink("dangling_link.file", link), 0);
+  ASSERT_TRUE(is_dangling_link(link));
+
+  int fd = LIBC_NAMESPACE::open(file, O_CREAT | O_WRONLY, S_IRWXU);
+  ASSERT_GT(fd, 0);
+  ASSERT_EQ(LIBC_NAMESPACE::close(fd), 0);
+  ASSERT_FALSE(is_dangling_link(link));
+  ASSERT_FALSE(is_dangling_link(file));
+
+  ASSERT_EQ(LIBC_NAMESPACE::unlink(link), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::unlink(file), 0);
 }

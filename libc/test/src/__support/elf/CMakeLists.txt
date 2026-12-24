@@ -208,6 +208,7 @@ add_libc_test(
     libc.src.__support.elf.search
     libc.src.fcntl.open
     libc.src.unistd.close
+    libc.src.unistd.symlink
     libc.src.unistd.unlink
     libc.src.unistd.write
 )

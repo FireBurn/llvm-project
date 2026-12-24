@@ -15,11 +15,15 @@
 #define LLVM_LIBC_SRC___SUPPORT_ELF_SEARCH_H
 
 #include "hdr/elf_macros.h"
+#include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/link_macros.h"
+#include "hdr/sys_stat_macros.h"
 #include "hdr/types/size_t.h"
 #include "hdr/types/ssize_t.h"
+#include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/optional.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/read.h"
@@ -29,6 +33,7 @@
 #include "src/__support/elf/map_segments.h"
 #include "src/__support/elf/module.h"
 #include "src/__support/elf/run_path.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/architectures.h"
@@ -45,6 +50,7 @@ namespace elf {
 constexpr const char *DEFAULT_SEARCH_PATHS[] = {
     "/system/lib64", "/system_ext/lib64", "/vendor/lib64", "/odm/lib64",
     "/system/lib64/bootstrap"};
+constexpr size_t BOOTSTRAP_SEARCH_PATH = 4;
 #else
 constexpr const char *DEFAULT_SEARCH_PATHS[] = {"/lib", "/usr/lib"};
 #endif
@@ -92,6 +98,34 @@ LIBC_INLINE bool join_path(const char *dir, const char *name, char *out,
   }
   out[n] = '\0';
   return true;
+}
+
+// Whether `path` is a link to something that is not there. A target that may
+// not be looked at counts as there.
+LIBC_INLINE bool is_dangling_link(const char *path) {
+  struct stat status;
+  if (!internal::stat_at(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, &status) ||
+      (status.st_mode & S_IFMT) != S_IFLNK)
+    return false;
+  ErrorOr<void> target = internal::stat_at(AT_FDCWD, path, 0, &status);
+  return !target && target.error() == ENOENT;
+}
+
+// Whether `name` is to be looked for in the default directory at `index`.
+// Only the bootstrap directory is ever left out. Its copies are for programs
+// that start before the runtime APEX is mounted, while the link in the first
+// directory leads nowhere, and nothing else is allowed to look at them.
+LIBC_INLINE bool default_path_applies([[maybe_unused]] size_t index,
+                                      [[maybe_unused]] const char *name) {
+#if defined(__ANDROID__)
+  if (index != BOOTSTRAP_SEARCH_PATH)
+    return true;
+  char path[MAX_SEARCH_PATH];
+  return join_path(DEFAULT_SEARCH_PATHS[0], name, path, sizeof(path)) &&
+         is_dangling_link(path);
+#else
+  return true;
+#endif
 }
 
 // Turns the text of a path file into a colon separated list. Directories are
@@ -366,9 +400,11 @@ LIBC_INLINE bool visit_candidates(const char *name, const Requester *requester,
   if (system_paths != nullptr &&
       visit_path_list(system_paths->list(), name, nullptr, visit))
     return true;
+  size_t index = 0;
   for (const char *dir : DEFAULT_SEARCH_PATHS) {
     char path[MAX_SEARCH_PATH];
-    if (join_path(dir, name, path, sizeof(path)) && visit(path))
+    if (default_path_applies(index++, name) &&
+        join_path(dir, name, path, sizeof(path)) && visit(path))
       return true;
   }
   return false;
