@@ -11,6 +11,7 @@
 ///
 //===----------------------------------------------------------------------===//
 
+#include "hdr/dirent_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/glob_macros.h"
 #include "hdr/sys_stat_macros.h"
@@ -23,6 +24,8 @@
 #include "src/glob/glob.h"
 #include "src/glob/globfree.h"
 #include "src/stdio/remove.h"
+#include "src/stdlib/setenv.h"
+#include "src/stdlib/unsetenv.h"
 #include "src/sys/stat/mkdir.h"
 #include "src/unistd/close.h"
 #include "src/unistd/rmdir.h"
@@ -112,7 +115,39 @@ int fake_stat(const char *path, struct stat *buf) {
   return 0;
 }
 
+// The same directory, with the type of each entry given.
+struct dirent *fake_readdir_with_types(void *dir) {
+  struct dirent *entry = fake_readdir(dir);
+  if (entry != nullptr)
+    entry->d_type = string_view(entry->d_name) == "sub" ? DT_DIR : DT_REG;
+  return entry;
+}
+
+bool file_was_examined = false;
+
+int fake_stat_noting_files(const char *path, struct stat *buf) {
+  if (string_view(path) == "fake/a" || string_view(path) == "fake/b")
+    file_was_examined = true;
+  return fake_stat(path, buf);
+}
+
 } // anonymous namespace
+
+TEST_F(LlvmLibcGlobTest, FilesPassedByAreNotExamined) {
+  glob_t g = {};
+  g.gl_opendir = fake_opendir;
+  g.gl_readdir = fake_readdir_with_types;
+  g.gl_closedir = fake_closedir;
+  g.gl_lstat = fake_stat_noting_files;
+  g.gl_stat = fake_stat_noting_files;
+
+  file_was_examined = false;
+  ASSERT_EQ(LIBC_NAMESPACE::glob("fake/*/c", GLOB_ALTDIRFUNC, nullptr, &g), 0);
+  ASSERT_EQ(g.gl_pathc, size_t(1));
+  EXPECT_TRUE(string_view(g.gl_pathv[0]) == "fake/sub/c");
+  EXPECT_FALSE(file_was_examined);
+  LIBC_NAMESPACE::globfree(&g);
+}
 
 TEST_F(LlvmLibcGlobTest, AlternativeDirectoryFunctionsAreUsedWhenAsked) {
   glob_t g = {};
@@ -385,4 +420,99 @@ TEST_F(LlvmLibcGlobTest, GlobfreeToleratesAnEmptyResult) {
   g.gl_offs = 0;
   LIBC_NAMESPACE::globfree(&g);
   LIBC_NAMESPACE::globfree(nullptr);
+}
+
+TEST_F(LlvmLibcGlobTest, BracesGiveEachAlternativeInOrder) {
+  build_tree();
+  glob_t g;
+  ASSERT_EQ(LIBC_NAMESPACE::glob("glob.testdir/{sub/{e,d}.*,b.txt,none,a*}",
+                                 GLOB_BRACE, nullptr, &g),
+            0);
+  ASSERT_EQ(g.gl_pathc, size_t(4));
+  EXPECT_STREQ(g.gl_pathv[0], "glob.testdir/sub/e.log");
+  EXPECT_STREQ(g.gl_pathv[1], "glob.testdir/sub/d.txt");
+  EXPECT_STREQ(g.gl_pathv[2], "glob.testdir/b.txt");
+  EXPECT_STREQ(g.gl_pathv[3], "glob.testdir/a.txt");
+  LIBC_NAMESPACE::globfree(&g);
+
+  // Without the flag, and where there is no expression to expand, a brace is
+  // an ordinary character.
+  EXPECT_EQ(LIBC_NAMESPACE::glob("glob.testdir/{a,b}.txt", 0, nullptr, &g),
+            GLOB_NOMATCH);
+  EXPECT_EQ(
+      LIBC_NAMESPACE::glob("glob.testdir/{a.txt", GLOB_BRACE, nullptr, &g),
+      GLOB_NOMATCH);
+  EXPECT_EQ(LIBC_NAMESPACE::glob("glob.testdir/\\{a,b\\}.txt", GLOB_BRACE,
+                                 nullptr, &g),
+            GLOB_NOMATCH);
+
+  // The pattern is given back whole when none of its alternatives matched.
+  ASSERT_EQ(
+      LIBC_NAMESPACE::glob("{no,ne}", GLOB_BRACE | GLOB_NOCHECK, nullptr, &g),
+      0);
+  ASSERT_EQ(g.gl_pathc, size_t(1));
+  EXPECT_STREQ(g.gl_pathv[0], "{no,ne}");
+  LIBC_NAMESPACE::globfree(&g);
+  tear_down_tree();
+}
+
+TEST_F(LlvmLibcGlobTest, ATildeIsTheHomeDirectory) {
+  build_tree();
+  ASSERT_EQ(LIBC_NAMESPACE::setenv("HOME", "glob.testdir", 1), 0);
+  glob_t g;
+  ASSERT_EQ(LIBC_NAMESPACE::glob("~/*.txt", GLOB_TILDE, nullptr, &g), 0);
+  ASSERT_EQ(g.gl_pathc, size_t(2));
+  EXPECT_STREQ(g.gl_pathv[0], "glob.testdir/a.txt");
+  LIBC_NAMESPACE::globfree(&g);
+
+  ASSERT_EQ(LIBC_NAMESPACE::glob("~", GLOB_TILDE | GLOB_MARK, nullptr, &g), 0);
+  ASSERT_EQ(g.gl_pathc, size_t(1));
+  EXPECT_STREQ(g.gl_pathv[0], "glob.testdir/");
+  LIBC_NAMESPACE::globfree(&g);
+
+  EXPECT_EQ(LIBC_NAMESPACE::glob("~/a.txt", 0, nullptr, &g), GLOB_NOMATCH);
+  tear_down_tree();
+}
+
+TEST_F(LlvmLibcGlobTest, ATildeWithNoHomeIsLiteralUnlessChecked) {
+  ASSERT_EQ(LIBC_NAMESPACE::unsetenv("HOME"), 0);
+  glob_t g;
+  ASSERT_EQ(
+      LIBC_NAMESPACE::glob("~/none", GLOB_TILDE | GLOB_NOCHECK, nullptr, &g),
+      0);
+  EXPECT_STREQ(g.gl_pathv[0], "~/none");
+  LIBC_NAMESPACE::globfree(&g);
+  EXPECT_EQ(LIBC_NAMESPACE::glob("~/none", GLOB_TILDE_CHECK | GLOB_NOCHECK,
+                                 nullptr, &g),
+            GLOB_NOMATCH);
+}
+
+TEST_F(LlvmLibcGlobTest, NoMagicReturnsAPatternWithoutMetacharacters) {
+  glob_t g;
+  ASSERT_EQ(LIBC_NAMESPACE::glob("no.such", GLOB_NOMAGIC, nullptr, &g), 0);
+  ASSERT_EQ(g.gl_pathc, size_t(1));
+  EXPECT_STREQ(g.gl_pathv[0], "no.such");
+  EXPECT_EQ(g.gl_flags & GLOB_MAGCHAR, 0);
+  LIBC_NAMESPACE::globfree(&g);
+  EXPECT_EQ(LIBC_NAMESPACE::glob("no.such*", GLOB_NOMAGIC, nullptr, &g),
+            GLOB_NOMATCH);
+}
+
+TEST_F(LlvmLibcGlobTest, OnlyDirAndPeriodChooseWhatIsListed) {
+  build_tree();
+  glob_t g;
+  ASSERT_EQ(LIBC_NAMESPACE::glob("glob.testdir/*", GLOB_ONLYDIR, nullptr, &g),
+            0);
+  // A filesystem that does not say what an entry is may list more.
+  EXPECT_GE(g.gl_pathc, size_t(1));
+  EXPECT_STREQ(g.gl_pathv[g.gl_pathc - 1], "glob.testdir/sub");
+  EXPECT_NE(g.gl_flags & GLOB_MAGCHAR, 0);
+  LIBC_NAMESPACE::globfree(&g);
+
+  ASSERT_EQ(LIBC_NAMESPACE::glob("glob.testdir/*den", GLOB_PERIOD, nullptr, &g),
+            0);
+  ASSERT_EQ(g.gl_pathc, size_t(1));
+  EXPECT_STREQ(g.gl_pathv[0], "glob.testdir/.hidden");
+  LIBC_NAMESPACE::globfree(&g);
+  tear_down_tree();
 }
