@@ -41,10 +41,13 @@
 #include "src/semaphore/sem_init.h"
 #include "src/semaphore/sem_timedwait.h"
 #include "src/semaphore/sem_wait.h"
+#include "src/sys/epoll/epoll_create1.h"
+#include "src/sys/epoll/epoll_wait.h"
 #include "src/time/clock_nanosleep.h"
 #include "src/unistd/close.h"
 #include "src/unistd/pipe.h"
 #include "src/unistd/read.h"
+#include "src/unistd/usleep.h"
 #include "src/unistd/write.h"
 #include "test/UnitTest/Test.h"
 
@@ -196,6 +199,20 @@ static void *blocked_in_clock_nanosleep(void *) {
   reached_loop.store(1);
   LIBC_NAMESPACE::clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &FAR_AWAY,
                                   nullptr);
+  return nullptr;
+}
+
+static void *blocked_in_usleep(void *) {
+  reached_loop.store(1);
+  LIBC_NAMESPACE::usleep(0x7fffffff);
+  return nullptr;
+}
+
+static void *blocked_in_epoll_wait(void *) {
+  int epoll_fd = LIBC_NAMESPACE::epoll_create1(0);
+  struct epoll_event event;
+  reached_loop.store(1);
+  LIBC_NAMESPACE::epoll_wait(epoll_fd, &event, 1, -1);
   return nullptr;
 }
 
@@ -413,6 +430,17 @@ TEST(LlvmLibcPthreadCancelTest, CancelsAClockNanosleep) {
                                            blocked_in_clock_nanosleep, nullptr),
             0);
   EXPECT_EQ(cancel_after_it_starts(thread, reached_loop), PTHREAD_CANCELED);
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsCallsPosixDoesNotList) {
+  void *(*const calls[])(void *) = {blocked_in_usleep, blocked_in_epoll_wait};
+  for (auto call : calls) {
+    reset();
+    pthread_t thread;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, call, nullptr),
+              0);
+    EXPECT_EQ(cancel_after_it_starts(thread, reached_loop), PTHREAD_CANCELED);
+  }
 }
 
 // The request comes at every point from before the thread starts to when it is
