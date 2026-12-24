@@ -120,9 +120,13 @@ add_library(libc-test-dl-order-unnamed-b SHARED dl_order_b.cpp)
 target_compile_options(libc-test-dl-order-unnamed-b PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
 target_link_options(libc-test-dl-order-unnamed-b PRIVATE -nostdlib
-  -Wl,--unresolved-symbols=ignore-all)
-target_link_libraries(libc-test-dl-order-unnamed-b PRIVATE
-  libc-test-dl-order-unnamed-a)
+  -Wl,--unresolved-symbols=ignore-all
+  # Named as an option, since CMake would give its path, and that would be
+  # what B asks for.
+  -Wl,--no-as-needed
+  -L$<TARGET_FILE_DIR:libc-test-dl-order-unnamed-a>
+  -llibc-test-dl-order-unnamed-a)
+add_dependencies(libc-test-dl-order-unnamed-b libc-test-dl-order-unnamed-a)
 set_target_properties(
   libc-test-dl-order-unnamed-a libc-test-dl-order-unnamed-b PROPERTIES
   NO_SONAME TRUE

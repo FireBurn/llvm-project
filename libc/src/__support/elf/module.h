@@ -111,25 +111,17 @@ public:
     return strings + *offset;
   }
 
-  // Records that searching for `wanted` found the module, so that it goes by
-  // that name as well. The file name in its path is the same and lasts as long
-  // as the module does.
+  // Records that a search for `wanted` found the module, so that it goes by
+  // the file name in its path as well.
   LIBC_INLINE void found_as(const char *wanted) {
-    if (name_ == nullptr)
-      return;
-    const char *file = name_;
-    for (const char *p = name_; *p != '\0'; ++p)
-      if (*p == '/')
-        file = p + 1;
-    if (same_name(file, wanted))
-      searched_name_ = file;
+    searched_ = same_name(file_name(), wanted);
   }
 
   // Whether a DT_NEEDED entry of `wanted` means this module. One without a
   // SONAME, or reached through a link, is known by what it was searched for.
   LIBC_INLINE bool goes_by(const char *wanted) const {
     return same_name(soname(), wanted) || same_name(name_, wanted) ||
-           same_name(searched_name_, wanted);
+           (searched_ && same_name(file_name(), wanted));
   }
 
   LIBC_INLINE GnuSymbolTable symbols() const {
@@ -365,11 +357,20 @@ public:
   }
 
 private:
+  // The last component of the path.
+  LIBC_INLINE const char *file_name() const {
+    const char *file = name_;
+    for (const char *p = name_; p != nullptr && *p != '\0'; ++p)
+      if (*p == '/')
+        file = p + 1;
+    return file;
+  }
+
   const ElfW(Phdr) *phdrs_ = nullptr;
   ElfW(Half) phnum_ = 0;
+  bool searched_ = false;
   ElfW(Addr) load_bias_ = 0;
   const char *name_ = nullptr;
-  const char *searched_name_ = nullptr;
   const ElfW(Phdr) *tls_ = nullptr;
   DynamicTable dynamic_;
 };
