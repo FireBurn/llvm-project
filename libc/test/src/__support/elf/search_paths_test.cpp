@@ -13,15 +13,22 @@
 
 #include "hdr/fcntl_macros.h"
 #include "hdr/sys_stat_macros.h"
+#include "src/__support/CPP/scope.h"
 #include "src/__support/elf/search.h"
 #include "src/fcntl/open.h"
+#include "src/sys/stat/mkdir.h"
 #include "src/unistd/close.h"
+#include "src/unistd/rmdir.h"
+#include "src/unistd/symlink.h"
 #include "src/unistd/unlink.h"
 #include "src/unistd/write.h"
+#include "test/UnitTest/ErrnoCheckingTest.h"
+#include "test/UnitTest/ErrnoSetterMatcher.h"
 #include "test/UnitTest/Test.h"
 
 #include <link.h>
 
+using LIBC_NAMESPACE::elf::is_dangling_link;
 using LIBC_NAMESPACE::elf::is_glibc_interpreter;
 using LIBC_NAMESPACE::elf::library_path_from;
 using LIBC_NAMESPACE::elf::Module;
@@ -31,6 +38,8 @@ using LIBC_NAMESPACE::elf::PreloadIgnoreList;
 using LIBC_NAMESPACE::elf::rpath_of;
 using LIBC_NAMESPACE::elf::runpath_of;
 using LIBC_NAMESPACE::elf::SystemPaths;
+using LIBC_NAMESPACE::elf::visit_bootstrap_path;
+using namespace LIBC_NAMESPACE::testing::ErrnoSetterMatcher;
 
 static const char STRTAB[] = "\0/where/it/will/live\0/where/it/is/now";
 static constexpr ElfW(Word) LIVE = 1;
@@ -209,4 +218,58 @@ TEST(LlvmLibcElfSearchPathsTest, OtherLibrariesAreNotGlibcInterpreters) {
   ASSERT_FALSE(is_glibc_interpreter("ld-linux-x86-64.so.22"));
   ASSERT_FALSE(is_glibc_interpreter("xld-linux-x86-64.so.2"));
   ASSERT_FALSE(is_glibc_interpreter(""));
+}
+
+using LlvmLibcElfBootstrapPathTest = LIBC_NAMESPACE::testing::ErrnoCheckingTest;
+
+// The copy in the bootstrap directory is used only while the name in the
+// usual one is a link to something that is not there.
+TEST_F(LlvmLibcElfBootstrapPathTest, OnlyWhileTheUsualNameLeadsNowhere) {
+  auto usual = libc_make_test_file_path("bootstrap_usual");
+  auto early = libc_make_test_file_path("bootstrap_early");
+  auto link = libc_make_test_file_path("bootstrap_usual/libtest.so");
+  auto target = libc_make_test_file_path("bootstrap_usual/target.so");
+  auto copy = libc_make_test_file_path("bootstrap_early/libtest.so");
+  ASSERT_THAT(LIBC_NAMESPACE::mkdir(usual, S_IRWXU), Succeeds(0));
+  LIBC_NAMESPACE::cpp::scope_exit remove_usual(
+      [&] { LIBC_NAMESPACE::rmdir(usual); });
+
+  int offered = 0;
+  bool taken = true;
+  auto visit = [&](const char *path) {
+    EXPECT_STREQ(path, static_cast<const char *>(copy));
+    ++offered;
+    return taken;
+  };
+  auto search = [&] {
+    return visit_bootstrap_path(usual, early, "libtest.so", visit);
+  };
+
+  // The usual directory does not have the name at all.
+  EXPECT_FALSE(search());
+  EXPECT_EQ(offered, 0);
+
+  ASSERT_THAT(LIBC_NAMESPACE::symlink("target.so", link), Succeeds(0));
+  LIBC_NAMESPACE::cpp::scope_exit remove_link(
+      [&] { LIBC_NAMESPACE::unlink(link); });
+  EXPECT_TRUE(is_dangling_link(link));
+  EXPECT_TRUE(search());
+  EXPECT_EQ(offered, 1);
+  taken = false;
+  EXPECT_FALSE(search());
+  EXPECT_EQ(offered, 2);
+
+  int fd = LIBC_NAMESPACE::open(target, O_CREAT | O_WRONLY, S_IRWXU);
+  ASSERT_THAT(fd, returns(GE(0)).with_errno(EQ(0)));
+  LIBC_NAMESPACE::cpp::scope_exit remove_target(
+      [&] { LIBC_NAMESPACE::unlink(target); });
+  ASSERT_THAT(LIBC_NAMESPACE::close(fd), Succeeds(0));
+  taken = true;
+  EXPECT_FALSE(is_dangling_link(link));
+  EXPECT_FALSE(search());
+  // A name that is a file and not a link.
+  EXPECT_FALSE(is_dangling_link(target));
+  EXPECT_FALSE(
+      visit_bootstrap_path(usual, early, "target.so", visit));
+  EXPECT_EQ(offered, 2);
 }

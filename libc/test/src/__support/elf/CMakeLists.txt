@@ -204,11 +204,17 @@ add_libc_test(
   DEPENDS
     libc.hdr.fcntl_macros
     libc.hdr.sys_stat_macros
+    libc.src.__support.CPP.scope
     libc.src.__support.elf.search
     libc.src.fcntl.open
+    libc.src.sys.stat.mkdir
     libc.src.unistd.close
+    libc.src.unistd.rmdir
+    libc.src.unistd.symlink
     libc.src.unistd.unlink
     libc.src.unistd.write
+    libc.test.UnitTest.ErrnoCheckingTest
+    libc.test.UnitTest.ErrnoSetterMatcher
 )
 
 if(LIBC_ENABLE_SHARED)
