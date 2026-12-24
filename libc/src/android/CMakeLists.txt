@@ -1223,7 +1223,6 @@ add_entrypoint_object(
     libc.src.compat.init_main_thread
     libc.src.stdlib.atexit
     libc.src.stdlib.exit
-    libc.src.unistd.environ
     libc.startup.linux.do_start
 )
 

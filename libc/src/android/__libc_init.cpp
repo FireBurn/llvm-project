@@ -35,7 +35,6 @@
 #include "src/compat/init_main_thread.h"
 #include "src/stdlib/atexit.h"
 #include "src/stdlib/exit.h"
-#include "src/unistd/environ.h"
 #include "startup/linux/do_start.h"
 
 #include <sys/syscall.h>

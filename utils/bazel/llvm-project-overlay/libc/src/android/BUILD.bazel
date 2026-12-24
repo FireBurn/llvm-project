@@ -1485,6 +1485,5 @@ libc_function(
         "//libc/src/compat:__llvm_libc_init_main_thread",
         "//libc/src/stdlib:atexit",
         "//libc/src/stdlib:exit",
-        "//libc/src/unistd:environ",
     ],
 )
