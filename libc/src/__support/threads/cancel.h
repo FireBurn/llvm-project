@@ -50,6 +50,11 @@ LIBC_INLINE void cancel_point() {
     reach_cancel_point();
 }
 
+// True if the calling thread has been asked to stop and is willing to. For a
+// wait that has something to put back before it stops. The reference is weak
+// for the same reason.
+[[gnu::weak]] bool cancel_pending();
+
 // Says whether the calling thread is in a call that a request has to end. The
 // reference is weak for the same reason.
 [[gnu::weak]] void set_in_cancellable_call(bool inside);
