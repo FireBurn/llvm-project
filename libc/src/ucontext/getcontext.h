@@ -14,7 +14,8 @@
 
 namespace LIBC_NAMESPACE_DECL {
 
-int getcontext(ucontext_t *ucp) noexcept;
+// It returns again when the context is resumed.
+[[gnu::returns_twice]] int getcontext(ucontext_t *ucp) noexcept;
 
 } // namespace LIBC_NAMESPACE_DECL
 
