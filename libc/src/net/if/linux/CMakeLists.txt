@@ -1,3 +1,16 @@
+add_header_library(
+  interface_socket
+  HDRS
+    interface_socket.h
+  DEPENDS
+    libc.hdr.sys_socket_macros
+    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
+    libc.src.__support.error_or
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
+)
+
 add_object_library(
   if_indextoname_impl
   SRCS
@@ -5,15 +18,14 @@ add_object_library(
   HDRS
     if_indextoname_impl.h
   DEPENDS
+    .interface_socket
     libc.hdr.errno_macros
     libc.hdr.net_if_macros
     libc.hdr.sys_ioctl_macros
-    libc.hdr.sys_socket_macros
     libc.hdr.types.struct_ifreq
     libc.src.__support.CPP.string_view
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
     libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
-    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
     libc.src.__support.common
     libc.src.__support.error_or
     libc.src.__support.macros.null_check
@@ -28,15 +40,14 @@ add_object_library(
   HDRS
     if_nametoindex_impl.h
   DEPENDS
+    .interface_socket
     libc.hdr.errno_macros
     libc.hdr.net_if_macros
     libc.hdr.sys_ioctl_macros
-    libc.hdr.sys_socket_macros
     libc.hdr.types.struct_ifreq
     libc.src.__support.CPP.string_view
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
     libc.src.__support.OSUtil.linux.syscall_wrappers.ioctl
-    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
     libc.src.__support.common
     libc.src.__support.error_or
     libc.src.__support.macros.null_check
