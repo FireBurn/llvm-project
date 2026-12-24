@@ -221,6 +221,7 @@ find_and_load_in(const Namespace &ns, const char *name,
                                             library_path, system_paths, load);
   if (!ok)
     return cpp::nullopt;
+  found.module.found_as(name);
   loading.loaded(found.mapping);
   return found;
 }
@@ -239,9 +240,8 @@ static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
   for (size_t i = 0; i < set.count; ++i) {
     if (!namespace_sees_loaded(&ns, owner_of(set, i)))
       continue;
-    if (same_name(set.modules[i].name(), name) ||
-        same_file(set.modules[i].name(), name) ||
-        same_name(set.modules[i].soname(), name)) {
+    if (set.modules[i].goes_by(name) ||
+        same_file(set.modules[i].name(), name)) {
       found = i;
       return true;
     }
@@ -699,7 +699,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // Dependencies are initialised before what needs them. More new modules than
   // the order can hold at once, which nothing opens, are run backwards, which
   // puts each after those loaded on its behalf.
-  constexpr size_t MAX_ORDERED = 256;
+  constexpr size_t MAX_ORDERED = elf::MAX_PROCESS_MODULES;
   const size_t added = set.count - first;
   if (added <= MAX_ORDERED) {
     size_t order[MAX_ORDERED];

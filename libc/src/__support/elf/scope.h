@@ -28,15 +28,6 @@ namespace elf {
 
 namespace scope_internal {
 
-LIBC_INLINE bool named(const char *have, const char *want) {
-  if (have == nullptr)
-    return false;
-  for (; *have == *want; ++have, ++want)
-    if (*have == '\0')
-      return true;
-  return false;
-}
-
 // The module that `from` means by the library `needed`: one in its own
 // namespace, or one it shares, if there is such a module, and otherwise one in
 // a namespace it was linked to for that name. Returns set.count where there is
@@ -47,8 +38,7 @@ LIBC_INLINE size_t find_needed(const ModuleSet &set, size_t from,
       dl::canonical(static_cast<dl::Namespace *>(set.mappings[from].ns));
   for (int pass = 0; pass < 2; ++pass) {
     for (size_t i = 0; i < set.count; ++i) {
-      if (!named(set.modules[i].soname(), needed) &&
-          !named(set.modules[i].name(), needed))
+      if (!set.modules[i].goes_by(needed))
         continue;
       const dl::Namespace *owner =
           dl::canonical(static_cast<dl::Namespace *>(set.mappings[i].ns));

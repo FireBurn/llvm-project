@@ -209,11 +209,9 @@ private:
   LIBC_INLINE bool already_loaded(const char *name) const {
     if (is_glibc_interpreter(name))
       return true;
-    for (size_t i = 0; i < count_; ++i) {
-      const char *soname = modules_[i].soname();
-      if (same_name(soname, name))
+    for (size_t i = 0; i < count_; ++i)
+      if (modules_[i].goes_by(name))
         return true;
-    }
     return false;
   }
 
@@ -339,8 +337,7 @@ private:
   LIBC_INLINE size_t find_visible(size_t ns, const char *name) const {
     for (size_t i = 0; i < count_; ++i)
       if (((namespaces_->visible[i] >> ns) & 1) != 0 &&
-          (same_name(modules_[i].soname(), name) ||
-           same_name(modules_[i].name(), name)))
+          modules_[i].goes_by(name))
         return i;
     return count_;
   }
@@ -357,6 +354,7 @@ private:
       namespaces_->home[count_] = static_cast<uint8_t>(ns);
       namespaces_->visible[count_] = uint64_t(1) << ns;
       namespaces_->global[count_] = false;
+      loaded.value().module.found_as(name);
       return remember(loaded.value());
     };
     for (const char *p = name; *p != '\0'; ++p)
@@ -538,7 +536,24 @@ private:
     return remember(loaded.value());
   }
 
+  // Adds a module, unless it is a file already loaded under another name: an
+  // object reached by two names has to be one object. Each namespace has a
+  // copy of its own.
   LIBC_INLINE bool remember(const LoadedModule &loaded) {
+#ifdef __ANDROID__
+    const bool shared = namespaces_ == nullptr;
+#else
+    constexpr bool shared = true;
+#endif
+    if (shared && loaded.mapping.inode != 0) {
+      for (size_t i = 0; i < count_; ++i) {
+        if (mappings_[i].inode == loaded.mapping.inode &&
+            mappings_[i].device == loaded.mapping.device) {
+          unmap_module(loaded.mapping);
+          return true;
+        }
+      }
+    }
     mappings_[count_] = loaded.mapping;
     modules_[count_] = loaded.module;
     ++count_;

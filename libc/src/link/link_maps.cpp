@@ -44,6 +44,9 @@ void remove_link_map(const elf::ModuleSet &set, size_t index,
   if (index == 0 || debug.r_map == nullptr)
     return;
   struct link_map *map = elf::link_map_in(set.mappings[index], set.page_size);
+  // Opened before there was a chain to add it to.
+  if (map->l_prev == nullptr)
+    return;
   map->l_prev->l_next = map->l_next;
   if (map->l_next != nullptr)
     map->l_next->l_prev = map->l_prev;

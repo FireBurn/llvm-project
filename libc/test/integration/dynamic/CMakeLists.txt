@@ -110,6 +110,42 @@ target_link_options(libc-test-dl-order-x PRIVATE
 add_dependencies(libc-test-dl-order-x
   libc-test-dl-order-a libc-test-dl-order-b)
 
+# The same two without a SONAME, so that only the name they were searched for
+# tells the loader which is which, and without a path from B to A.
+add_library(libc-test-dl-order-unnamed-a SHARED dl_order_a.cpp)
+target_compile_options(libc-test-dl-order-unnamed-a PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-order-unnamed-a PRIVATE -nostdlib)
+add_library(libc-test-dl-order-unnamed-b SHARED dl_order_b.cpp)
+target_compile_options(libc-test-dl-order-unnamed-b PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-order-unnamed-b PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
+target_link_libraries(libc-test-dl-order-unnamed-b PRIVATE
+  libc-test-dl-order-unnamed-a)
+set_target_properties(
+  libc-test-dl-order-unnamed-a libc-test-dl-order-unnamed-b PROPERTIES
+  NO_SONAME TRUE
+  SKIP_BUILD_RPATH TRUE)
+
+# A library without a SONAME and a link to it, which a program that names both
+# needs under both names.
+add_library(libc-test-dl-twice SHARED dl_twice_object.cpp)
+target_compile_options(libc-test-dl-twice PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-twice PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
+set_target_properties(libc-test-dl-twice PROPERTIES NO_SONAME TRUE)
+add_custom_command(TARGET libc-test-dl-twice POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E create_symlink
+    $<TARGET_FILE_NAME:libc-test-dl-twice>
+    $<TARGET_FILE_DIR:libc-test-dl-twice>/liblibc-test-dl-twice-link.so)
+
+add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
+target_compile_options(libc-test-dl-weak-tls PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-weak-tls PRIVATE -nostdlib -Wl,-z,undefs)
+
 # Reaches its thread local through a TLS descriptor, which only x86_64 and
 # aarch64 have support for here.
 set(tlsdesc_flags "")
@@ -125,6 +161,11 @@ if(tlsdesc_flags)
   target_compile_options(libc-test-dl-tlsdesc-object PRIVATE
     -fPIC -fno-exceptions -fno-rtti ${tlsdesc_flags})
   target_link_options(libc-test-dl-tlsdesc-object PRIVATE -nostdlib)
+  add_library(libc-test-dl-weak-tlsdesc SHARED dl_weak_tls_object.cpp)
+  target_compile_options(libc-test-dl-weak-tlsdesc PRIVATE
+    -fPIC -fno-exceptions -fno-rtti ${tlsdesc_flags})
+  target_link_options(libc-test-dl-weak-tlsdesc PRIVATE
+    -nostdlib -Wl,-z,undefs)
 endif()
 
 # An object that needs a library which is built where nothing looks for it.
@@ -342,6 +383,47 @@ add_libc_dynamic_test(
 )
 
 add_libc_dynamic_test(
+  init_order_unnamed_test
+  SRCS
+    init_order_test.cpp
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+    -Wl,--no-as-needed
+    -L$<TARGET_FILE_DIR:libc-test-dl-order-unnamed-a>
+    -llibc-test-dl-order-unnamed-b
+    -llibc-test-dl-order-unnamed-a
+    -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-order-unnamed-a>
+  DEPENDS
+    libc-test-dl-order-unnamed-a
+    libc-test-dl-order-unnamed-b
+)
+
+add_libc_dynamic_test(
+  two_names_test
+  SRCS
+    two_names_test.cpp
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+    -Wl,--no-as-needed
+    -L$<TARGET_FILE_DIR:libc-test-dl-twice>
+    -llibc-test-dl-twice
+    -llibc-test-dl-twice-link
+    -Wl,-rpath,$<TARGET_FILE_DIR:libc-test-dl-twice>
+  DEPENDS
+    libc-test-dl-twice
+)
+
+add_libc_dynamic_test(
+  weak_tls_test
+  SRCS
+    weak_tls_test.cpp
+  LINK_LIBRARIES
+    libc-test-dl-weak-tls
+  DEPENDS
+    libc-test-dl-weak-tls
+)
+
+add_libc_dynamic_test(
   init_mte_test
   SRCS
     init_mte_test.cpp
@@ -451,6 +533,18 @@ if(tlsdesc_flags)
       libc-test-dl-tlsdesc-object
     DEPENDS
       libc-test-dl-tlsdesc-object
+  )
+
+  add_libc_dynamic_test(
+    weak_tlsdesc_test
+    SRCS
+      weak_tls_test.cpp
+    COMPILE_OPTIONS
+      -DLIBC_TEST_DESCRIPTOR
+    LINK_LIBRARIES
+      libc-test-dl-weak-tlsdesc
+    DEPENDS
+      libc-test-dl-weak-tlsdesc
   )
 
   add_libc_dynamic_test(

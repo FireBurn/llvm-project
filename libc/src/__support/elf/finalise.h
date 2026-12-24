@@ -27,7 +27,7 @@ namespace elf {
 // they were initialised in, leaving out the executable and anything closed.
 LIBC_INLINE void finalise_range(const elf::ModuleSet &set, size_t first,
                                 size_t count) {
-  constexpr size_t MAX_ORDERED = 256;
+  constexpr size_t MAX_ORDERED = MAX_PROCESS_MODULES;
   if (count <= first)
     return;
   if (count - first > MAX_ORDERED) {

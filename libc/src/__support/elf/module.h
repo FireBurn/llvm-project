@@ -111,6 +111,27 @@ public:
     return strings + *offset;
   }
 
+  // Records that searching for `wanted` found the module, so that it goes by
+  // that name as well. The file name in its path is the same and lasts as long
+  // as the module does.
+  LIBC_INLINE void found_as(const char *wanted) {
+    if (name_ == nullptr)
+      return;
+    const char *file = name_;
+    for (const char *p = name_; *p != '\0'; ++p)
+      if (*p == '/')
+        file = p + 1;
+    if (same_name(file, wanted))
+      searched_name_ = file;
+  }
+
+  // Whether a DT_NEEDED entry of `wanted` means this module. One without a
+  // SONAME, or reached through a link, is known by what it was searched for.
+  LIBC_INLINE bool goes_by(const char *wanted) const {
+    return same_name(soname(), wanted) || same_name(name_, wanted) ||
+           same_name(searched_name_, wanted);
+  }
+
   LIBC_INLINE GnuSymbolTable symbols() const {
     auto hash = dynamic_.address(DT_GNU_HASH);
     auto sysv = dynamic_.address(DT_HASH);
@@ -348,20 +369,12 @@ private:
   ElfW(Half) phnum_ = 0;
   ElfW(Addr) load_bias_ = 0;
   const char *name_ = nullptr;
+  const char *searched_name_ = nullptr;
   const ElfW(Phdr) *tls_ = nullptr;
   DynamicTable dynamic_;
 };
 
 namespace init_order_internal {
-
-LIBC_INLINE bool names(const char *have, const char *want) {
-  if (have == nullptr)
-    return false;
-  for (; *have == *want; ++have, ++want)
-    if (*have == '\0')
-      return true;
-  return false;
-}
 
 LIBC_INLINE void visit(const Module *modules, size_t first, size_t count,
                        size_t index, size_t *order, bool *visited,
@@ -369,8 +382,7 @@ LIBC_INLINE void visit(const Module *modules, size_t first, size_t count,
   visited[index - first] = true;
   modules[index].for_each_needed([&](const char *needed) {
     for (size_t i = first; i < count; ++i) {
-      if (!names(modules[i].soname(), needed) &&
-          !names(modules[i].name(), needed))
+      if (!modules[i].goes_by(needed))
         continue;
       if (!visited[i - first])
         visit(modules, first, count, i, order, visited, emitted);

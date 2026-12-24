@@ -336,6 +336,12 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
       if (symbol_index != 0 && symbol.st_shndx == SHN_UNDEF) {
         auto defined = order.find(name, 0, version);
         if (!defined) {
+          // Left alone where the symbol is weak, for a program that has
+          // another way to tell whether it may use it.
+          if (symbol_binding(symbol.st_info) == STB_WEAK) {
+            ++result.bound;
+            continue;
+          }
           ++result.unresolved;
           if (result.missing == nullptr)
             result.missing = name;
@@ -360,6 +366,18 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
       ElfW(Addr) value = 0;
       if (symbol_index != 0 && symbol.st_shndx == SHN_UNDEF) {
         auto defined = order.find(name, 0, version);
+#if defined(LIBC_TARGET_ARCH_IS_X86_64) ||                                     \
+    defined(LIBC_TARGET_ARCH_IS_AARCH64) ||                                    \
+    defined(LIBC_TARGET_ARCH_IS_ANY_RISCV)
+        if (!defined && symbol_binding(symbol.st_info) == STB_WEAK) {
+          auto *slot = reinterpret_cast<ElfW(Addr) *>(target.load_bias() +
+                                                      rela->r_offset);
+          slot[0] = reinterpret_cast<ElfW(Addr)>(&__llvm_libc_tlsdesc_weak);
+          slot[1] = static_cast<ElfW(Addr)>(rela->r_addend);
+          ++result.bound;
+          continue;
+        }
+#endif
         if (!defined) {
           ++result.unresolved;
           if (result.missing == nullptr)
@@ -430,6 +448,9 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
       } else if (auto defined = order.find(name, 0, version)) {
         block = offsets[defined->module];
         value = defined->value;
+      } else if (symbol_binding(symbol.st_info) == STB_WEAK) {
+        ++result.bound;
+        continue;
       } else {
         ++result.unresolved;
         if (result.missing == nullptr)

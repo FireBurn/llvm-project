@@ -39,7 +39,25 @@ __llvm_libc_tlsdesc_static:
   .popsection
 )");
 
+// For a weak symbol nothing defines. What it returns takes the thread pointer
+// away again, which leaves the addend, so the address compares equal to null.
+asm(R"(
+  .pushsection .text.__llvm_libc_tlsdesc_weak,"axG",@progbits,__llvm_libc_tlsdesc_weak,comdat
+  .p2align 4
+  .weak __llvm_libc_tlsdesc_weak
+  .hidden __llvm_libc_tlsdesc_weak
+  .type __llvm_libc_tlsdesc_weak, @function
+__llvm_libc_tlsdesc_weak:
+  endbr64
+  movq 8(%rax), %rax
+  subq %fs:0, %rax
+  ret
+  .size __llvm_libc_tlsdesc_weak, . - __llvm_libc_tlsdesc_weak
+  .popsection
+)");
+
 extern "C" void __llvm_libc_tlsdesc_static();
+extern "C" void __llvm_libc_tlsdesc_weak();
 
 #elif defined(LIBC_TARGET_ARCH_IS_AARCH64)
 
@@ -66,7 +84,26 @@ __llvm_libc_tlsdesc_static:
   .popsection
 )");
 
+// For a weak symbol nothing defines. What it returns takes the thread pointer
+// away again, which leaves the addend, so the address compares equal to null.
+asm(R"(
+  .pushsection .text.__llvm_libc_tlsdesc_weak,"axG",@progbits,__llvm_libc_tlsdesc_weak,comdat
+  .p2align 2
+  .weak __llvm_libc_tlsdesc_weak
+  .hidden __llvm_libc_tlsdesc_weak
+  .type __llvm_libc_tlsdesc_weak, %function
+__llvm_libc_tlsdesc_weak:
+  hint #34 // bti c
+  ldr x0, [x0, #8]
+  mrs x1, tpidr_el0
+  sub x0, x0, x1
+  ret
+  .size __llvm_libc_tlsdesc_weak, . - __llvm_libc_tlsdesc_weak
+  .popsection
+)");
+
 extern "C" void __llvm_libc_tlsdesc_static();
+extern "C" void __llvm_libc_tlsdesc_weak();
 
 #elif defined(LIBC_TARGET_ARCH_IS_ANY_RISCV)
 
@@ -90,7 +127,24 @@ __llvm_libc_tlsdesc_static:
   .popsection
 )");
 
+// For a weak symbol nothing defines. What it returns takes the thread pointer
+// away again, which leaves the addend, so the address compares equal to null.
+asm(R"(
+  .pushsection .text.__llvm_libc_tlsdesc_weak,"axG",@progbits,__llvm_libc_tlsdesc_weak,comdat
+  .p2align 2
+  .weak __llvm_libc_tlsdesc_weak
+  .hidden __llvm_libc_tlsdesc_weak
+  .type __llvm_libc_tlsdesc_weak, @function
+__llvm_libc_tlsdesc_weak:
+  ld a0, 8(a0)
+  sub a0, a0, tp
+  jr t0
+  .size __llvm_libc_tlsdesc_weak, . - __llvm_libc_tlsdesc_weak
+  .popsection
+)");
+
 extern "C" void __llvm_libc_tlsdesc_static();
+extern "C" void __llvm_libc_tlsdesc_weak();
 
 #endif
 

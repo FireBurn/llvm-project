@@ -50,8 +50,10 @@ LIBC_INLINE bool describe_loader(const Module &executable, ElfW(Addr) base,
 LIBC_INLINE void describe_module(const Module &module, bool is_executable,
                                  struct link_map &map) {
   map.l_addr = module.load_bias();
-  // The executable goes by an empty name.
-  map.l_name = const_cast<char *>(is_executable ? "" : module.name());
+  // The executable goes by an empty name, as does a module whose path was too
+  // long to keep.
+  const bool unnamed = is_executable || module.name() == nullptr;
+  map.l_name = const_cast<char *>(unnamed ? "" : module.name());
   map.l_ld = const_cast<ElfW(Dyn) *>(module.dynamic().entries());
 }
 

@@ -352,6 +352,7 @@ find_and_load(const char *name, const Module *requester, const char *origin,
                                    });
   if (!ok)
     return cpp::nullopt;
+  found.module.found_as(name);
   return found;
 }
 
