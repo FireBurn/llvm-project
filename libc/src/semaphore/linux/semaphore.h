@@ -28,6 +28,7 @@
 #include "src/__support/libc_assert.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/null_check.h"
+#include "src/__support/threads/cancel.h"
 #include "src/__support/threads/futex_utils.h"
 #include "src/__support/time/abs_timeout.h"
 
@@ -50,8 +51,10 @@ class Semaphore {
   LIBC_INLINE int wait_until(internal::AbsTimeout timeout) {
     while (trywait() != 0) {
       // POSIX has a signal handler end the wait with EINTR.
-      auto wait_or =
-          value.wait(/*expected=*/0, timeout, is_shared, FutexSigAction::Exit);
+      auto wait_or = internal::cancellable([&] {
+        return value.wait(/*expected=*/0, timeout, is_shared,
+                          FutexSigAction::Exit);
+      });
 
       // returned error is not a benign race EAGAIN
       if (!wait_or.has_value() && wait_or.error() != EAGAIN) {
@@ -141,13 +144,16 @@ public:
   // Blocking wait, decrements the value when positive, or blocks until a
   // post() makes it positive again.
   LIBC_INLINE int wait() {
+    internal::cancel_point();
     while (trywait() != 0) {
       // Blocks when value was zero.
       // Futex wait re-checks the value atomically,
       // so a racing post() before sleep is not lost.
       // Spurious wakeups just send back to trywait().
-      auto wait_or = value.wait(/*expected=*/0, /*timeout=*/cpp::nullopt,
-                                is_shared, FutexSigAction::Exit);
+      auto wait_or = internal::cancellable([&] {
+        return value.wait(/*expected=*/0, /*timeout=*/cpp::nullopt, is_shared,
+                          FutexSigAction::Exit);
+      });
 
       // A successful wake or EAGAIN both just send it back to trywait().
       // Any other error is unexpected.
@@ -167,6 +173,8 @@ public:
   LIBC_INLINE int clockwait(clockid_t clock_id, const timespec *abstime) {
     if (clock_id != CLOCK_MONOTONIC && clock_id != CLOCK_REALTIME)
       return EINVAL;
+
+    internal::cancel_point();
 
     // If the semaphore can be locked immediately, succeed without consulting
     // the clock or dereferencing abstime.
