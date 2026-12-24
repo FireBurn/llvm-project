@@ -253,6 +253,7 @@ if(TARGET libc.src.__support.threads.futex_utils)
     HDRS
       CndVar.h
     DEPENDS
+      .cancel
       .futex_utils
       .mutex
       .mutex_common

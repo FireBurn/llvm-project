@@ -139,6 +139,16 @@ libc_function(
 )
 
 libc_function(
+    name = "condattr_destroy",
+    srcs = ["pthread_condattr_destroy.cpp"],
+    hdrs = ["pthread_condattr_destroy.h"],
+    deps = [
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
     name = "condattr_getclock",
     srcs = ["pthread_condattr_getclock.cpp"],
     hdrs = ["pthread_condattr_getclock.h"],
@@ -230,6 +240,41 @@ libc_function(
     name = "cond_destroy",
     srcs = ["pthread_cond_destroy.cpp"],
     hdrs = ["pthread_cond_destroy.h"],
+    deps = [
+        ":pthread_cond_utils",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "cond_wait",
+    srcs = ["pthread_cond_wait.cpp"],
+    hdrs = ["pthread_cond_wait.h"],
+    deps = [
+        ":pthread_cond_utils",
+        "//libc/src/__support:common",
+        "//libc/src/__support/CPP:optional",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "cond_clockwait",
+    srcs = ["pthread_cond_clockwait.cpp"],
+    hdrs = ["pthread_cond_clockwait.h"],
+    deps = [
+        ":pthread_cond_utils",
+        "//libc/hdr:errno_macros",
+        "//libc/src/__support:common",
+        "//libc/src/__support/macros:config",
+    ],
+)
+
+libc_function(
+    name = "cond_signal",
+    srcs = ["pthread_cond_signal.cpp"],
+    hdrs = ["pthread_cond_signal.h"],
     deps = [
         ":pthread_cond_utils",
         "//libc/src/__support:common",
