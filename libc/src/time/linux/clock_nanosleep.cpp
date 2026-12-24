@@ -19,6 +19,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/clock_nanosleep.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -29,7 +30,9 @@ LLVM_LIBC_FUNCTION(int, clock_nanosleep,
   // taken for it rather than refused.
   if (flags & ~TIMER_ABSTIME)
     return EINVAL;
-  auto result = linux_syscalls::clock_nanosleep(clockid, flags, req, rem);
+  auto result = internal::cancellable([&] {
+    return linux_syscalls::clock_nanosleep(clockid, flags, req, rem);
+  });
   if (!result.has_value())
     return result.error();
   return 0;

@@ -12,6 +12,7 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 #include <stdarg.h>
 
@@ -24,7 +25,11 @@ LLVM_LIBC_FUNCTION(int, fcntl, (int fd, int cmd, ...)) {
   arg = va_arg(varargs, void *);
   va_end(varargs);
 
-  auto result = LIBC_NAMESPACE::linux_syscalls::fcntl(fd, cmd, arg);
+  auto call = [&] { return linux_syscalls::fcntl(fd, cmd, arg); };
+  // Of these, only the ones that wait for a lock are cancellation points.
+  auto result = cmd == F_SETLKW || cmd == F_OFD_SETLKW
+                    ? internal::cancellable(call)
+                    : call();
 
   if (!result.has_value()) {
     libc_errno = result.error();

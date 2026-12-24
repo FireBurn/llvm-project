@@ -97,6 +97,7 @@ add_entrypoint_object(
     libc.src.__support.macros.config
     libc.src.__support.macros.null_check
     libc.src.__support.OSUtil.linux.syscall_wrappers.nanosleep
+    libc.src.__support.threads.cancel
 )
 
 add_entrypoint_object(

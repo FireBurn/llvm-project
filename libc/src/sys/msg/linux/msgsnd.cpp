@@ -18,12 +18,14 @@
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, msgsnd,
                    (int msqid, const void *msgp, size_t msgsz, int msgflg)) {
-  ErrorOr<int> ret = linux_syscalls::msgsnd(msqid, msgp, msgsz, msgflg);
+  ErrorOr<int> ret = internal::cancellable(
+      [&] { return linux_syscalls::msgsnd(msqid, msgp, msgsz, msgflg); });
   if (!ret) {
     libc_errno = ret.error();
     return -1;
