@@ -14,6 +14,7 @@
 #include "src/__support/CPP/mutex.h"
 #include "src/__support/CPP/new.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 #include "src/__support/threads/futex_utils.h" // Futex
 #include "src/__support/threads/mutex.h"       // Mutex
 #include "src/__support/threads/raw_mutex.h"   // RawMutex
@@ -252,7 +253,8 @@ public:
   // It is not used in wait directly.
   LIBC_INLINE bool default_clock_is_realtime() const { return !is_monotonic; }
 
-  // TODO: register callback for pthread cancellation
+  // A cancellation point. A request ends the wait the way a timeout does, so
+  // the thread stops with the mutex held and does not use up a signal.
   LIBC_INLINE CndVarResult wait(Mutex *mutex,
                                 cpp::optional<Timeout> timeout = cpp::nullopt) {
 #ifdef LIBC_COPT_TIMEOUT_ENSURE_MONOTONICITY
@@ -261,13 +263,25 @@ public:
 #endif
 
     if (LIBC_UNLIKELY(is_shared)) {
-      shared_waiters.fetch_add(1);
-      FutexWordType old_val = shared_futex.load();
-      mutex->unlock();
-      ErrorOr<int> result =
-          shared_futex.wait(old_val, timeout, /*is_pshared=*/true);
-      shared_waiters.fetch_sub(1);
+      ErrorOr<int> result = 0;
+      {
+        internal::CancellableCall in_call;
+        internal::cancel_point();
+        shared_waiters.fetch_add(1);
+        FutexWordType old_val = shared_futex.load();
+        mutex->unlock();
+        do {
+          result = shared_futex.wait(old_val, timeout, /*is_pshared=*/true,
+                                     internal::cancel_pending
+                                         ? FutexSigAction::Exit
+                                         : FutexSigAction::Restart);
+        } while (!result.has_value() && result.error() == EINTR &&
+                 !internal::cancel_pending());
+        shared_waiters.fetch_sub(1);
+      }
       MutexError mutex_result = mutex->lock();
+      if (!result.has_value() && result.error() == EINTR)
+        internal::cancel_point();
       if (!result.has_value() && result.error() == ETIMEDOUT)
         return CndVarResult::Timeout;
       return mutex_result == MutexError::NONE ? CndVarResult::Success
@@ -275,20 +289,27 @@ public:
     }
 
     CndWaiter waiter{};
-    // Register the waiter to the queue.
+    bool locked;
     {
-      cpp::lock_guard lock(queue_lock);
-      waiter_queue.push_back(&waiter);
+      internal::CancellableCall in_call;
+      internal::cancel_point();
+      // Register the waiter to the queue.
+      {
+        cpp::lock_guard lock(queue_lock);
+        waiter_queue.push_back(&waiter);
+      }
+
+      // Unlock the mutex and wait for the signal.
+      mutex->unlock();
+      // Notice that lock is already initialized as LOCKED. We abuse the LOCKED
+      // state to indicate that the waiter is pending.
+      locked = waiter.barrier.lock(timeout, /*is_shared=*/false,
+                                   LIBC_COPT_RAW_MUTEX_DEFAULT_SPIN_COUNT,
+                                   internal::cancel_pending);
     }
 
-    // Unlock the mutex and wait for the signal.
-    mutex->unlock();
-    // Notice that lock is already initialized as LOCKED. We abuse the LOCKED
-    // state to indicate that the waiter is pending.
-    bool locked = waiter.barrier.lock(timeout, /*is_shared=*/false);
-
     // if we wake up and find that we are still waiting, this means
-    // timeout has been reached.
+    // timeout has been reached or the thread has been cancelled.
     uint8_t old_state = Waiting;
     if (waiter.state.compare_exchange_strong(old_state, Cancelled,
                                              cpp::MemoryOrder::ACQ_REL)) {
@@ -347,6 +368,9 @@ public:
         }
       }
     }
+    // Nothing refers to the waiter any more, so the thread can stop here.
+    if (old_state == Waiting)
+      internal::cancel_point();
     if (mutex_result != MutexError::NONE)
       return CndVarResult::MutexError;
     return old_state == Waiting ? CndVarResult::Timeout : CndVarResult::Success;

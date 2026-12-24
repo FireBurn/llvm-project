@@ -60,9 +60,11 @@ private:
   }
 
   // Return true if the lock is acquired. Return false if timeout happens before
-  // the lock is acquired.
+  // the lock is acquired, or if `give_up` is set and returns true after a
+  // signal has interrupted the wait.
   LIBC_INLINE bool lock_slow(cpp::optional<Futex::Timeout> timeout,
-                             bool is_pshared, unsigned spin_count) {
+                             bool is_pshared, unsigned spin_count,
+                             bool (*give_up)()) {
     FutexWordType state = spin(spin_count);
     // Before go into contention state, try to grab the lock.
     if (state == UNLOCKED &&
@@ -81,8 +83,11 @@ private:
           futex.exchange(IN_CONTENTION, cpp::MemoryOrder::ACQUIRE) == UNLOCKED)
         return true;
       // Contention persists. Park the thread and wait for further notification.
-      ErrorOr<int> res = futex.wait(IN_CONTENTION, timeout, is_pshared);
-      if (!res.has_value() && res.error() == ETIMEDOUT)
+      ErrorOr<int> res =
+          futex.wait(IN_CONTENTION, timeout, is_pshared,
+                     give_up ? FutexSigAction::Exit : FutexSigAction::Restart);
+      if (!res.has_value() &&
+          (res.error() == ETIMEDOUT || (res.error() == EINTR && give_up())))
         return false;
 
       // Continue to spin after waking up.
@@ -106,11 +111,12 @@ public:
   LIBC_INLINE bool
   lock(cpp::optional<Futex::Timeout> timeout = cpp::nullopt,
        bool is_shared = false,
-       unsigned spin_count = LIBC_COPT_RAW_MUTEX_DEFAULT_SPIN_COUNT) {
+       unsigned spin_count = LIBC_COPT_RAW_MUTEX_DEFAULT_SPIN_COUNT,
+       bool (*give_up)() = nullptr) {
     // Timeout will not be checked if immediate lock is possible.
     if (LIBC_LIKELY(try_lock()))
       return true;
-    return lock_slow(timeout, is_shared, spin_count);
+    return lock_slow(timeout, is_shared, spin_count, give_up);
   }
   LIBC_INLINE bool unlock(bool is_pshared = false) {
     FutexWordType prev = futex.exchange(UNLOCKED, cpp::MemoryOrder::RELEASE);
