@@ -7,7 +7,8 @@
 //===----------------------------------------------------------------------===//
 ///
 /// \file
-/// Records that its initialiser has run. See init_order_test.cpp.
+/// Records that its initialiser has run, and reports its finaliser. See
+/// init_order_test.cpp.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -21,4 +22,9 @@ void llvm_libc_order_a_init() { llvm_libc_order_a_ready = 1; }
 // configured to do with constructors.
 __attribute__((section(".init_array"), used)) void (
     *llvm_libc_order_a_entry)() = llvm_libc_order_a_init;
+
+void llvm_libc_order_a_finished();
+
+__attribute__((section(".fini_array"), used)) void (
+    *llvm_libc_order_a_fini_entry)() = llvm_libc_order_a_finished;
 }

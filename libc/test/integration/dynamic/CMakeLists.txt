@@ -92,7 +92,8 @@ target_link_options(libc-test-dl-sysv PRIVATE -nostdlib
 add_library(libc-test-dl-order-a SHARED dl_order_a.cpp)
 target_compile_options(libc-test-dl-order-a PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
-target_link_options(libc-test-dl-order-a PRIVATE -nostdlib)
+target_link_options(libc-test-dl-order-a PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
 add_library(libc-test-dl-order-b SHARED dl_order_b.cpp)
 target_compile_options(libc-test-dl-order-b PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -115,7 +116,8 @@ add_dependencies(libc-test-dl-order-x
 add_library(libc-test-dl-order-unnamed-a SHARED dl_order_a.cpp)
 target_compile_options(libc-test-dl-order-unnamed-a PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
-target_link_options(libc-test-dl-order-unnamed-a PRIVATE -nostdlib)
+target_link_options(libc-test-dl-order-unnamed-a PRIVATE -nostdlib
+  -Wl,--unresolved-symbols=ignore-all)
 add_library(libc-test-dl-order-unnamed-b SHARED dl_order_b.cpp)
 target_compile_options(libc-test-dl-order-unnamed-b PRIVATE
   -fPIC -fno-exceptions -fno-rtti)

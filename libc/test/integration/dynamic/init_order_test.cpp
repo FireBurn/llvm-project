@@ -18,6 +18,8 @@
 
 #include "check.h"
 
+#include <unistd.h>
+
 #ifdef LIBC_TEST_DLOPEN
 #include <dlfcn.h>
 #endif
@@ -25,6 +27,16 @@
 // Where the dependent object's initialiser leaves what it saw of the other.
 // The program exports it, so that the object can reach it.
 extern "C" int llvm_libc_order_b_saw_a = -1;
+
+static bool b_finished = false;
+
+extern "C" void llvm_libc_order_b_finished() { b_finished = true; }
+
+// The last of the two to finish, and what ends the program with success.
+extern "C" void llvm_libc_order_a_finished() {
+  CHECK(b_finished);
+  _exit(failures == 0 ? 0 : 1);
+}
 
 extern "C" int main() {
 #ifdef LIBC_TEST_DLOPEN
@@ -34,5 +46,6 @@ extern "C" int main() {
     return 1;
 #endif
   CHECK(llvm_libc_order_b_saw_a == 1);
-  return failures == 0 ? 0 : 1;
+  // Only the finalisers can turn this into a pass.
+  return 1;
 }

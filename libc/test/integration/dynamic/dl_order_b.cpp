@@ -25,4 +25,9 @@ void llvm_libc_order_b_init() {
 
 __attribute__((section(".init_array"), used)) void (
     *llvm_libc_order_b_entry)() = llvm_libc_order_b_init;
+
+void llvm_libc_order_b_finished();
+
+__attribute__((section(".fini_array"), used)) void (
+    *llvm_libc_order_b_fini_entry)() = llvm_libc_order_b_finished;
 }
