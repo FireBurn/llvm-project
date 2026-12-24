@@ -158,8 +158,10 @@ static TLSDescriptor tls;
     ++env_end_marker;
 
   // Initialize the POSIX global declared in unistd.h. A dynamic loader has
-  // already set it, and the initialisers that it ran may have changed it.
-  if (environ == nullptr)
+  // already set it, and the initialisers that it ran may have changed it, or
+  // cleared it.
+  const elf::ModuleSet *linked = elf::process_modules();
+  if (linked == nullptr || !linked->linked)
     environ = reinterpret_cast<char **>(env_ptr);
 
   if (app.args->argc > 0 && app.args->argv[0] != 0)
@@ -308,7 +310,6 @@ static TLSDescriptor tls;
   // only a loader can see. Where one linked the process it has already set
   // the thread pointer, and setting it again here would replace a block sized
   // for the whole process with one sized for the executable alone.
-  const elf::ModuleSet *linked = elf::process_modules();
   if (linked == nullptr || !linked->linked) {
     // This descriptor has to be static since its cleanup function cannot
     // capture the context.

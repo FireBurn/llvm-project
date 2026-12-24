@@ -22,7 +22,6 @@ libc_support_library(
     deps = [
         ":glibc_ctype_tables",
         ":locale_data",
-        "//libc/config:app_h",
         "//libc/hdr:locale_macros",
         "//libc/hdr/types:locale_t",
         "//libc/src/__support:common",
@@ -30,6 +29,7 @@ libc_support_library(
         "//libc/src/__support/CPP:string_view",
         "//libc/src/__support/macros:attributes",
         "//libc/src/__support/macros:config",
+        "//libc/src/stdlib:environ_internal",
         "//libc/src/stdlib:mb_cur_max",
     ],
 )

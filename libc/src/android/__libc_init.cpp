@@ -96,8 +96,6 @@ LLVM_LIBC_FUNCTION(void, __libc_init,
   const int argc = static_cast<int>(app.args->argc);
   char **argv = reinterpret_cast<char **>(app.args->argv);
   char **envp = reinterpret_cast<char **>(app.env_ptr);
-  if (environ == nullptr)
-    environ = envp;
 
   // What pthread_join and pthread_detach need of the first thread.
   internal::init_main_thread();

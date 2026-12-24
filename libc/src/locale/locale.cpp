@@ -13,13 +13,13 @@
 
 #include "src/locale/locale.h"
 
-#include "config/app.h"
 #include "hdr/locale_macros.h"
 #include "src/__support/CPP/string_view.h"
 #include "src/__support/common.h"
 #include "src/__support/ctype_utils.h"
 #include "src/__support/macros/config.h"
 #include "src/locale/locale_data.h"
+#include "src/stdlib/environ_internal.h"
 #include "src/stdlib/mb_cur_max.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -170,9 +170,7 @@ bool codeset_is_supported(cpp::string_view name) {
 // that keeps its own environment and defines getenv itself, as a shell does,
 // does not end up with two of them.
 const char *environment_value(const char *name) {
-  // The startup pointer is kept current by setenv and unsetenv, which the
-  // public environ is only when the build asks for one.
-  char **env = reinterpret_cast<char **>(app.env_ptr);
+  char **env = EnvironmentManager::get_instance().begin();
   if (env == nullptr)
     return nullptr;
   for (char **entry = env; *entry != nullptr; ++entry) {

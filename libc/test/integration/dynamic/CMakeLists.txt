@@ -147,6 +147,15 @@ add_custom_command(TARGET libc-test-dl-twice POST_BUILD
     $<TARGET_FILE_NAME:libc-test-dl-twice>
     $<TARGET_FILE_DIR:libc-test-dl-twice>/liblibc-test-dl-twice-link.so)
 
+# Loaded before main runs, so named even though nothing in it is used.
+add_library(libc-test-dl-clearenv SHARED dl_clearenv_object.cpp)
+target_include_directories(libc-test-dl-clearenv SYSTEM PRIVATE
+  ${LIBC_INCLUDE_DIR})
+target_compile_options(libc-test-dl-clearenv PRIVATE
+  -fPIC -ffreestanding -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-clearenv PRIVATE -nostdlib -Wl,-z,undefs)
+add_dependencies(libc-test-dl-clearenv libc-headers)
+
 add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
 target_compile_options(libc-test-dl-weak-tls PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -592,6 +601,18 @@ add_libc_dynamic_test(
   environ_alias_test
   SRCS
     environ_alias_test.cpp
+)
+
+add_libc_dynamic_test(
+  init_environ_test
+  SRCS
+    init_environ_test.cpp
+  LINK_OPTIONS
+    -Wl,--no-as-needed
+  LINK_LIBRARIES
+    libc-test-dl-clearenv
+  DEPENDS
+    libc-test-dl-clearenv
 )
 
 add_libc_dynamic_test(

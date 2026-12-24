@@ -25,7 +25,6 @@ add_object_library(
   HDRS
     locale.h
   DEPENDS
-    libc.config.app_h
     libc.hdr.locale_macros
     libc.hdr.types.locale_t
     libc.src.__support.common
@@ -33,6 +32,7 @@ add_object_library(
     libc.src.__support.ctype_utils
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
+    libc.src.stdlib.environ_internal
     libc.src.stdlib.mb_cur_max
     .glibc_ctype_tables
     .locale_data
