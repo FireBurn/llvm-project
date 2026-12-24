@@ -15,11 +15,15 @@
 #define LLVM_LIBC_SRC___SUPPORT_ELF_SEARCH_H
 
 #include "hdr/elf_macros.h"
+#include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/link_macros.h"
+#include "hdr/sys_stat_macros.h"
 #include "hdr/types/size_t.h"
 #include "hdr/types/ssize_t.h"
+#include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/optional.h"
+#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/open.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/read.h"
@@ -29,6 +33,7 @@
 #include "src/__support/elf/map_segments.h"
 #include "src/__support/elf/module.h"
 #include "src/__support/elf/run_path.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/properties/architectures.h"
@@ -39,12 +44,12 @@ namespace elf {
 // Where a bare soname is looked for once nothing else has it. There is no cache
 // of what is installed.
 #if defined(__ANDROID__)
-// Android has no /lib. The bootstrap directory comes last: it holds the copies
-// used before the runtime APEX is mounted, while the names in /system/lib64
-// still point at nothing.
+// Android has no /lib.
 constexpr const char *DEFAULT_SEARCH_PATHS[] = {
-    "/system/lib64", "/system_ext/lib64", "/vendor/lib64", "/odm/lib64",
-    "/system/lib64/bootstrap"};
+    "/system/lib64", "/system_ext/lib64", "/vendor/lib64", "/odm/lib64"};
+// The copies used before the runtime APEX is mounted, while the names in the
+// first directory above are links that still lead nowhere.
+constexpr const char *BOOTSTRAP_SEARCH_PATH = "/system/lib64/bootstrap";
 #else
 constexpr const char *DEFAULT_SEARCH_PATHS[] = {"/lib", "/usr/lib"};
 #endif
@@ -92,6 +97,44 @@ LIBC_INLINE bool join_path(const char *dir, const char *name, char *out,
   }
   out[n] = '\0';
   return true;
+}
+
+// Whether `path` is a link to something that is not there. A target that may
+// not be looked at counts as there.
+LIBC_INLINE bool is_dangling_link(const char *path) {
+  struct stat status;
+  if (!internal::stat_at(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, &status) ||
+      (status.st_mode & S_IFMT) != S_IFLNK)
+    return false;
+  ErrorOr<void> target = internal::stat_at(AT_FDCWD, path, 0, &status);
+  return !target && target.error() == ENOENT;
+}
+
+// Offers `visit` the copy of `name` in the directory `bootstrap`, but only
+// while `name` in the directory `dir` is a link that leads nowhere. Nothing
+// else is allowed to look at those copies.
+template <typename Visit>
+LIBC_INLINE bool visit_bootstrap_path(const char *dir, const char *bootstrap,
+                                      const char *name, Visit &&visit) {
+  char path[MAX_SEARCH_PATH];
+  return join_path(dir, name, path, sizeof(path)) && is_dangling_link(path) &&
+         join_path(bootstrap, name, path, sizeof(path)) && visit(path);
+}
+
+// Offers `visit` each place `name` may be in where nothing else has it.
+template <typename Visit>
+LIBC_INLINE bool visit_default_paths(const char *name, Visit &&visit) {
+  for (const char *dir : DEFAULT_SEARCH_PATHS) {
+    char path[MAX_SEARCH_PATH];
+    if (join_path(dir, name, path, sizeof(path)) && visit(path))
+      return true;
+  }
+#if defined(__ANDROID__)
+  return visit_bootstrap_path(DEFAULT_SEARCH_PATHS[0], BOOTSTRAP_SEARCH_PATH,
+                              name, visit);
+#else
+  return false;
+#endif
 }
 
 // Turns the text of a path file into a colon separated list. Directories are
@@ -366,12 +409,7 @@ LIBC_INLINE bool visit_candidates(const char *name, const Requester *requester,
   if (system_paths != nullptr &&
       visit_path_list(system_paths->list(), name, nullptr, visit))
     return true;
-  for (const char *dir : DEFAULT_SEARCH_PATHS) {
-    char path[MAX_SEARCH_PATH];
-    if (join_path(dir, name, path, sizeof(path)) && visit(path))
-      return true;
-  }
-  return false;
+  return visit_default_paths(name, visit);
 }
 
 // Loads the object `name` stands for, from the first place it can be loaded
