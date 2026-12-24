@@ -14,13 +14,16 @@
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/macros/sanitizer.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, epoll_wait,
                    (int epfd, struct epoll_event *events, int maxevents,
                     int timeout)) {
-  auto result = linux_syscalls::epoll_wait(epfd, events, maxevents, timeout);
+  auto result = internal::cancellable([&] {
+    return linux_syscalls::epoll_wait(epfd, events, maxevents, timeout);
+  });
   if (!result) {
     libc_errno = result.error();
     return -1;
