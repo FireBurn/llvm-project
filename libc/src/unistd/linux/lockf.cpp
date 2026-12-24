@@ -24,6 +24,7 @@
 #include "src/__support/error_or.h"
 #include "src/__support/libc_errno.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -48,7 +49,8 @@ static ErrorOr<int> lockf_impl(int fd, int cmd, off_t len) {
     return linux_syscalls::fcntl(fd, F_SETLK, &fl);
   case F_LOCK:
     fl.l_type = F_WRLCK;
-    return linux_syscalls::fcntl(fd, F_SETLKW, &fl);
+    return internal::cancellable(
+        [&] { return linux_syscalls::fcntl(fd, F_SETLKW, &fl); });
   case F_TLOCK:
     fl.l_type = F_WRLCK;
     return linux_syscalls::fcntl(fd, F_SETLK, &fl);
