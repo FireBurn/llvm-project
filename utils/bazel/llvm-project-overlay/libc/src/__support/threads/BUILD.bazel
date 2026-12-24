@@ -536,6 +536,7 @@ libc_support_library(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
+        ":cancel",
         ":futex_utils",
         ":identifier",
         ":mutex",

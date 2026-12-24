@@ -63,9 +63,6 @@
 namespace LIBC_NAMESPACE_DECL {
 
 namespace internal {
-// Defined below, beside the rest of the cancellation machinery.
-static bool cancel_pending();
-
 RawMutex thread_creation_lock;
 } // namespace internal
 
@@ -701,8 +698,7 @@ ErrorOr<void> Thread::kill(int sig) {
 
 namespace internal {
 
-// True if the calling thread has been asked to stop and is willing to.
-static bool cancel_pending() {
+bool cancel_pending() {
   ThreadAttributes *attrib = current_thread().attrib;
   return attrib != nullptr &&
          attrib->cancel_state.load() == uint32_t(CancelState::ENABLE) &&
