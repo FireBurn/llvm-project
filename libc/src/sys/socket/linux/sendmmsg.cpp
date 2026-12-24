@@ -15,13 +15,15 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/sendmmsg.h"
 #include "src/__support/common.h"
 #include "src/__support/libc_errno.h"
+#include "src/__support/threads/cancel.h"
 
 namespace LIBC_NAMESPACE_DECL {
 
 LLVM_LIBC_FUNCTION(int, sendmmsg,
                    (int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
                     int flags)) {
-  auto result = linux_syscalls::sendmmsg(sockfd, msgvec, vlen, flags);
+  auto result = internal::cancellable(
+      [&] { return linux_syscalls::sendmmsg(sockfd, msgvec, vlen, flags); });
   if (!result.has_value()) {
     libc_errno = result.error();
     return -1;
