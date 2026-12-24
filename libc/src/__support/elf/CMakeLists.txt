@@ -266,11 +266,15 @@ add_header_library(
   DEPENDS
     .ld_config
     libc.hdr.elf_macros
+    libc.hdr.errno_macros
     libc.hdr.fcntl_macros
     libc.hdr.link_macros
+    libc.hdr.sys_stat_macros
     libc.hdr.types.size_t
     libc.hdr.types.ssize_t
+    libc.hdr.types.struct_stat
     libc.src.__support.CPP.optional
+    libc.src.__support.OSUtil.linux.stat.stat_at
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
     libc.src.__support.OSUtil.linux.syscall_wrappers.open
     libc.src.__support.OSUtil.linux.syscall_wrappers.read
@@ -279,6 +283,7 @@ add_header_library(
     libc.src.__support.elf.map_segments
     libc.src.__support.elf.module
     libc.src.__support.elf.run_path
+    libc.src.__support.error_or
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.properties.architectures
