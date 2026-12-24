@@ -51,6 +51,7 @@ add_entrypoint_object(
   DEPENDS
     libc.include.sys_socket
     libc.src.__support.OSUtil.osutil
+    libc.src.__support.threads.cancel
     libc.hdr.types.struct_sockaddr
     libc.hdr.types.socklen_t
     libc.src.errno.errno
@@ -199,6 +200,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_mmsghdr
     libc.src.__support.common
     libc.src.__support.OSUtil.linux.syscall_wrappers.sendmmsg
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
@@ -263,6 +265,7 @@ add_entrypoint_object(
     libc.hdr.types.struct_timespec
     libc.src.__support.common
     libc.src.__support.OSUtil.linux.syscall_wrappers.recvmmsg
+    libc.src.__support.threads.cancel
     libc.src.errno.errno
 )
 
