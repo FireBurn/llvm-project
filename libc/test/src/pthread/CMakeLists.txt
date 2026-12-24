@@ -166,19 +166,37 @@ add_libc_test(
     pthread_cancel_test.cpp
   DEPENDS
     libc.hdr.errno_macros
+    libc.hdr.time_macros
+    libc.hdr.types.struct_timespec
     libc.include.pthread
+    libc.include.semaphore
     libc.src.__support.CPP.atomic
     libc.src.pthread.pthread_attr_destroy
     libc.src.pthread.pthread_attr_init
     libc.src.pthread.pthread_attr_setstack
     libc.src.pthread.pthread_cancel
+    libc.src.pthread.pthread_cond_clockwait
+    libc.src.pthread.pthread_cond_destroy
+    libc.src.pthread.pthread_cond_init
+    libc.src.pthread.pthread_cond_signal
+    libc.src.pthread.pthread_cond_wait
+    libc.src.pthread.pthread_condattr_destroy
+    libc.src.pthread.pthread_condattr_init
+    libc.src.pthread.pthread_condattr_setpshared
     libc.src.pthread.pthread_create
     libc.src.pthread.pthread_join
+    libc.src.pthread.pthread_mutex_lock
+    libc.src.pthread.pthread_mutex_trylock
+    libc.src.pthread.pthread_mutex_unlock
     libc.src.pthread.pthread_setcancelstate
     libc.src.pthread.pthread_setcanceltype
     libc.src.pthread.pthread_testcancel
     libc.src.pthread.__pthread_cleanup_pop
     libc.src.pthread.__pthread_cleanup_push
+    libc.src.semaphore.sem_destroy
+    libc.src.semaphore.sem_init
+    libc.src.semaphore.sem_timedwait
+    libc.src.semaphore.sem_wait
     libc.src.unistd.close
     libc.src.unistd.pipe
     libc.src.unistd.read
