@@ -12,6 +12,9 @@
 //===----------------------------------------------------------------------===//
 
 #include "hdr/errno_macros.h"
+#include "hdr/time_macros.h"
+#include "hdr/types/sem_t.h"
+#include "hdr/types/struct_timespec.h"
 #include "src/__support/CPP/atomic.h"
 #include "src/pthread/__pthread_cleanup_pop.h"
 #include "src/pthread/__pthread_cleanup_push.h"
@@ -19,11 +22,26 @@
 #include "src/pthread/pthread_attr_init.h"
 #include "src/pthread/pthread_attr_setstack.h"
 #include "src/pthread/pthread_cancel.h"
+#include "src/pthread/pthread_cond_clockwait.h"
+#include "src/pthread/pthread_cond_destroy.h"
+#include "src/pthread/pthread_cond_init.h"
+#include "src/pthread/pthread_cond_signal.h"
+#include "src/pthread/pthread_cond_wait.h"
+#include "src/pthread/pthread_condattr_destroy.h"
+#include "src/pthread/pthread_condattr_init.h"
+#include "src/pthread/pthread_condattr_setpshared.h"
 #include "src/pthread/pthread_create.h"
 #include "src/pthread/pthread_join.h"
+#include "src/pthread/pthread_mutex_lock.h"
+#include "src/pthread/pthread_mutex_trylock.h"
+#include "src/pthread/pthread_mutex_unlock.h"
 #include "src/pthread/pthread_setcancelstate.h"
 #include "src/pthread/pthread_setcanceltype.h"
 #include "src/pthread/pthread_testcancel.h"
+#include "src/semaphore/sem_destroy.h"
+#include "src/semaphore/sem_init.h"
+#include "src/semaphore/sem_timedwait.h"
+#include "src/semaphore/sem_wait.h"
 #include "src/unistd/close.h"
 #include "src/unistd/pipe.h"
 #include "src/unistd/read.h"
@@ -131,6 +149,46 @@ static void *blocked_in_join(void *target) {
   LIBC_NAMESPACE::pthread_join(*static_cast<pthread_t *>(target), nullptr);
   past_the_end.store(1);
   return reinterpret_cast<void *>(1);
+}
+
+// Far enough ahead that only a request ends the wait.
+static constexpr struct timespec FAR_AWAY = {0x7fffffff, 0};
+
+static pthread_mutex_t condition_mutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t condition;
+static sem_t semaphore;
+
+static void unlock_the_mutex(void *) {
+  LIBC_NAMESPACE::pthread_mutex_unlock(&condition_mutex);
+}
+
+static void *blocked_in_cond_wait(void *) {
+  LIBC_NAMESPACE::pthread_mutex_lock(&condition_mutex);
+  TEST_CLEANUP_PUSH(unlock_the_mutex, nullptr);
+  for (;;)
+    LIBC_NAMESPACE::pthread_cond_wait(&condition, &condition_mutex);
+  TEST_CLEANUP_POP(0);
+}
+
+static void *blocked_in_cond_clockwait(void *) {
+  LIBC_NAMESPACE::pthread_mutex_lock(&condition_mutex);
+  TEST_CLEANUP_PUSH(unlock_the_mutex, nullptr);
+  while (LIBC_NAMESPACE::pthread_cond_clockwait(
+             &condition, &condition_mutex, CLOCK_MONOTONIC, &FAR_AWAY) == 0)
+    ;
+  past_the_end.store(1);
+  TEST_CLEANUP_POP(1);
+  return nullptr;
+}
+
+static void *blocked_in_sem_wait(void *) {
+  LIBC_NAMESPACE::sem_wait(&semaphore);
+  return nullptr;
+}
+
+static void *blocked_in_sem_timedwait(void *) {
+  LIBC_NAMESPACE::sem_timedwait(&semaphore, &FAR_AWAY);
+  return nullptr;
 }
 
 // Cancels the thread once it has had a chance to get where it is going.
@@ -283,6 +341,61 @@ TEST(LlvmLibcPthreadCancelTest, AFinishedThreadCanBeCancelled) {
   void *result = nullptr;
   ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
   EXPECT_EQ(result, reinterpret_cast<void *>(7));
+}
+
+// The mutex has to be held again when the handlers run, and the condition
+// variable has to be left without the thread that stopped.
+static void test_cancelled_wait(int pshared, void *(*wait)(void *)) {
+  pthread_condattr_t attr;
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_condattr_init(&attr), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_condattr_setpshared(&attr, pshared), 0);
+  ASSERT_EQ(LIBC_NAMESPACE::pthread_cond_init(&condition, &attr), 0);
+  for (int i = 0; i < 500; ++i) {
+    reset();
+    pthread_t thread;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, wait, nullptr),
+              0);
+    for (volatile int spin = 0; spin < i * 80; spin = spin + 1)
+      ;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_cancel(thread), 0);
+    void *result = nullptr;
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+    ASSERT_EQ(result, PTHREAD_CANCELED);
+    ASSERT_EQ(past_the_end.load(), 0);
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_trylock(&condition_mutex), 0);
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_mutex_unlock(&condition_mutex), 0);
+    ASSERT_EQ(LIBC_NAMESPACE::pthread_cond_signal(&condition), 0);
+  }
+  EXPECT_EQ(LIBC_NAMESPACE::pthread_cond_destroy(&condition), 0);
+  EXPECT_EQ(LIBC_NAMESPACE::pthread_condattr_destroy(&attr), 0);
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsAConditionVariableWait) {
+  test_cancelled_wait(PTHREAD_PROCESS_PRIVATE, blocked_in_cond_wait);
+  test_cancelled_wait(PTHREAD_PROCESS_SHARED, blocked_in_cond_wait);
+  test_cancelled_wait(PTHREAD_PROCESS_PRIVATE, blocked_in_cond_clockwait);
+  test_cancelled_wait(PTHREAD_PROCESS_SHARED, blocked_in_cond_clockwait);
+}
+
+TEST(LlvmLibcPthreadCancelTest, CancelsASemaphoreWait) {
+  ASSERT_EQ(LIBC_NAMESPACE::sem_init(&semaphore, 0, 0), 0);
+  void *(*const waits[])(void *) = {blocked_in_sem_wait,
+                                    blocked_in_sem_timedwait};
+  for (auto wait : waits) {
+    for (int i = 0; i < 500; ++i) {
+      reset();
+      pthread_t thread;
+      ASSERT_EQ(LIBC_NAMESPACE::pthread_create(&thread, nullptr, wait, nullptr),
+                0);
+      for (volatile int spin = 0; spin < i * 80; spin = spin + 1)
+        ;
+      ASSERT_EQ(LIBC_NAMESPACE::pthread_cancel(thread), 0);
+      void *result = nullptr;
+      ASSERT_EQ(LIBC_NAMESPACE::pthread_join(thread, &result), 0);
+      ASSERT_EQ(result, PTHREAD_CANCELED);
+    }
+  }
+  EXPECT_EQ(LIBC_NAMESPACE::sem_destroy(&semaphore), 0);
 }
 
 // The request comes at every point from before the thread starts to when it is
