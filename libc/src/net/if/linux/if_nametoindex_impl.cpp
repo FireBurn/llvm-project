@@ -16,14 +16,13 @@
 #include "hdr/errno_macros.h"
 #include "hdr/net_if_macros.h"
 #include "hdr/sys_ioctl_macros.h"
-#include "hdr/sys_socket_macros.h"
 #include "hdr/types/struct_ifreq.h"
 #include "src/__support/CPP/string_view.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/close.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/ioctl.h"
-#include "src/__support/OSUtil/linux/syscall_wrappers/socket.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/null_check.h"
+#include "src/net/if/linux/interface_socket.h"
 #include "src/string/memory_utils/inline_memcpy.h"
 
 namespace LIBC_NAMESPACE_DECL {
@@ -37,8 +36,7 @@ ErrorOr<unsigned int> if_nametoindex_impl(const char *ifname) {
   if (name.empty() || name.size() >= IF_NAMESIZE)
     return Error(ENODEV);
 
-  ErrorOr<int> fd =
-      linux_syscalls::socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+  ErrorOr<int> fd = open_interface_socket();
   if (!fd.has_value())
     return Error(fd.error());
 
