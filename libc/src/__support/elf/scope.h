@@ -115,6 +115,21 @@ LIBC_INLINE bool in_global_group(const ModuleSet &set, size_t index) {
 }
 #endif
 
+// The module whose dependencies the module at `index` looks symbols up in,
+// after the global scope: the one that was opened when it was loaded. Once that
+// has gone, as its later generation or its absence tells, the module itself.
+LIBC_INLINE size_t scope_root(const ModuleSet &set, size_t index) {
+  if (index < set.static_count)
+    return index;
+  const size_t root = set.mappings[index].opened_by;
+  if (root < set.static_count || root >= set.count ||
+      set.mappings[root].generation > set.mappings[index].generation ||
+      dl::canonical(static_cast<dl::Namespace *>(set.mappings[root].ns)) !=
+          dl::canonical(static_cast<dl::Namespace *>(set.mappings[index].ns)))
+    return index;
+  return root;
+}
+
 // Marks in `hidden` (set.count entries) the modules that `requester` cannot
 // see: the local ones it does not need, and the ones in other namespaces that
 // it does not need.
