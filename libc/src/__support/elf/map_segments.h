@@ -63,6 +63,9 @@ struct MappedModule {
   bool nodelete = false;
   // Opened by name with RTLD_GLOBAL, so in the global group.
   bool opened_global = false;
+  // The index of the object whose opening loaded this one. It sits in what
+  // would be padding, as programs already linked know the layout.
+  uint32_t opened_by = 0;
   // The file it was mapped from, for an object that is a file of its own. The
   // inode is zero for the others, and for what the kernel mapped.
   uint64_t device = 0;
