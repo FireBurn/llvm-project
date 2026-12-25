@@ -174,6 +174,11 @@ target_link_options(libc-test-dl-scope PRIVATE
 target_link_libraries(libc-test-dl-scope PRIVATE
   libc-test-dl-scope-user libc-test-dl-scope-provider)
 
+add_library(libc-test-dl-reopen SHARED dl_reopen_object.cpp)
+target_compile_options(libc-test-dl-reopen PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-reopen PRIVATE -nostdlib -Wl,-z,undefs)
+
 add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
 target_compile_options(libc-test-dl-weak-tls PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -653,6 +658,20 @@ add_libc_dynamic_test(
     -DLIBC_TEST_DL_MODE=RTLD_LAZY
   DEPENDS
     libc-test-dl-scope
+)
+
+add_libc_dynamic_test(
+  dlclose_reopen_test
+  SRCS
+    dlclose_reopen_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_REOPEN="$<TARGET_FILE:libc-test-dl-reopen>"
+    -DLIBC_TEST_DL_OBJECT="$<TARGET_FILE:libc-test-dl-object>"
+  LINK_OPTIONS
+    -Wl,--export-dynamic
+  DEPENDS
+    libc-test-dl-reopen
+    libc-test-dl-object
 )
 
 add_libc_dynamic_test(
