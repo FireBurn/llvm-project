@@ -96,6 +96,7 @@ add_libc_test(
     early_init_test.cpp
   DEPENDS
     libc.src.compat.__llvm_libc_early_init
+    libc.src.compat.progname
     libc.src.errno.program_invocation_name
     libc.src.errno.program_invocation_short_name
     libc.src.pthread.pthread_self

@@ -161,7 +161,8 @@ foreach(part user provider)
   string(TOUPPER ${part} part_macro)
   add_library(libc-test-dl-scope-${part} SHARED dl_scope_object.cpp)
   target_compile_options(libc-test-dl-scope-${part} PRIVATE
-    -fPIC -fno-exceptions -fno-rtti -DLIBC_TEST_SCOPE_${part_macro})
+    -fPIC -fno-exceptions -fno-rtti -fsemantic-interposition
+    -DLIBC_TEST_SCOPE_${part_macro})
   target_link_options(libc-test-dl-scope-${part} PRIVATE
     -nostdlib -Wl,-z,undefs -Wl,-z,lazy)
 endforeach()

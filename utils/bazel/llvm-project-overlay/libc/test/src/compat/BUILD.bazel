@@ -77,6 +77,7 @@ libc_test(
     srcs = ["early_init_test.cpp"],
     deps = [
         "//libc/src/compat:__llvm_libc_early_init",
+        "//libc/src/compat:progname",
         "//libc/src/errno:program_invocation_name",
         "//libc/src/errno:program_invocation_short_name",
         "//libc/src/pthread:self",
