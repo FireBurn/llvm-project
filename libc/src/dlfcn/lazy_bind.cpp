@@ -527,7 +527,7 @@ extern "C" [[gnu::used]] ElfW(Addr)
   // The definition may come from a module opened after this one.
   elf::SearchOrder order(set.modules, set.count);
   bool *hidden = static_cast<bool *>(__builtin_alloca(set.count));
-  elf::hide_from(set, requester, hidden);
+  elf::hide_from(set, elf::scope_root(set, requester), hidden);
   order.set_hidden(hidden);
   auto found = order.resolve(name, version);
   if (!found)
