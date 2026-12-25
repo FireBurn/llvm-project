@@ -156,6 +156,24 @@ target_compile_options(libc-test-dl-clearenv PRIVATE
 target_link_options(libc-test-dl-clearenv PRIVATE -nostdlib -Wl,-z,undefs)
 add_dependencies(libc-test-dl-clearenv libc-headers)
 
+# Three libraries, of which the first needs the other two.
+foreach(part user provider)
+  string(TOUPPER ${part} part_macro)
+  add_library(libc-test-dl-scope-${part} SHARED dl_scope_object.cpp)
+  target_compile_options(libc-test-dl-scope-${part} PRIVATE
+    -fPIC -fno-exceptions -fno-rtti -fsemantic-interposition
+    -DLIBC_TEST_SCOPE_${part_macro})
+  target_link_options(libc-test-dl-scope-${part} PRIVATE
+    -nostdlib -Wl,-z,undefs -Wl,-z,lazy)
+endforeach()
+add_library(libc-test-dl-scope SHARED dl_scope_object.cpp)
+target_compile_options(libc-test-dl-scope PRIVATE
+  -fPIC -fno-exceptions -fno-rtti)
+target_link_options(libc-test-dl-scope PRIVATE
+  -nostdlib -Wl,-z,undefs -Wl,-z,lazy -Wl,--no-as-needed)
+target_link_libraries(libc-test-dl-scope PRIVATE
+  libc-test-dl-scope-user libc-test-dl-scope-provider)
+
 add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
 target_compile_options(libc-test-dl-weak-tls PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -613,6 +631,28 @@ add_libc_dynamic_test(
     libc-test-dl-clearenv
   DEPENDS
     libc-test-dl-clearenv
+)
+
+add_libc_dynamic_test(
+  dlopen_scope_test
+  SRCS
+    dlopen_scope_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_SCOPE="$<TARGET_FILE:libc-test-dl-scope>"
+    -DLIBC_TEST_DL_MODE=RTLD_NOW
+  DEPENDS
+    libc-test-dl-scope
+)
+
+add_libc_dynamic_test(
+  dlopen_scope_lazy_test
+  SRCS
+    dlopen_scope_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_SCOPE="$<TARGET_FILE:libc-test-dl-scope>"
+    -DLIBC_TEST_DL_MODE=RTLD_LAZY
+  DEPENDS
+    libc-test-dl-scope
 )
 
 add_libc_dynamic_test(
