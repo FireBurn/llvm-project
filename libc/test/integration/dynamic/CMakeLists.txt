@@ -174,6 +174,21 @@ target_link_options(libc-test-dl-scope PRIVATE
 target_link_libraries(libc-test-dl-scope PRIVATE
   libc-test-dl-scope-user libc-test-dl-scope-provider)
 
+foreach(part IN ITEMS object huge user)
+  string(TOUPPER ${part} part_macro)
+  set(static_tls_source dl_static_tls_object.cpp)
+  if(part STREQUAL "user")
+    set(static_tls_source dl_static_tls_user.cpp)
+  endif()
+  add_library(libc-test-dl-static-tls-${part} SHARED ${static_tls_source})
+  target_compile_options(libc-test-dl-static-tls-${part} PRIVATE
+    -fPIC -fno-exceptions -fno-rtti -DLIBC_TEST_${part_macro})
+  target_link_options(libc-test-dl-static-tls-${part} PRIVATE
+    -nostdlib -Wl,-z,undefs)
+endforeach()
+target_link_libraries(libc-test-dl-static-tls-user PRIVATE
+  libc-test-dl-static-tls-object)
+
 add_library(libc-test-dl-reopen SHARED dl_reopen_object.cpp)
 target_compile_options(libc-test-dl-reopen PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -658,6 +673,20 @@ add_libc_dynamic_test(
     -DLIBC_TEST_DL_MODE=RTLD_LAZY
   DEPENDS
     libc-test-dl-scope
+)
+
+add_libc_dynamic_test(
+  dlopen_static_tls_test
+  SRCS
+    dlopen_static_tls_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_STATIC_TLS="$<TARGET_FILE:libc-test-dl-static-tls-object>"
+    -DLIBC_TEST_DL_STATIC_TLS_HUGE="$<TARGET_FILE:libc-test-dl-static-tls-huge>"
+    -DLIBC_TEST_DL_STATIC_TLS_USER="$<TARGET_FILE:libc-test-dl-static-tls-user>"
+  DEPENDS
+    libc-test-dl-static-tls-object
+    libc-test-dl-static-tls-huge
+    libc-test-dl-static-tls-user
 )
 
 add_libc_dynamic_test(

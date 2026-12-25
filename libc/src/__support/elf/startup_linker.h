@@ -655,6 +655,7 @@ private:
     set->count = n;
     set->static_count = n;
     set->page_size = page_size_;
+    set->tls_surplus = tls_block_.storage != nullptr ? TLS_SURPLUS : 0;
 #ifdef __ANDROID__
     if (namespaces_ != nullptr)
       set->namespaces = namespaces_->namespaces;
