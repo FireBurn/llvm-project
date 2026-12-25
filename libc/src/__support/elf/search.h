@@ -26,6 +26,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/readlink.h"
 #include "src/__support/elf/ld_config.h"
 #include "src/__support/elf/load_module.h"
+#include "src/__support/elf/map_segments.h"
 #include "src/__support/elf/module.h"
 #include "src/__support/elf/run_path.h"
 #include "src/__support/macros/attributes.h"
@@ -267,18 +268,6 @@ LIBC_INLINE bool visit_path_list(const char *list, const char *name,
   return false;
 }
 
-// Calls `visit` with each path the object `name` stands for could be at, in
-// the order a loader is expected to look, until it returns true: a name with a
-// directory in it is taken as it is, and a bare one is looked for under the
-// asking object's DT_RPATH, then under `library_path`, then under its
-// DT_RUNPATH, then under what the system's path file lists, then under the
-// default directories. The two run paths sit on either side of
-// LD_LIBRARY_PATH, which is what tells them apart.
-//
-// `requester` is the module whose run path applies, or null where none does.
-// `origin` is what $ORIGIN in that run path stands for, or null for the
-// directory of the requester's own name. `system_paths` is null where no path
-// file is to be read.
 #if defined(__ANDROID__)
 LIBC_INLINE bool is_system_library(const char *path) {
   const char *prefix = "/system/";
@@ -291,9 +280,61 @@ LIBC_INLINE bool is_system_library(const char *path) {
 }
 #endif
 
+// Whatever a library is being looked for on behalf of.
+struct Requester {
+  // The modules loaded so far, of which this is the one at `index`.
+  const Module *modules;
+  const MappedModule *mappings;
+  size_t index;
+  // Where the executable, the first module, really is.
+  const char *executable_origin;
+
+  LIBC_INLINE const Module &module() const { return modules[index]; }
+  // What $ORIGIN is the directory of, for a run path of the module at `i`.
+  LIBC_INLINE const char *origin(size_t i) const {
+    return i == 0 && executable_origin != nullptr ? executable_origin
+                                                  : modules[i].name();
+  }
+};
+
+// Tries the DT_RPATH of the requester, then of what it was loaded for, and so
+// on back to the executable. A requester with a DT_RUNPATH has none of them
+// apply. bionic has no such inheritance.
 template <typename Visit>
-LIBC_INLINE bool visit_candidates(const char *name, const Module *requester,
-                                  const char *origin, const char *library_path,
+LIBC_INLINE bool visit_rpaths(const Requester &requester, const char *name,
+                              Visit &&visit) {
+  if (runpath_of(requester.module()) != nullptr)
+    return false;
+  for (size_t i = requester.index;;) {
+    if (visit_path_list(rpath_of(requester.modules[i]), name,
+                        requester.origin(i), visit))
+      return true;
+#if defined(__ANDROID__)
+    return false;
+#else
+    const size_t next = requester.mappings[i].loaded_by;
+    if (next >= i)
+      return false;
+    i = next;
+#endif
+  }
+}
+
+// Calls `visit` with each path the object `name` stands for could be at, in
+// the order a loader is expected to look, until it returns true: a name with a
+// directory in it is taken as it is, and a bare one is looked for under the
+// asking object's DT_RPATH, then under `library_path`, then under its
+// DT_RUNPATH, then under what the system's path file lists, then under the
+// default directories. The two run paths sit on either side of
+// LD_LIBRARY_PATH, which is what tells them apart.
+//
+// `requester` is null where no run path applies. `library_origin` is the file
+// that $ORIGIN in `library_path` is the directory of, which is the executable.
+// `system_paths` is null where no path file is to be read.
+template <typename Visit>
+LIBC_INLINE bool visit_candidates(const char *name, const Requester *requester,
+                                  const char *library_origin,
+                                  const char *library_path,
                                   SystemPaths *system_paths, Visit &&visit) {
   if (name == nullptr)
     return false;
@@ -302,22 +343,20 @@ LIBC_INLINE bool visit_candidates(const char *name, const Module *requester,
     if (*p == '/')
       return visit(name);
 
-  if (requester != nullptr && origin == nullptr)
-    origin = requester->name();
-  if (requester != nullptr &&
-      visit_path_list(rpath_of(*requester), name, origin, visit))
+  if (requester != nullptr && visit_rpaths(*requester, name, visit))
     return true;
-  if (visit_path_list(library_path, name, nullptr, visit))
+  if (visit_path_list(library_path, name, library_origin, visit))
     return true;
   if (requester != nullptr &&
-      visit_path_list(runpath_of(*requester), name, origin, visit))
+      visit_path_list(runpath_of(requester->module()), name,
+                      requester->origin(requester->index), visit))
     return true;
 #if defined(__ANDROID__)
   // What a system library needs is the system's, whatever the program's own
   // configuration puts first: bionic searches for it in the namespace the
   // library came from. A vendor program given the system's libbinder_ndk must
   // be given the system's libbinder with it.
-  if (requester != nullptr && is_system_library(requester->name())) {
+  if (requester != nullptr && is_system_library(requester->module().name())) {
     char path[MAX_SEARCH_PATH];
     if (join_path(DEFAULT_SEARCH_PATHS[0], name, path, sizeof(path)) &&
         visit(path))
@@ -338,18 +377,19 @@ LIBC_INLINE bool visit_candidates(const char *name, const Module *requester,
 // Loads the object `name` stands for, from the first place it can be loaded
 // from. See visit_candidates for where that looks.
 LIBC_INLINE cpp::optional<LoadedModule>
-find_and_load(const char *name, const Module *requester, const char *origin,
-              const char *library_path, SystemPaths *system_paths,
-              size_t page_size) {
+find_and_load(const char *name, const Requester *requester,
+              const char *library_origin, const char *library_path,
+              SystemPaths *system_paths, size_t page_size) {
   LoadedModule found;
-  const bool ok = visit_candidates(name, requester, origin, library_path,
-                                   system_paths, [&](const char *path) {
-                                     auto loaded = load_module(path, page_size);
-                                     if (!loaded.has_value())
-                                       return false;
-                                     found = loaded.value();
-                                     return true;
-                                   });
+  const bool ok =
+      visit_candidates(name, requester, library_origin, library_path,
+                       system_paths, [&](const char *path) {
+                         auto loaded = load_module(path, page_size);
+                         if (!loaded.has_value())
+                           return false;
+                         found = loaded.value();
+                         return true;
+                       });
   if (!ok)
     return cpp::nullopt;
   found.module.found_as(name);

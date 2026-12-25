@@ -106,8 +106,7 @@ public:
         requester.for_each_needed([&](const char *name) {
           if (failed || already_loaded(name))
             return;
-          if (!load_dependency(requester, i == 0 ? executable_origin_ : nullptr,
-                               name))
+          if (!load_dependency(i, name))
             failed = true;
         });
         if (failed)
@@ -249,12 +248,11 @@ private:
       }
       // The executable is what a relative run path is taken against, and it
       // is the only module loaded at this point.
-      auto loaded = find_and_load(name, &modules_[0], executable_origin_,
-                                  library_path_, &system_paths_, page_size_);
+      auto loaded = search(0, name);
       if (!loaded.has_value())
         continue;
       const size_t first = count_;
-      remember(loaded.value());
+      remember(loaded.value(), 0);
       // An object whose own libraries are not there, as with one built for
       // another C library, is dropped whole rather than failing the program.
       if (!load_preload_dependencies(first)) {
@@ -343,9 +341,11 @@ private:
   }
 
   // Loads `name` from the namespace `ns`'s own paths and the requester's run
-  // path. Returns false where it is not there.
+  // path. Returns false where it is not there. `from` is the requester's
+  // index, or zero where there is none.
   LIBC_INLINE bool load_from(size_t ns, const char *name,
-                             const Module *requester, const char *origin) {
+                             const Module *requester, const char *origin,
+                             size_t from) {
     const dl::Namespace &space = namespaces_->namespaces[ns];
     auto visit = [&](const char *path) {
       auto loaded = load_module(path, page_size_);
@@ -355,7 +355,7 @@ private:
       namespaces_->visible[count_] = uint64_t(1) << ns;
       namespaces_->global[count_] = false;
       loaded.value().module.found_as(name);
-      return remember(loaded.value());
+      return remember(loaded.value(), from);
     };
     for (const char *p = name; *p != '\0'; ++p)
       if (*p == '/')
@@ -377,14 +377,15 @@ private:
   // Finds `name` for something in the namespace `ns`: there first, then in
   // the namespaces it is linked to for that name.
   LIBC_INLINE bool resolve_in(size_t ns, const char *name,
-                              const Module *requester, const char *origin) {
+                              const Module *requester, const char *origin,
+                              size_t from) {
     if (find_visible(ns, name) != count_)
       return true;
     if (count_ >= MAX_STARTUP_MODULES) {
       report("too many shared objects\n");
       return false;
     }
-    if (load_from(ns, name, requester, origin))
+    if (load_from(ns, name, requester, origin, from))
       return true;
     for (const dl::NamespaceLink *link = namespaces_->namespaces[ns].links;
          link != nullptr; link = link->next) {
@@ -396,7 +397,7 @@ private:
         namespaces_->visible[found] |= uint64_t(1) << ns;
         return true;
       }
-      if (load_from(target, name, nullptr, nullptr)) {
+      if (load_from(target, name, nullptr, nullptr, from)) {
         namespaces_->visible[count_ - 1] |= uint64_t(1) << ns;
         return true;
       }
@@ -412,7 +413,7 @@ private:
         if (failed || is_glibc_interpreter(name))
           return;
         if (!resolve_in(namespaces_->home[i], name, &requester,
-                        i == 0 ? executable_origin_ : nullptr))
+                        i == 0 ? executable_origin_ : nullptr, i))
           failed = true;
       });
       if (failed)
@@ -428,7 +429,7 @@ private:
     const size_t first = count_;
     if (count_ >= MAX_STARTUP_MODULES ||
         !load_from(namespaces_->find("system"), "libcrash_handler_llvm_libc.so",
-                   nullptr, nullptr))
+                   nullptr, nullptr, 0))
       return;
     namespaces_->global[first] = true;
     if (!load_dependencies_in_namespaces(first)) {
@@ -444,10 +445,8 @@ private:
     const size_t first = count_;
     if (count_ >= MAX_STARTUP_MODULES)
       return;
-    auto loaded =
-        find_and_load("libcrash_handler_llvm_libc.so", &modules_[0], nullptr,
-                      library_path_, &system_paths_, page_size_);
-    if (!loaded.has_value() || !remember(loaded.value()))
+    auto loaded = search(0, "libcrash_handler_llvm_libc.so");
+    if (!loaded.has_value() || !remember(loaded.value(), 0))
       return;
     bool failed = false;
     for (size_t i = first; i < count_ && !failed; ++i) {
@@ -455,8 +454,7 @@ private:
       requester.for_each_needed([&](const char *name) {
         if (failed || already_loaded(name))
           return;
-        if (count_ >= MAX_STARTUP_MODULES ||
-            !load_dependency(requester, nullptr, name))
+        if (count_ >= MAX_STARTUP_MODULES || !load_dependency(i, name))
           failed = true;
       });
     }
@@ -504,13 +502,12 @@ private:
           failed = true;
           return;
         }
-        auto loaded = find_and_load(needed, &requester, nullptr, library_path_,
-                                    &system_paths_, page_size_);
+        auto loaded = search(i, needed);
         if (!loaded.has_value()) {
           failed = true;
           return;
         }
-        remember(loaded.value());
+        remember(loaded.value(), i);
       });
       if (failed)
         return false;
@@ -518,28 +515,32 @@ private:
     return true;
   }
 
-  // Loads `name` for `from`, looking where a loader is expected to, as dlopen
-  // does too.
-  //
-  // `origin` is what $ORIGIN in `from`'s run path stands for, or null for the
-  // directory of its own name.
-  LIBC_INLINE bool load_dependency(const Module &from, const char *origin,
-                                   const char *name) {
+  // Finds `name` for the module at `from` and maps it, looking where a loader
+  // is expected to, as dlopen does too.
+  LIBC_INLINE cpp::optional<LoadedModule> search(size_t from,
+                                                 const char *name) {
+    const Requester requester{modules_, mappings_, from, executable_origin_};
+    return find_and_load(name, &requester, executable_origin_, library_path_,
+                         &system_paths_, page_size_);
+  }
+
+  // Loads `name` for the module at `from`.
+  LIBC_INLINE bool load_dependency(size_t from, const char *name) {
     if (count_ >= MAX_STARTUP_MODULES) {
       report("too many shared objects\n");
       return false;
     }
-    auto loaded = find_and_load(name, &from, origin, library_path_,
-                                &system_paths_, page_size_);
+    auto loaded = search(from, name);
     if (!loaded.has_value())
       return missing(name);
-    return remember(loaded.value());
+    return remember(loaded.value(), from);
   }
 
   // Adds a module, unless it is a file already loaded under another name: an
   // object reached by two names has to be one object. Each namespace has a
   // copy of its own.
-  LIBC_INLINE bool remember(const LoadedModule &loaded) {
+  // `from` is the module it was loaded for.
+  LIBC_INLINE bool remember(const LoadedModule &loaded, size_t from) {
 #ifdef __ANDROID__
     const bool shared = namespaces_ == nullptr;
 #else
@@ -556,6 +557,7 @@ private:
       }
     }
     mappings_[count_] = loaded.mapping;
+    mappings_[count_].loaded_by = static_cast<uint32_t>(from);
     modules_[count_] = loaded.module;
     ++count_;
     return true;
