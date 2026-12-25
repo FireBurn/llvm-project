@@ -103,6 +103,8 @@ add_object_library(
     libc.hdr.errno_macros
     libc.hdr.sched_macros
     libc.hdr.sys_mman_macros
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.static_tls
     libc.src.sys.single_threaded.__libc_single_threaded
     libc.src.__support.CPP.atomic
     libc.src.__support.CPP.optional

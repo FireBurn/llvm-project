@@ -77,6 +77,13 @@ constexpr size_t TLS_BIONIC_SLOTS_END = 0;
 // with -fstack-protector.
 constexpr size_t TLS_STACK_GUARD_OFFSET = 0x28;
 
+// Room kept at the far end of every thread's block for libraries opened later
+// whose code reaches its thread locals at a fixed offset from the thread
+// pointer, as the initial exec model does. bionic refuses such libraries.
+constexpr size_t TLS_SURPLUS = TLS_BIONIC_SLOTS ? 0 : 4096;
+// The strictest alignment that those can always be given.
+constexpr size_t TLS_SURPLUS_ALIGNMENT = TLS_BIONIC_SLOTS ? 1 : 64;
+
 LIBC_INLINE constexpr size_t round_up(size_t value, size_t alignment) {
   if (alignment <= 1)
     return value;

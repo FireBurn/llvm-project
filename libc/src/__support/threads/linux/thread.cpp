@@ -38,6 +38,8 @@
 #include "src/__support/OSUtil/syscall.h" // For syscall functions.
 #include "src/__support/common.h"
 #include "src/__support/elf/dynamic_blocks.h"
+#include "src/__support/elf/passive_abi.h"
+#include "src/__support/elf/static_tls.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/cancel.h"
@@ -353,6 +355,10 @@ int Thread::run(ThreadStyle style, ThreadRunner runner, void *arg, void *stack,
   __libc_single_threaded = 0;
 
   internal::thread_creation_lock.lock();
+  // dlopen holds the lock while it does the same for the threads there are.
+  if (const elf::ModuleSet *modules = elf::process_modules();
+      modules != nullptr && modules->linked)
+    elf::copy_static_tls(*modules, modules->static_count, tls.tp);
   auto clone_result = linux_syscalls::clone(
       start_thread, reinterpret_cast<void *>(adjusted_stack),
       CLONE_SYSCALL_FLAGS, start_args, &attrib->tid,

@@ -245,7 +245,12 @@ public:
     static_count_ = static_count;
     dynamic_descriptor_ = dynamic_descriptor;
   }
-  LIBC_INLINE size_t static_count() const { return static_count_; }
+  // Whether the module at `index` has a place there. One opened later can have
+  // been given one, and then has an offset, which is never zero.
+  LIBC_INLINE bool has_static_block(size_t index) const {
+    return tls_offsets_ != nullptr &&
+           (index < static_count_ || tls_offsets_[index] != 0);
+  }
   LIBC_INLINE ElfW(Addr) dynamic_descriptor() const {
     return dynamic_descriptor_;
   }
@@ -290,6 +295,9 @@ struct BindResult {
   // say which one it was. A count on its own leaves the reader to work that
   // out with a disassembler.
   const char *missing = nullptr;
+  // That symbol is defined, but is a thread local of a module with no place in
+  // the static block, which the code that uses it needs.
+  bool no_static_tls = false;
 };
 
 // Applies one table of symbol relocations against the search order.
@@ -396,7 +404,7 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
 #if defined(LIBC_TARGET_ARCH_IS_X86_64) ||                                     \
     defined(LIBC_TARGET_ARCH_IS_AARCH64) ||                                    \
     defined(LIBC_TARGET_ARCH_IS_ANY_RISCV)
-      if (module < order.static_count() && offsets != nullptr) {
+      if (order.has_static_block(module)) {
         descriptor[0] =
             reinterpret_cast<ElfW(Addr)>(&__llvm_libc_tlsdesc_static);
         descriptor[1] = static_cast<ElfW(Addr)>(offsets[module]) + offset;
@@ -436,17 +444,16 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
           result.missing = name;
         continue;
       }
-      intptr_t block = 0;
+      size_t module = target_index;
       ElfW(Addr) value = 0;
       if (symbol_index == 0 || symbol.st_shndx != SHN_UNDEF) {
         // Either no symbol at all, where the addend alone gives the offset
         // within this module's block, or one defined here. Most of a libc's
         // own thread locals are hidden, so they are in no hash table and can
         // only be resolved here rather than through the search order.
-        block = offsets[target_index];
         value = symbol_index == 0 ? 0 : symbol.st_value;
       } else if (auto defined = order.find(name, 0, version)) {
-        block = offsets[defined->module];
+        module = defined->module;
         value = defined->value;
       } else if (symbol_binding(symbol.st_info) == STB_WEAK) {
         ++result.bound;
@@ -457,10 +464,18 @@ LIBC_INLINE BindResult bind_relocations(const Module &target,
           result.missing = name;
         continue;
       }
+      if (!order.has_static_block(module)) {
+        ++result.unresolved;
+        if (result.missing == nullptr) {
+          result.missing = name;
+          result.no_static_tls = true;
+        }
+        continue;
+      }
       auto *slot =
           reinterpret_cast<ElfW(Addr) *>(target.load_bias() + rela->r_offset);
-      *slot = static_cast<ElfW(Addr)>(block + static_cast<intptr_t>(value) +
-                                      rela->r_addend);
+      *slot = static_cast<ElfW(Addr)>(
+          offsets[module] + static_cast<intptr_t>(value) + rela->r_addend);
       ++result.bound;
       continue;
     }
@@ -558,7 +573,8 @@ LIBC_INLINE BindResult bind_module(const Module &target, size_t target_index,
   a.bound += apply_irelative(target, target.relocations());
   b.bound += apply_irelative(target, target.plt_relocations());
   return BindResult{a.bound + b.bound, a.unresolved + b.unresolved, b.deferred,
-                    a.missing != nullptr ? a.missing : b.missing};
+                    a.missing != nullptr ? a.missing : b.missing,
+                    a.missing != nullptr ? a.no_static_tls : b.no_static_tls};
 }
 
 // Whether the module was linked to have everything bound at load time, which
