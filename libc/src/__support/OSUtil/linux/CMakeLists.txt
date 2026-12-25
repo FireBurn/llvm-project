@@ -75,11 +75,8 @@ add_header_library(
     libc.hdr.errno_macros
     libc.hdr.fcntl_macros
     libc.hdr.limits_macros
-    libc.hdr.sys_stat_macros
-    libc.hdr.types.mode_t
     libc.hdr.types.size_t
     libc.hdr.types.ssize_t
-    libc.src.__support.OSUtil.linux.stat.stat_at
     libc.src.__support.common
     libc.src.__support.CPP.optional
     libc.src.__support.CPP.string
@@ -88,7 +85,6 @@ add_header_library(
     libc.src.__support.macros.config
     libc.src.__support.OSUtil.linux.syscall_wrappers.getcwd
     libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
-    libc.hdr.types.struct_stat
     libc.src.__support.OSUtil.path
     libc.src.string.memory_utils.inline_memcpy
 )
