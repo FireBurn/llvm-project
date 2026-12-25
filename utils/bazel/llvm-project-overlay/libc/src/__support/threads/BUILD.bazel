@@ -374,6 +374,8 @@ libc_support_library(
         "//libc/hdr:sys_resource_macros",
         "//libc/src/__support:common",
         "//libc/src/__support:elf_dynamic_blocks",
+        "//libc/src/__support:elf_passive_abi",
+        "//libc/src/__support:elf_static_tls",
         "//libc/src/__support:error_or",
         "//libc/src/__support:fixedvector",
         "//libc/src/__support/CPP:array",

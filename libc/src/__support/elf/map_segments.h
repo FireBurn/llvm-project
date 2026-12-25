@@ -54,6 +54,8 @@ struct MappedModule {
   // The next ones sit in what would be padding, as programs already linked
   // know the layout.
   //
+  // Opened later, but with a place in every thread's static block.
+  bool static_tls = false;
   // Closed, and its finalisers run, but something opened since keeps it from
   // being unmapped. Opening it again initialises it again.
   bool finalised = false;

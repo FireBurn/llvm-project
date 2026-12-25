@@ -43,13 +43,14 @@ LLVM_LIBC_FUNCTION(void *, __tls_get_addr, (TlsIndex * index)) {
   if (index->ti_module >= elf::module_count(modules))
     return nullptr;
 
-  if (index->ti_module < modules.static_count) {
-    const intptr_t *offsets =
-        __atomic_load_n(&modules.tls_offsets, __ATOMIC_ACQUIRE);
-    if (offsets == nullptr)
-      return nullptr;
+  const intptr_t *offsets =
+      __atomic_load_n(&modules.tls_offsets, __ATOMIC_ACQUIRE);
+  if (offsets == nullptr)
+    return nullptr;
+  const intptr_t offset = offsets[index->ti_module];
+  // A module opened later has an offset if it was given a place there too.
+  if (index->ti_module < modules.static_count || offset != 0) {
     const uintptr_t base = elf::thread_pointer();
-    const intptr_t offset = offsets[index->ti_module];
     return reinterpret_cast<void *>(base + static_cast<uintptr_t>(offset) +
                                     index->ti_offset + elf::TLS_OFFSET_BIAS);
   }
