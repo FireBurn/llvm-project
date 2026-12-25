@@ -406,6 +406,15 @@ static void append_module(elf::ModuleSet &set, const elf::LoadedModule &loaded,
   elf::set_module_count(set, at + 1);
 }
 
+// Initialises again a module that was closed but could not be unmapped, now
+// that something wants it.
+static void revive(elf::ModuleSet &set, size_t index) {
+  if (!set.mappings[index].finalised)
+    return;
+  set.mappings[index].finalised = false;
+  dl::run_initialisers(set.modules[index]);
+}
+
 // Finds a loaded module in the namespaces that `ns` is linked to, where the
 // link lets it through. A path stands for the file it leads to, wherever `ns`
 // may load files from: what is asked for is there already. Android's programs
@@ -574,6 +583,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     if ((mode & RTLD_NODELETE) != 0)
       set.mappings[existing].nodelete = true;
     ++set.references[existing];
+    revive(set, existing);
     return dl::handle_for(existing);
   }
 
@@ -588,6 +598,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
       if ((mode & RTLD_NODELETE) != 0)
         set.mappings[existing].nodelete = true;
       ++set.references[existing];
+      revive(set, existing);
       return dl::handle_for(existing);
     }
 #ifdef __ANDROID__
@@ -622,6 +633,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
       set.mappings[handle_index].nodelete = true;
     ++set.references[handle_index];
     link::announce_link_maps(r_debug::RT_CONSISTENT);
+    write.release();
+    revive(set, handle_index);
     return dl::handle_for(handle_index);
   }
   if (top != Resolved::Loaded) {
@@ -770,19 +783,33 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   link::announce_link_maps(r_debug::RT_CONSISTENT);
   write.release();
 
+  // One of the initialisers may open another library, which is initialised by
+  // that call and not again here.
+  const size_t last = set.count;
+
   // Dependencies are initialised before what needs them. More new modules than
   // the order can hold at once, which nothing opens, are run backwards, which
   // puts each after those loaded on its behalf.
+  for (size_t i = first; i < last; ++i) {
+    const elf::Module module = set.modules[i];
+    module.for_each_needed([&](const char *name) {
+      const size_t needed = elf::scope_internal::find_needed(set, i, name);
+      if (needed < first && set.mappings[needed].finalised) {
+        ++set.references[needed];
+        revive(set, needed);
+      }
+    });
+  }
   constexpr size_t MAX_ORDERED = elf::MAX_PROCESS_MODULES;
-  const size_t added = set.count - first;
+  const size_t added = last - first;
   if (added <= MAX_ORDERED) {
     size_t order[MAX_ORDERED];
     bool visited[MAX_ORDERED];
-    elf::init_order(set.modules, first, set.count, order, visited);
+    elf::init_order(set.modules, first, last, order, visited);
     for (size_t i = 0; i < added; ++i)
       dl::run_initialisers(set.modules[order[i]]);
   } else {
-    for (size_t i = set.count; i > first; --i)
+    for (size_t i = last; i > first; --i)
       dl::run_initialisers(set.modules[i - 1]);
   }
   // Whatever an initialiser tried and failed at is not this call's failure.

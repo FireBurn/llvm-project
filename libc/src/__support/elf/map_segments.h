@@ -51,6 +51,12 @@ struct MappedModule {
   // Opened with RTLD_LOCAL, so outside the global scope: a lookup through
   // RTLD_DEFAULT does not see it, and only a module that needs it does.
   bool local = false;
+  // The next ones sit in what would be padding, as programs already linked
+  // know the layout.
+  //
+  // Closed, and its finalisers run, but something opened since keeps it from
+  // being unmapped. Opening it again initialises it again.
+  bool finalised = false;
   // The linker namespace the module was loaded into. Null for the default
   // one, which is where everything the startup linker loaded is.
   void *ns = nullptr;
