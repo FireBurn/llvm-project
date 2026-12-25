@@ -63,6 +63,10 @@ struct ModuleSet {
   // Set once the startup linker has finished, so a caller can tell a linked
   // process from one that was started some other way.
   bool linked;
+  // How much room each thread's block has past the startup modules, for ones
+  // opened later. It sits in what would be padding, as programs already linked
+  // know the layout.
+  uint32_t tls_surplus;
   // The namespaces the loader read, the default one first, or null. It is a
   // dl::Namespace, which this header does not describe.
   void *namespaces;
