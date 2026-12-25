@@ -194,6 +194,30 @@ target_compile_options(libc-test-dl-reopen PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
 target_link_options(libc-test-dl-reopen PRIVATE -nostdlib -Wl,-z,undefs)
 
+# The last two are in a directory which only the first one's DT_RPATH names, and
+# whose path is longer than 256 characters.
+string(REPEAT "long" 40 long_name)
+set(rpath_dir ${CMAKE_CURRENT_BINARY_DIR}/${long_name}/${long_name})
+foreach(part IN ITEMS leaf middle outer)
+  string(TOUPPER ${part} part_macro)
+  add_library(libc-test-dl-rpath-${part} SHARED dl_rpath_object.cpp)
+  target_compile_options(libc-test-dl-rpath-${part} PRIVATE
+    -fPIC -fno-exceptions -fno-rtti -DLIBC_TEST_RPATH_${part_macro})
+  target_link_options(libc-test-dl-rpath-${part} PRIVATE
+    -nostdlib -Wl,-z,undefs)
+  set_target_properties(libc-test-dl-rpath-${part} PROPERTIES
+    SKIP_BUILD_RPATH TRUE)
+  if(NOT part STREQUAL "outer")
+    set_target_properties(libc-test-dl-rpath-${part} PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY ${rpath_dir})
+  endif()
+endforeach()
+target_link_libraries(libc-test-dl-rpath-middle PRIVATE libc-test-dl-rpath-leaf)
+target_link_libraries(libc-test-dl-rpath-outer PRIVATE
+  libc-test-dl-rpath-middle)
+target_link_options(libc-test-dl-rpath-outer PRIVATE
+  -Wl,--disable-new-dtags -Wl,-rpath,${rpath_dir})
+
 add_library(libc-test-dl-weak-tls SHARED dl_weak_tls_object.cpp)
 target_compile_options(libc-test-dl-weak-tls PRIVATE
   -fPIC -fno-exceptions -fno-rtti)
@@ -701,6 +725,26 @@ add_libc_dynamic_test(
   DEPENDS
     libc-test-dl-reopen
     libc-test-dl-object
+)
+
+add_libc_dynamic_test(
+  inherited_rpath_test
+  SRCS
+    inherited_rpath_test.cpp
+  LINK_LIBRARIES
+    libc-test-dl-rpath-outer
+  DEPENDS
+    libc-test-dl-rpath-outer
+)
+
+add_libc_dynamic_test(
+  inherited_rpath_dlopen_test
+  SRCS
+    inherited_rpath_test.cpp
+  COMPILE_OPTIONS
+    -DLIBC_TEST_DL_RPATH="$<TARGET_FILE:libc-test-dl-rpath-outer>"
+  DEPENDS
+    libc-test-dl-rpath-outer
 )
 
 add_libc_dynamic_test(
