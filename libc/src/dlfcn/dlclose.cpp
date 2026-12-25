@@ -65,6 +65,16 @@ LLVM_LIBC_FUNCTION(int, dlclose, (void *handle)) {
                            set.mappings[index].reservation_size);
     unregister_atfork_callbacks_in(set.mappings[index].reservation,
                                    set.mappings[index].reservation_size);
+    // A finaliser may have opened something. Where that is this object it is
+    // in use again, and otherwise it cannot be dropped from the middle.
+    if (set.references[index] != 0) {
+      elf::run_initialisers(set.modules[index]);
+      return 0;
+    }
+    if (index + 1 != set.count) {
+      set.mappings[index].finalised = true;
+      return 0;
+    }
     link::announce_link_maps(r_debug::RT_DELETE);
     // Whatever walks the modules without the load lock has to be out of this
     // one before it is unmapped, and cannot get in again once it is gone.

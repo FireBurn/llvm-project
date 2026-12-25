@@ -32,7 +32,8 @@ LIBC_INLINE void finalise_range(const elf::ModuleSet &set, size_t first,
     return;
   if (count - first > MAX_ORDERED) {
     for (size_t i = count; i > first; --i)
-      if (i - 1 != 0 && set.references[i - 1] != 0)
+      if (i - 1 != 0 && set.references[i - 1] != 0 &&
+          !set.mappings[i - 1].finalised)
         elf::run_finalisers(set.modules[i - 1]);
     return;
   }
@@ -41,7 +42,8 @@ LIBC_INLINE void finalise_range(const elf::ModuleSet &set, size_t first,
   elf::init_order(set.modules, first, count, order, visited);
   for (size_t i = count - first; i > 0; --i) {
     size_t index = order[i - 1];
-    if (index != 0 && set.references[index] != 0)
+    if (index != 0 && set.references[index] != 0 &&
+        !set.mappings[index].finalised)
       elf::run_finalisers(set.modules[index]);
   }
 }
