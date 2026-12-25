@@ -25,7 +25,11 @@
 #include "src/__support/elf/relro.h"
 #include "src/__support/elf/scope.h"
 #include "src/__support/elf/search.h"
+#include "src/__support/elf/static_tls.h"
+#include "src/__support/elf/thread_pointer.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/linux/setxid.h"
 #include "src/dlfcn/dl_internal.h"
 #include "src/dlfcn/dl_namespace.h"
 #include "src/dlfcn/lazy_bind.h"
@@ -376,6 +380,44 @@ static void revive(elf::ModuleSet &set, size_t index) {
   elf::run_initialisers(set.modules[index]);
 }
 
+// Gives the modules from `first` on that were given a place in the static block
+// their initial values there, in every thread. False where the threads cannot
+// be listed, and then nothing has been changed.
+static bool fill_static_tls(elf::ModuleSet &set, size_t first) {
+  bool any = false;
+  bool any_values = false;
+  for (size_t i = first; i < set.count; ++i) {
+    if (set.tls_offsets[i] == 0)
+      continue;
+    any = true;
+    any_values = any_values || set.modules[i].tls()->p_filesz != 0;
+  }
+  if (!any)
+    return true;
+  // This thread is called first, and marks the modules for those created
+  // later. The others only copy.
+  auto fill = [](long modules, long from, long marker) -> ErrorOr<int> {
+    auto &to_fill = *reinterpret_cast<elf::ModuleSet *>(modules);
+    const size_t start = static_cast<size_t>(from);
+    const uintptr_t self = elf::thread_pointer();
+    if (self == static_cast<uintptr_t>(marker))
+      for (size_t i = start; i < to_fill.count; ++i)
+        if (to_fill.tls_offsets[i] != 0)
+          __atomic_store_n(&to_fill.mappings[i].static_tls, true,
+                           __ATOMIC_RELEASE);
+    elf::copy_static_tls(to_fill, start, self);
+    return 0;
+  };
+  const long set_address = reinterpret_cast<long>(&set);
+  const long start = static_cast<long>(first);
+  const long self = static_cast<long>(elf::thread_pointer());
+  // The room is zero already, so only values have to be written.
+  if (!any_values)
+    return fill(set_address, start, self).has_value();
+  return ::LIBC_NAMESPACE::internal::setxid(fill, set_address, start, self)
+      .has_value();
+}
+
 // Finds the library `name` for something in `ns`, loading it if it is not
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
@@ -609,6 +651,20 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
          DF_1_NODELETE) != 0;
   }
 
+  // Where one of the objects has its thread locals at fixed offsets, all of
+  // them are placed so, as it may be using another's. Such an object is never
+  // unloaded, so its place is not given out again.
+  bool wants_static_tls = false;
+  for (size_t i = first; i < set.count; ++i)
+    wants_static_tls =
+        wants_static_tls || elf::needs_static_tls(set.modules[i]);
+  if (wants_static_tls && !failed) {
+    elf::place_static_tls(set, first);
+    for (size_t i = first; i < set.count; ++i)
+      if (set.tls_offsets[i] != 0)
+        set.mappings[i].nodelete = true;
+  }
+
   // Bind against everything now loaded, the new objects included, so they can
   // refer to themselves and to each other as well as to what was there.
   // Under RTLD_LAZY a call nothing loaded defines yet is bound when first
@@ -648,8 +704,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
         dl::enable_lazy_binding(set.modules[i]);
       result.bound += one.bound;
       result.unresolved += one.unresolved;
-      if (result.missing == nullptr)
+      if (result.missing == nullptr) {
         result.missing = one.missing;
+        result.no_static_tls = one.no_static_tls;
+      }
     }
   }
 
@@ -670,13 +728,21 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     }
   }
 
-  if (failed || unshared || result.unresolved != 0) {
+  const bool bound = !failed && !unshared && result.unresolved == 0;
+  const bool no_threads = bound && !fill_static_tls(set, first);
+
+  if (!bound || no_threads) {
     // The names are in the objects, so copy them before those are unmapped.
     if (missing != nullptr)
       dl::set_error(missing,
                     "cannot open a shared object it was linked against");
     else if (result.missing != nullptr)
-      dl::set_error(result.missing, "undefined symbol");
+      dl::set_error(result.missing,
+                    result.no_static_tls
+                        ? "cannot allocate memory in static TLS block"
+                        : "undefined symbol");
+    else if (no_threads)
+      dl::set_error("cannot list the threads to give them thread locals");
     else
       dl::set_error(unshared ? "cannot protect or share relocated data"
                              : "shared object has undefined symbols");

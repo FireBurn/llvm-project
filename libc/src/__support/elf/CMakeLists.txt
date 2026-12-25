@@ -294,6 +294,23 @@ add_header_library(
 )
 
 add_header_library(
+  static_tls
+  HDRS
+    static_tls.h
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.link_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.src.__support.elf.module
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.tls_layout
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
+)
+
+add_header_library(
   tls_block
   HDRS
     tls_block.h
