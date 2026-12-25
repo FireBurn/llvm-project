@@ -584,6 +584,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // the scope that lookups through RTLD_DEFAULT and later objects use.
   for (size_t i = first; i < set.count; ++i) {
     set.mappings[i].local = (mode & RTLD_GLOBAL) == 0;
+    set.mappings[i].opened_by = static_cast<uint32_t>(handle_index);
     set.mappings[i].opened_global =
         i == handle_index && (mode & RTLD_GLOBAL) != 0;
     // Only what was asked for by name is kept by the mode; what the object
@@ -622,15 +623,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     // Dependencies come after what needs them, and are bound first because a
     // resolver runs their code.
     for (size_t i = set.count; i-- > first;) {
-      size_t root = i;
-#ifdef __ANDROID__
       // A symbol is looked up in everything that was opened, starting at the
       // object that was asked for, so a dependency binds to its definition of
       // something both define. An object in another namespace starts at itself.
-      if (owner_of(set, i) == owner_of(set, handle_index))
-        root = handle_index;
-#endif
-      elf::hide_from(set, root, hidden);
+      elf::hide_from(set, elf::scope_root(set, i), hidden);
       const bool defer = lazy && dl::can_bind_lazily(set.modules[i]);
       const elf::BindResult one =
           elf::bind_module(set.modules[i], i, order, defer);

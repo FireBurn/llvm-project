@@ -65,9 +65,12 @@ static void *search_from(const elf::ModuleSet &set, size_t from,
 // The definition of `name` in the module at `index` or in anything it needs,
 // searched breadth first the way a lookup through a handle goes. A library
 // that only names others, as a compatibility stub does, finds its symbols in
-// what it pulls in.
+// what it pulls in. With `after`, only what comes later in that order than the
+// module at that index is looked at.
+static constexpr size_t FROM_THE_START = static_cast<size_t>(-1);
 static void *search_handle(const elf::ModuleSet &set, size_t index,
-                           const char *name, const char *version) {
+                           const char *name, const char *version,
+                           size_t after = FROM_THE_START) {
   constexpr size_t LIMIT = 512;
   size_t queue[LIMIT];
   bool queued[LIMIT] = {};
@@ -75,7 +78,10 @@ static void *search_handle(const elf::ModuleSet &set, size_t index,
   size_t tail = 0;
   if (index >= set.count)
     return nullptr;
+  bool reached = after == FROM_THE_START;
   if (index >= LIMIT) {
+    if (!reached)
+      return nullptr;
     const ElfW(Sym) *symbol =
         set.modules[index].symbols().lookup(name, version, version != nullptr);
     if (symbol == nullptr || symbol->st_shndx == SHN_UNDEF)
@@ -87,10 +93,13 @@ static void *search_handle(const elf::ModuleSet &set, size_t index,
   while (head < tail) {
     const size_t owner = queue[head++];
     const elf::Module &module = set.modules[owner];
-    const ElfW(Sym) *symbol =
-        module.symbols().lookup(name, version, version != nullptr);
-    if (symbol != nullptr && symbol->st_shndx != SHN_UNDEF)
-      return address_of(module, symbol);
+    if (reached) {
+      const ElfW(Sym) *symbol =
+          module.symbols().lookup(name, version, version != nullptr);
+      if (symbol != nullptr && symbol->st_shndx != SHN_UNDEF)
+        return address_of(module, symbol);
+    }
+    reached = reached || owner == after;
     module.for_each_needed([&](const char *needed) {
       const size_t i = elf::scope_internal::find_needed(set, owner, needed);
       if (i >= set.count || i >= LIMIT || queued[i])
@@ -120,26 +129,40 @@ void *lookup(void *handle, const char *name, ElfW(Addr) caller,
   // What the caller can see is what is in its own namespace.
   const Namespace *home = namespace_of_address(caller, true);
 
+  size_t caller_index = set.count;
+  for (size_t i = 0; i < set.count; ++i) {
+    if (set.modules[i].contains(caller)) {
+      caller_index = i;
+      break;
+    }
+  }
+  const bool caller_was_opened =
+      caller_index >= set.static_count && caller_index < set.count;
+
   // Every module, in the order they were loaded, which is the order a lookup
-  // through the program's own scope goes in.
+  // through the program's own scope goes in. An object that was opened also
+  // sees what was opened with it.
   if (handle == DEFAULT_HANDLE) {
     if (void *found = search_from(set, 0, name, version, home))
       return found;
+    if (caller_was_opened)
+      if (void *found = search_handle(set, elf::scope_root(set, caller_index),
+                                      name, version))
+        return found;
     dl::set_error("undefined symbol", name);
     return nullptr;
   }
 
   // Everything after whatever called, which is how a wrapper reaches the
-  // definition it is standing in front of.
+  // definition it is standing in front of. For an object that was opened that
+  // is first what was opened with it, some of which may have been loaded
+  // before.
   if (reinterpret_cast<uintptr_t>(handle) == NEXT_HANDLE) {
-    size_t after = set.count;
-    for (size_t i = 0; i < set.count; ++i) {
-      if (set.modules[i].contains(caller)) {
-        after = i + 1;
-        break;
-      }
-    }
-    if (void *found = search_from(set, after, name, version, home))
+    if (caller_was_opened)
+      if (void *found = search_handle(set, elf::scope_root(set, caller_index),
+                                      name, version, caller_index))
+        return found;
+    if (void *found = search_from(set, caller_index + 1, name, version, home))
       return found;
     dl::set_error("undefined symbol", name);
     return nullptr;

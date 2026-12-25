@@ -12,6 +12,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/compat/__llvm_libc_early_init.h"
+#include "src/compat/progname.h"
 #include "src/errno/program_invocation_name.h"
 #include "src/errno/program_invocation_short_name.h"
 #include "src/pthread/pthread_self.h"
@@ -25,7 +26,11 @@ struct Restore {
   char **environment = LIBC_NAMESPACE::environ;
   char *name = LIBC_NAMESPACE::program_invocation_name;
   char *short_name = LIBC_NAMESPACE::program_invocation_short_name;
+  char *progname = LIBC_NAMESPACE::__progname;
+  char *progname_full = LIBC_NAMESPACE::__progname_full;
   ~Restore() {
+    LIBC_NAMESPACE::__progname = progname;
+    LIBC_NAMESPACE::__progname_full = progname_full;
     LIBC_NAMESPACE::environ = environment;
     LIBC_NAMESPACE::program_invocation_name = name;
     LIBC_NAMESPACE::program_invocation_short_name = short_name;

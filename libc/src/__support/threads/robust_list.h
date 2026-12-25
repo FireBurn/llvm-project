@@ -34,7 +34,8 @@ LIBC_INLINE_VAR constexpr uint32_t TID_MASK = 0x3fffffffu;
 // the two words of the link are the sixteen bytes after the lock count, which
 // come last in pthread_mutex_t, the node being the second, and the futex word
 // is the first of the mutex. This is glibc's offset.
-LIBC_INLINE_VAR constexpr long FUTEX_OFFSET = -32;
+LIBC_INLINE_VAR constexpr long FUTEX_OFFSET =
+    -(24 + static_cast<long>(sizeof(void *)));
 
 LIBC_INLINE Node *tagged(Node *node, bool priority_inherit) {
   return reinterpret_cast<Node *>(reinterpret_cast<uintptr_t>(node) |
@@ -104,7 +105,7 @@ LIBC_INLINE void dequeue([[maybe_unused]] Head &head, Node *node) {
 
 // Where a mutex keeps its kind, counting from its list node, and the bit of it
 // that says the mutex is shared between processes.
-LIBC_INLINE_VAR constexpr long KIND_OFFSET = -16;
+LIBC_INLINE_VAR constexpr long KIND_OFFSET = 16 + FUTEX_OFFSET;
 LIBC_INLINE_VAR constexpr int KIND_PSHARED = 0x80;
 
 LIBC_INLINE bool is_shared(Node *node) {

@@ -33,12 +33,20 @@ TEST(LlvmLibcInlineStrlenTest, Element) {
       length_of_local_array<LIBC_NAMESPACE::internal::element::string_length>(
           'a'),
       size_t(3));
+  EXPECT_EQ(
+      length_of_local_array<LIBC_NAMESPACE::internal::element::string_length>(
+          '\0'),
+      size_t(0));
 }
 
 TEST(LlvmLibcInlineStrlenTest, Word) {
   EXPECT_EQ(
       length_of_local_array<LIBC_NAMESPACE::internal::word::string_length>('a'),
       size_t(3));
+  EXPECT_EQ(
+      length_of_local_array<LIBC_NAMESPACE::internal::word::string_length>(
+          '\0'),
+      size_t(0));
 }
 
 #if LIBC_HAS_VECTOR_TYPE
@@ -46,6 +54,9 @@ TEST(LlvmLibcInlineStrlenTest, ClangVector) {
   EXPECT_EQ(
       length_of_local_array<LIBC_NAMESPACE::clang_vector::string_length>('a'),
       size_t(3));
+  EXPECT_EQ(
+      length_of_local_array<LIBC_NAMESPACE::clang_vector::string_length>('\0'),
+      size_t(0));
 }
 #endif
 
@@ -54,5 +65,8 @@ TEST(LlvmLibcInlineStrlenTest, ArchVector) {
   EXPECT_EQ(length_of_local_array<
                 LIBC_NAMESPACE::internal::arch_vector::string_length>('a'),
             size_t(3));
+  EXPECT_EQ(length_of_local_array<
+                LIBC_NAMESPACE::internal::arch_vector::string_length>('\0'),
+            size_t(0));
 }
 #endif
