@@ -262,6 +262,7 @@ add_header_library(
     libc.src.__support.OSUtil.linux.syscall_wrappers.read
     libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
     libc.src.__support.elf.load_module
+    libc.src.__support.elf.map_segments
     libc.src.__support.elf.module
     libc.src.__support.elf.run_path
     libc.src.__support.macros.attributes

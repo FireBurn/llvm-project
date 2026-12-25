@@ -123,8 +123,9 @@ static Namespace *owner_of(const elf::ModuleSet &set, size_t index) {
 // path. A path is not offered where an isolated namespace may not load it.
 template <typename Visit>
 static bool visit_candidates_in(const Namespace &ns, const char *name,
-                                const elf::Module *requester,
-                                const char *origin, const char *library_path,
+                                const elf::Requester *requester,
+                                const char *library_origin,
+                                const char *library_path,
                                 elf::SystemPaths *system_paths, Visit &&visit) {
   if (name == nullptr)
     return false;
@@ -136,17 +137,16 @@ static bool visit_candidates_in(const Namespace &ns, const char *name,
     if (*p == '/')
       return allowed(name);
 
-  if (requester != nullptr && origin == nullptr)
-    origin = requester->name();
-  if (requester != nullptr &&
-      elf::visit_path_list(elf::rpath_of(*requester), name, origin, allowed))
+  if (requester != nullptr && elf::visit_rpaths(*requester, name, allowed))
     return true;
   if (elf::visit_path_list(ns.ld_library_path, name, nullptr, allowed))
     return true;
-  if (is_default && elf::visit_path_list(library_path, name, nullptr, allowed))
+  if (is_default &&
+      elf::visit_path_list(library_path, name, library_origin, allowed))
     return true;
   if (requester != nullptr &&
-      elf::visit_path_list(elf::runpath_of(*requester), name, origin, allowed))
+      elf::visit_path_list(elf::runpath_of(requester->module()), name,
+                           requester->origin(requester->index), allowed))
     return true;
   if (is_default && system_paths != nullptr &&
       elf::visit_path_list(system_paths->list(), name, nullptr, allowed))
@@ -203,7 +203,7 @@ struct Loading {
 // Loads the object from the first place in the namespace it is found.
 static cpp::optional<elf::LoadedModule>
 find_and_load_in(const Namespace &ns, const char *name,
-                 const elf::Module *requester, const char *origin,
+                 const elf::Requester *requester, const char *library_origin,
                  const char *library_path, elf::SystemPaths *system_paths,
                  size_t page_size, Loading &loading) {
   elf::LoadedModule found;
@@ -221,7 +221,7 @@ find_and_load_in(const Namespace &ns, const char *name,
   // An open file is what to load, whatever the name would be found as.
   const bool ok = source.fd >= 0
                       ? load(name)
-                      : visit_candidates_in(ns, name, requester, origin,
+                      : visit_candidates_in(ns, name, requester, library_origin,
                                             library_path, system_paths, load);
   if (!ok)
     return cpp::nullopt;
@@ -238,8 +238,8 @@ find_and_load_in(const Namespace &ns, const char *name,
 // of it. An object reached by two paths has to be one object, as it holds the
 // program's state of whatever it defines.
 static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
-                        const char *name, const elf::Module *requester,
-                        const char *origin, const char *library_path,
+                        const char *name, const elf::Requester *requester,
+                        const char *library_origin, const char *library_path,
                         elf::SystemPaths *system_paths, size_t &found) {
   for (size_t i = 0; i < set.count; ++i) {
     if (!namespace_sees_loaded(&ns, owner_of(set, i)))
@@ -253,7 +253,7 @@ static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
 
   uint64_t device = 0;
   uint64_t inode = 0;
-  if (!visit_candidates_in(ns, name, requester, origin, library_path,
+  if (!visit_candidates_in(ns, name, requester, library_origin, library_path,
                            system_paths, [&](const char *path) {
                              struct stat file;
                              if (!linux_syscalls::newfstatat(AT_FDCWD, path,
@@ -422,17 +422,18 @@ static bool fill_static_tls(elf::ModuleSet &set, size_t first) {
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
 static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
-                        const elf::Module *requester, const char *origin,
-                        const char *library_path,
+                        const elf::Requester *requester,
+                        const char *library_origin, const char *library_path,
                         elf::SystemPaths *system_paths, size_t &index,
                         Loading &loading) {
-  if (find_loaded(set, *ns, name, requester, origin, library_path, system_paths,
-                  index))
+  if (find_loaded(set, *ns, name, requester, library_origin, library_path,
+                  system_paths, index))
     return Resolved::Existing;
   if (!make_room(set))
     return Resolved::NoMemory;
-  auto loaded = find_and_load_in(*ns, name, requester, origin, library_path,
-                                 system_paths, set.page_size, loading);
+  auto loaded =
+      find_and_load_in(*ns, name, requester, library_origin, library_path,
+                       system_paths, set.page_size, loading);
   if (loaded.has_value()) {
     index = set.count;
     append_module(set, loaded.value(), ns);
@@ -513,11 +514,11 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     path = "libc.so";
 #endif
 
-  const elf::Module *caller_module = nullptr;
+  bool caller_known = false;
   size_t caller_index = 0;
   for (size_t i = 0; i < set.count; ++i) {
     if (set.modules[i].contains(caller)) {
-      caller_module = &set.modules[i];
+      caller_known = true;
       caller_index = i;
       break;
     }
@@ -530,8 +531,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   ns = canonical(ns);
   // The run path that applies is the one belonging to whatever called, which
   // only means something in the namespace that is its own.
-  if (caller_module != nullptr && owner_of(set, caller_index) != ns)
-    caller_module = nullptr;
+  if (caller_known && owner_of(set, caller_index) != ns)
+    caller_known = false;
 
   const char *library_path =
       elf::library_path_from(reinterpret_cast<char **>(environ));
@@ -540,13 +541,14 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // The executable, which is always the first module, takes its run path
   // against the file it really is, as it did when the process started.
   char executable_path[elf::MAX_EXECUTABLE_PATH];
-  const char *caller_origin = nullptr;
-  if (caller_module != nullptr && caller_index == 0)
-    caller_origin = elf::executable_origin(
-        caller_module->name(), executable_path, sizeof(executable_path));
+  const char *executable_origin = elf::executable_origin(
+      set.modules[0].name(), executable_path, sizeof(executable_path));
+  const elf::Requester caller_requester{set.modules, set.mappings, caller_index,
+                                        executable_origin};
+  const elf::Requester *asking = caller_known ? &caller_requester : nullptr;
 
   size_t existing = 0;
-  if (find_loaded(set, *ns, path, caller_module, caller_origin, library_path,
+  if (find_loaded(set, *ns, path, asking, executable_origin, library_path,
                   &system_paths, existing)) {
     if ((mode & RTLD_GLOBAL) != 0) {
       elf::make_global(set, existing);
@@ -588,7 +590,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   Loading loading;
   loading.extra = extra;
   const Resolved top =
-      resolve(set, ns, path, caller_module, caller_origin, library_path,
+      resolve(set, ns, path, asking, executable_origin, library_path,
               &system_paths, handle_index, loading);
   if (top == Resolved::Existing) {
     // Found in a namespace this one is linked to, which is where it stays.
@@ -610,6 +612,9 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     return nullptr;
   }
 
+  set.mappings[handle_index].loaded_by =
+      caller_known ? static_cast<uint32_t>(caller_index) : 0;
+
   // What the object was linked against has to be there too, and so does what
   // that was linked against, each found as the namespace of what needs it
   // finds it. Anything already loaded is left where it is and simply
@@ -617,15 +622,19 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   bool failed = false;
   const char *missing = nullptr;
   for (size_t i = first; i < set.count && !failed; ++i) {
-    const elf::Module requester = set.modules[i];
+    const elf::Module module = set.modules[i];
     Namespace *home = owner_of(set, i);
-    requester.for_each_needed([&](const char *name) {
+    module.for_each_needed([&](const char *name) {
       if (failed || elf::is_glibc_interpreter(name))
         return;
       size_t found = 0;
+      const elf::Requester requester{set.modules, set.mappings, i,
+                                     executable_origin};
       const Resolved result =
-          resolve(set, home, name, &requester, nullptr, library_path,
+          resolve(set, home, name, &requester, executable_origin, library_path,
                   &system_paths, found, loading);
+      if (result == Resolved::Loaded)
+        set.mappings[found].loaded_by = static_cast<uint32_t>(i);
       // It may have been opened by a path, and be wanted by its file name.
       if (result == Resolved::Existing)
         set.modules[found].found_as(name);

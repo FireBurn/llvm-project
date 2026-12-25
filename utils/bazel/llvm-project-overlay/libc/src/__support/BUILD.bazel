@@ -950,6 +950,7 @@ libc_support_library(
     name = "elf_search",
     hdrs = ["elf/search.h"],
     deps = [
+        ":elf_map_segments",
         "//libc/hdr/types:ssize_t",
         ":elf_ld_config",
         ":elf_load_module",
