@@ -114,7 +114,13 @@ public:
   // Records that a search for `wanted` found the module, so that it goes by
   // the file name in its path as well.
   LIBC_INLINE void found_as(const char *wanted) {
-    searched_ = same_name(file_name(), wanted);
+    searched_ = searched_ || same_name(file_name(), wanted);
+  }
+
+  // Records the same where the search came to another mapping of the file.
+  LIBC_INLINE void found_like(const Module &other) {
+    if (other.searched_)
+      found_as(other.file_name());
   }
 
   // Whether a DT_NEEDED entry of `wanted` means this module. One without a

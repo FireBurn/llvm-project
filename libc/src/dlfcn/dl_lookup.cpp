@@ -115,6 +115,7 @@ void *lookup(void *handle, const char *name, ElfW(Addr) caller,
              const char *version) {
   elf::ModuleSet *modules = elf::process_modules();
   cpp::lock_guard lock(dl::dl_mutex);
+  dl::clear_error();
 
   if (modules == nullptr || !modules->linked) {
     dl::set_error("dlsym is only available in a dynamically linked process");

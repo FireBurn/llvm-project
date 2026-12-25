@@ -25,7 +25,11 @@
 #include "src/__support/elf/relro.h"
 #include "src/__support/elf/scope.h"
 #include "src/__support/elf/search.h"
+#include "src/__support/elf/static_tls.h"
+#include "src/__support/elf/thread_pointer.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/threads/linux/setxid.h"
 #include "src/dlfcn/dl_internal.h"
 #include "src/dlfcn/dl_namespace.h"
 #include "src/dlfcn/lazy_bind.h"
@@ -119,8 +123,9 @@ static Namespace *owner_of(const elf::ModuleSet &set, size_t index) {
 // path. A path is not offered where an isolated namespace may not load it.
 template <typename Visit>
 static bool visit_candidates_in(const Namespace &ns, const char *name,
-                                const elf::Module *requester,
-                                const char *origin, const char *library_path,
+                                const elf::Requester *requester,
+                                const char *library_origin,
+                                const char *library_path,
                                 elf::SystemPaths *system_paths, Visit &&visit) {
   if (name == nullptr)
     return false;
@@ -132,17 +137,16 @@ static bool visit_candidates_in(const Namespace &ns, const char *name,
     if (*p == '/')
       return allowed(name);
 
-  if (requester != nullptr && origin == nullptr)
-    origin = requester->name();
-  if (requester != nullptr &&
-      elf::visit_path_list(elf::rpath_of(*requester), name, origin, allowed))
+  if (requester != nullptr && elf::visit_rpaths(*requester, name, allowed))
     return true;
   if (elf::visit_path_list(ns.ld_library_path, name, nullptr, allowed))
     return true;
-  if (is_default && elf::visit_path_list(library_path, name, nullptr, allowed))
+  if (is_default &&
+      elf::visit_path_list(library_path, name, library_origin, allowed))
     return true;
   if (requester != nullptr &&
-      elf::visit_path_list(elf::runpath_of(*requester), name, origin, allowed))
+      elf::visit_path_list(elf::runpath_of(requester->module()), name,
+                           requester->origin(requester->index), allowed))
     return true;
   if (is_default && system_paths != nullptr &&
       elf::visit_path_list(system_paths->list(), name, nullptr, allowed))
@@ -199,7 +203,7 @@ struct Loading {
 // Loads the object from the first place in the namespace it is found.
 static cpp::optional<elf::LoadedModule>
 find_and_load_in(const Namespace &ns, const char *name,
-                 const elf::Module *requester, const char *origin,
+                 const elf::Requester *requester, const char *library_origin,
                  const char *library_path, elf::SystemPaths *system_paths,
                  size_t page_size, Loading &loading) {
   elf::LoadedModule found;
@@ -217,7 +221,7 @@ find_and_load_in(const Namespace &ns, const char *name,
   // An open file is what to load, whatever the name would be found as.
   const bool ok = source.fd >= 0
                       ? load(name)
-                      : visit_candidates_in(ns, name, requester, origin,
+                      : visit_candidates_in(ns, name, requester, library_origin,
                                             library_path, system_paths, load);
   if (!ok)
     return cpp::nullopt;
@@ -234,8 +238,8 @@ find_and_load_in(const Namespace &ns, const char *name,
 // of it. An object reached by two paths has to be one object, as it holds the
 // program's state of whatever it defines.
 static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
-                        const char *name, const elf::Module *requester,
-                        const char *origin, const char *library_path,
+                        const char *name, const elf::Requester *requester,
+                        const char *library_origin, const char *library_path,
                         elf::SystemPaths *system_paths, size_t &found) {
   for (size_t i = 0; i < set.count; ++i) {
     if (!namespace_sees_loaded(&ns, owner_of(set, i)))
@@ -249,7 +253,7 @@ static bool find_loaded(const elf::ModuleSet &set, const Namespace &ns,
 
   uint64_t device = 0;
   uint64_t inode = 0;
-  if (!visit_candidates_in(ns, name, requester, origin, library_path,
+  if (!visit_candidates_in(ns, name, requester, library_origin, library_path,
                            system_paths, [&](const char *path) {
                              struct stat file;
                              if (!linux_syscalls::newfstatat(AT_FDCWD, path,
@@ -367,21 +371,69 @@ static void append_module(elf::ModuleSet &set, const elf::LoadedModule &loaded,
   elf::set_module_count(set, at + 1);
 }
 
+// Initialises again a module that was closed but could not be unmapped, now
+// that something wants it.
+static void revive(elf::ModuleSet &set, size_t index) {
+  if (!set.mappings[index].finalised)
+    return;
+  set.mappings[index].finalised = false;
+  elf::run_initialisers(set.modules[index]);
+}
+
+// Gives the modules from `first` on that were given a place in the static block
+// their initial values there, in every thread. False where the threads cannot
+// be listed, and then nothing has been changed.
+static bool fill_static_tls(elf::ModuleSet &set, size_t first) {
+  bool any = false;
+  bool any_values = false;
+  for (size_t i = first; i < set.count; ++i) {
+    if (set.tls_offsets[i] == 0)
+      continue;
+    any = true;
+    any_values = any_values || set.modules[i].tls()->p_filesz != 0;
+  }
+  if (!any)
+    return true;
+  // This thread is called first, and marks the modules for those created
+  // later. The others only copy.
+  auto fill = [](long modules, long from, long marker) -> ErrorOr<int> {
+    auto &to_fill = *reinterpret_cast<elf::ModuleSet *>(modules);
+    const size_t start = static_cast<size_t>(from);
+    const uintptr_t self = elf::thread_pointer();
+    if (self == static_cast<uintptr_t>(marker))
+      for (size_t i = start; i < to_fill.count; ++i)
+        if (to_fill.tls_offsets[i] != 0)
+          __atomic_store_n(&to_fill.mappings[i].static_tls, true,
+                           __ATOMIC_RELEASE);
+    elf::copy_static_tls(to_fill, start, self);
+    return 0;
+  };
+  const long set_address = reinterpret_cast<long>(&set);
+  const long start = static_cast<long>(first);
+  const long self = static_cast<long>(elf::thread_pointer());
+  // The room is zero already, so only values have to be written.
+  if (!any_values)
+    return fill(set_address, start, self).has_value();
+  return ::LIBC_NAMESPACE::internal::setxid(fill, set_address, start, self)
+      .has_value();
+}
+
 // Finds the library `name` for something in `ns`, loading it if it is not
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
 static Resolved resolve(elf::ModuleSet &set, Namespace *ns, const char *name,
-                        const elf::Module *requester, const char *origin,
-                        const char *library_path,
+                        const elf::Requester *requester,
+                        const char *library_origin, const char *library_path,
                         elf::SystemPaths *system_paths, size_t &index,
                         Loading &loading) {
-  if (find_loaded(set, *ns, name, requester, origin, library_path, system_paths,
-                  index))
+  if (find_loaded(set, *ns, name, requester, library_origin, library_path,
+                  system_paths, index))
     return Resolved::Existing;
   if (!make_room(set))
     return Resolved::NoMemory;
-  auto loaded = find_and_load_in(*ns, name, requester, origin, library_path,
-                                 system_paths, set.page_size, loading);
+  auto loaded =
+      find_and_load_in(*ns, name, requester, library_origin, library_path,
+                       system_paths, set.page_size, loading);
   if (loaded.has_value()) {
     index = set.count;
     append_module(set, loaded.value(), ns);
@@ -444,6 +496,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // that says it is not linked.
   elf::ModuleSet *modules = elf::process_modules();
   cpp::lock_guard lock(dl::dl_mutex);
+  dl::clear_error();
 
   // Without a loader there is no module set to add to, and nothing the caller
   // opened could be linked against the program.
@@ -461,11 +514,11 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     path = "libc.so";
 #endif
 
-  const elf::Module *caller_module = nullptr;
+  bool caller_known = false;
   size_t caller_index = 0;
   for (size_t i = 0; i < set.count; ++i) {
     if (set.modules[i].contains(caller)) {
-      caller_module = &set.modules[i];
+      caller_known = true;
       caller_index = i;
       break;
     }
@@ -478,8 +531,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   ns = canonical(ns);
   // The run path that applies is the one belonging to whatever called, which
   // only means something in the namespace that is its own.
-  if (caller_module != nullptr && owner_of(set, caller_index) != ns)
-    caller_module = nullptr;
+  if (caller_known && owner_of(set, caller_index) != ns)
+    caller_known = false;
 
   const char *library_path =
       elf::library_path_from(reinterpret_cast<char **>(environ));
@@ -488,13 +541,14 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // The executable, which is always the first module, takes its run path
   // against the file it really is, as it did when the process started.
   char executable_path[elf::MAX_EXECUTABLE_PATH];
-  const char *caller_origin = nullptr;
-  if (caller_module != nullptr && caller_index == 0)
-    caller_origin = elf::executable_origin(
-        caller_module->name(), executable_path, sizeof(executable_path));
+  const char *executable_origin = elf::executable_origin(
+      set.modules[0].name(), executable_path, sizeof(executable_path));
+  const elf::Requester caller_requester{set.modules, set.mappings, caller_index,
+                                        executable_origin};
+  const elf::Requester *asking = caller_known ? &caller_requester : nullptr;
 
   size_t existing = 0;
-  if (find_loaded(set, *ns, path, caller_module, caller_origin, library_path,
+  if (find_loaded(set, *ns, path, asking, executable_origin, library_path,
                   &system_paths, existing)) {
     if ((mode & RTLD_GLOBAL) != 0) {
       elf::make_global(set, existing);
@@ -503,6 +557,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     if ((mode & RTLD_NODELETE) != 0)
       set.mappings[existing].nodelete = true;
     ++set.references[existing];
+    revive(set, existing);
     return dl::handle_for(existing);
   }
 
@@ -535,7 +590,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   Loading loading;
   loading.extra = extra;
   const Resolved top =
-      resolve(set, ns, path, caller_module, caller_origin, library_path,
+      resolve(set, ns, path, asking, executable_origin, library_path,
               &system_paths, handle_index, loading);
   if (top == Resolved::Existing) {
     // Found in a namespace this one is linked to, which is where it stays.
@@ -557,6 +612,9 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     return nullptr;
   }
 
+  set.mappings[handle_index].loaded_by =
+      caller_known ? static_cast<uint32_t>(caller_index) : 0;
+
   // What the object was linked against has to be there too, and so does what
   // that was linked against, each found as the namespace of what needs it
   // finds it. Anything already loaded is left where it is and simply
@@ -564,15 +622,22 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   bool failed = false;
   const char *missing = nullptr;
   for (size_t i = first; i < set.count && !failed; ++i) {
-    const elf::Module requester = set.modules[i];
+    const elf::Module module = set.modules[i];
     Namespace *home = owner_of(set, i);
-    requester.for_each_needed([&](const char *name) {
+    module.for_each_needed([&](const char *name) {
       if (failed || elf::is_glibc_interpreter(name))
         return;
       size_t found = 0;
+      const elf::Requester requester{set.modules, set.mappings, i,
+                                     executable_origin};
       const Resolved result =
-          resolve(set, home, name, &requester, nullptr, library_path,
+          resolve(set, home, name, &requester, executable_origin, library_path,
                   &system_paths, found, loading);
+      if (result == Resolved::Loaded)
+        set.mappings[found].loaded_by = static_cast<uint32_t>(i);
+      // It may have been opened by a path, and be wanted by its file name.
+      if (result == Resolved::Existing)
+        set.modules[found].found_as(name);
       if (result == Resolved::Missing || result == Resolved::NoMemory) {
         failed = true;
         missing = name;
@@ -593,6 +658,20 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
         (i == handle_index && (mode & RTLD_NODELETE) != 0) ||
         (set.modules[i].dynamic().value(DT_FLAGS_1).value_or(0) &
          DF_1_NODELETE) != 0;
+  }
+
+  // Where one of the objects has its thread locals at fixed offsets, all of
+  // them are placed so, as it may be using another's. Such an object is never
+  // unloaded, so its place is not given out again.
+  bool wants_static_tls = false;
+  for (size_t i = first; i < set.count; ++i)
+    wants_static_tls =
+        wants_static_tls || elf::needs_static_tls(set.modules[i]);
+  if (wants_static_tls && !failed) {
+    elf::place_static_tls(set, first);
+    for (size_t i = first; i < set.count; ++i)
+      if (set.tls_offsets[i] != 0)
+        set.mappings[i].nodelete = true;
   }
 
   // Bind against everything now loaded, the new objects included, so they can
@@ -634,8 +713,10 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
         dl::enable_lazy_binding(set.modules[i]);
       result.bound += one.bound;
       result.unresolved += one.unresolved;
-      if (result.missing == nullptr)
+      if (result.missing == nullptr) {
         result.missing = one.missing;
+        result.no_static_tls = one.no_static_tls;
+      }
     }
   }
 
@@ -656,13 +737,21 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     }
   }
 
-  if (failed || unshared || result.unresolved != 0) {
+  const bool bound = !failed && !unshared && result.unresolved == 0;
+  const bool no_threads = bound && !fill_static_tls(set, first);
+
+  if (!bound || no_threads) {
     // The names are in the objects, so copy them before those are unmapped.
     if (missing != nullptr)
       dl::set_error(missing,
                     "cannot open a shared object it was linked against");
     else if (result.missing != nullptr)
-      dl::set_error(result.missing, "undefined symbol");
+      dl::set_error(result.missing,
+                    result.no_static_tls
+                        ? "cannot allocate memory in static TLS block"
+                        : "undefined symbol");
+    else if (no_threads)
+      dl::set_error("cannot list the threads to give them thread locals");
     else
       dl::set_error(unshared ? "cannot protect or share relocated data"
                              : "shared object has undefined symbols");
@@ -695,6 +784,14 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // Dependencies are initialised before what needs them. More new modules than
   // the order can hold at once, which nothing opens, are run backwards, which
   // puts each after those loaded on its behalf.
+  for (size_t i = first; i < set.count; ++i) {
+    const elf::Module module = set.modules[i];
+    module.for_each_needed([&](const char *name) {
+      const size_t needed = elf::scope_internal::find_needed(set, i, name);
+      if (needed < first)
+        revive(set, needed);
+    });
+  }
   constexpr size_t MAX_ORDERED = elf::MAX_PROCESS_MODULES;
   const size_t added = set.count - first;
   if (added <= MAX_ORDERED) {
@@ -707,6 +804,8 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     for (size_t i = set.count; i > first; --i)
       elf::run_initialisers(set.modules[i - 1]);
   }
+  // Whatever an initialiser tried and failed at is not this call's failure.
+  dl::clear_error();
   return dl::handle_for(handle_index);
 }
 

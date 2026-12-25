@@ -262,6 +262,7 @@ add_header_library(
     libc.src.__support.OSUtil.linux.syscall_wrappers.read
     libc.src.__support.OSUtil.linux.syscall_wrappers.readlink
     libc.src.__support.elf.load_module
+    libc.src.__support.elf.map_segments
     libc.src.__support.elf.module
     libc.src.__support.elf.run_path
     libc.src.__support.macros.attributes
@@ -291,6 +292,23 @@ add_header_library(
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.macros.properties.architectures
+)
+
+add_header_library(
+  static_tls
+  HDRS
+    static_tls.h
+  DEPENDS
+    libc.hdr.elf_macros
+    libc.hdr.link_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.types.size_t
+    libc.src.__support.elf.module
+    libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.tls_layout
+    libc.src.__support.macros.attributes
+    libc.src.__support.macros.config
+    libc.src.string.memory_utils.inline_memcpy
 )
 
 add_header_library(

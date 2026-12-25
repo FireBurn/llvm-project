@@ -14,8 +14,10 @@
 #ifndef LLVM_LIBC_SRC_DLFCN_DL_INTERNAL_H
 #define LLVM_LIBC_SRC_DLFCN_DL_INTERNAL_H
 
+#include "hdr/stdint_proxy.h"
 #include "hdr/types/size_t.h"
 #include "src/__support/elf/passive_abi.h"
+#include "src/__support/elf/thread_pointer.h"
 #include "src/__support/macros/attributes.h"
 #include "src/__support/macros/config.h"
 #include "src/__support/threads/mutex.h"
@@ -51,7 +53,22 @@ extern Mutex dl_write_lock;
 // Either a string literal or the text in dl_error_text.
 extern const char *dl_last_error;
 
-LIBC_INLINE void set_error(const char *message) { dl_last_error = message; }
+// The thread pointer of the thread that made the call the message is about.
+extern uintptr_t dl_error_thread;
+
+LIBC_INLINE void set_error(const char *message) {
+  dl_last_error = message;
+  dl_error_thread = elf::thread_pointer();
+}
+
+// Forgets the message of an earlier call by this thread, as a call that works
+// does. Programs open one library after another until one works, and then
+// take any message for the failure of what they do next. Another thread's is
+// left, as that thread may be about to read it.
+LIBC_INLINE void clear_error() {
+  if (dl_error_thread == elf::thread_pointer())
+    dl_last_error = nullptr;
+}
 
 // A message that names what it is about: "libfoo.so: cannot open shared object
 // file". The parts come from the caller, so they are copied, and cut short if

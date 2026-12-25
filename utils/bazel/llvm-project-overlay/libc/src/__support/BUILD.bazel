@@ -636,6 +636,23 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "elf_static_tls",
+    hdrs = ["elf/static_tls.h"],
+    deps = [
+        ":elf_module",
+        ":elf_passive_abi",
+        ":elf_tls_layout",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr:elf_macros",
+        "//libc/hdr:link_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/src/__support/macros:attributes",
+        "//libc/src/__support/macros:config",
+        "//libc/src/string/memory_utils:memory_utils",
+    ],
+)
+
+libc_support_library(
     name = "elf_finalise",
     hdrs = ["elf/finalise.h"],
     deps = [
@@ -933,6 +950,7 @@ libc_support_library(
     name = "elf_search",
     hdrs = ["elf/search.h"],
     deps = [
+        ":elf_map_segments",
         "//libc/hdr/types:ssize_t",
         ":elf_ld_config",
         ":elf_load_module",

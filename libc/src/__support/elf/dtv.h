@@ -129,6 +129,10 @@ private:
   LIBC_INLINE void *make_block(const ModuleSet &modules, size_t module_index) {
     if (module_index >= module_count(modules))
       return nullptr;
+    // Read before the module is, so that a block made while the index changes
+    // hands is taken for the old module's and not the new one's.
+    const size_t generation =
+        __atomic_load_n(&modules.generation, __ATOMIC_ACQUIRE);
     const Module *loaded = __atomic_load_n(&modules.modules, __ATOMIC_ACQUIRE);
     const ElfW(Phdr) *tls = loaded[module_index].tls();
     if (tls == nullptr)
@@ -161,9 +165,7 @@ private:
       inline_memcpy(block, image, tls->p_filesz);
     }
 
-    entries_[module_index] =
-        Entry{storage, size, block,
-              __atomic_load_n(&modules.generation, __ATOMIC_ACQUIRE)};
+    entries_[module_index] = Entry{storage, size, block, generation};
     return block;
   }
 

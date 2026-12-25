@@ -28,5 +28,13 @@ extern "C" int main() {
   CHECK(error != nullptr && strstr(error, "llvm_libc_") != nullptr);
   CHECK(error != nullptr && strstr(error, "undefined symbol") != nullptr);
 
+  // A call that works leaves no message from one that did not.
+  CHECK(dlopen(LIBC_TEST_DL_MISSING_OBJECT, RTLD_NOW) == nullptr);
+  CHECK(dlopen(nullptr, RTLD_NOW) != nullptr);
+  CHECK(dlerror() == nullptr);
+  CHECK(dlopen(LIBC_TEST_DL_MISSING_OBJECT, RTLD_NOW) == nullptr);
+  CHECK(dlsym(RTLD_DEFAULT, "dlsym") != nullptr);
+  CHECK(dlerror() == nullptr);
+
   return failures == 0 ? 0 : 1;
 }

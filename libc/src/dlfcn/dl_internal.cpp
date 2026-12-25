@@ -25,6 +25,7 @@ namespace dl {
 Mutex dl_mutex(false, /*is_recursive=*/true, false, false);
 Mutex dl_write_lock(false, /*is_recursive=*/true, false, false);
 const char *dl_last_error = nullptr;
+uintptr_t dl_error_thread = 0;
 
 static char dl_error_text[4352];
 
@@ -38,7 +39,7 @@ void set_error(const char *subject, const char *message) {
   append(": ");
   append(message);
   dl_error_text[used] = '\0';
-  dl_last_error = dl_error_text;
+  set_error(dl_error_text);
 }
 
 } // namespace dl

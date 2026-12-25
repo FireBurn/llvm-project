@@ -66,7 +66,9 @@ static struct dl_phdr_info info_for(const elf::Module &module,
   // The path it was loaded from, from which a caller can find the directory of
   // its own library.
   const char *soname = module.soname();
-  to_return.dlpi_name = module.name() != nullptr ? module.name() : soname;
+  to_return.dlpi_name = module.name() != nullptr ? module.name()
+                        : soname != nullptr      ? soname
+                                                 : "";
   to_return.dlpi_adds = set.generation;
   to_return.dlpi_subs = 0;
   to_return.dlpi_tls_modid = 0;

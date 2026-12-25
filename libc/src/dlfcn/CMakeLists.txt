@@ -5,8 +5,10 @@ add_object_library(
   HDRS
     dl_internal.h
   DEPENDS
+    libc.hdr.stdint_proxy
     libc.hdr.types.size_t
     libc.src.__support.elf.passive_abi
+    libc.src.__support.elf.thread_pointer
     libc.src.__support.macros.attributes
     libc.src.__support.macros.config
     libc.src.__support.threads.mutex
@@ -139,6 +141,10 @@ add_entrypoint_object(
     libc.src.__support.elf.relro
     libc.src.__support.elf.scope
     libc.src.__support.elf.search
+    libc.src.__support.elf.static_tls
+    libc.src.__support.elf.thread_pointer
+    libc.src.__support.error_or
+    libc.src.__support.threads.linux.setxid
     libc.src.__support.threads.mutex
     libc.src.dlfcn.dl_internal
     libc.src.dlfcn.dl_namespace
