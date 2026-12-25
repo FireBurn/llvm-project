@@ -367,6 +367,15 @@ static void append_module(elf::ModuleSet &set, const elf::LoadedModule &loaded,
   elf::set_module_count(set, at + 1);
 }
 
+// Initialises again a module that was closed but could not be unmapped, now
+// that something wants it.
+static void revive(elf::ModuleSet &set, size_t index) {
+  if (!set.mappings[index].finalised)
+    return;
+  set.mappings[index].finalised = false;
+  elf::run_initialisers(set.modules[index]);
+}
+
 // Finds the library `name` for something in `ns`, loading it if it is not
 // there. It is looked for in the namespace first, loaded or not, and only
 // then in the namespaces that this one is linked to for that name.
@@ -504,6 +513,7 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
     if ((mode & RTLD_NODELETE) != 0)
       set.mappings[existing].nodelete = true;
     ++set.references[existing];
+    revive(set, existing);
     return dl::handle_for(existing);
   }
 
@@ -699,6 +709,14 @@ void *dlopen_in(const char *path, int mode, ElfW(Addr) caller, Namespace *ns,
   // Dependencies are initialised before what needs them. More new modules than
   // the order can hold at once, which nothing opens, are run backwards, which
   // puts each after those loaded on its behalf.
+  for (size_t i = first; i < set.count; ++i) {
+    const elf::Module module = set.modules[i];
+    module.for_each_needed([&](const char *name) {
+      const size_t needed = elf::scope_internal::find_needed(set, i, name);
+      if (needed < first)
+        revive(set, needed);
+    });
+  }
   constexpr size_t MAX_ORDERED = elf::MAX_PROCESS_MODULES;
   const size_t added = set.count - first;
   if (added <= MAX_ORDERED) {
