@@ -32,7 +32,7 @@ extern RawMutex thread_creation_lock;
 void free_threads_after_fork();
 
 // The change setxid makes, called with the arguments setxid was given. It runs
-// in a signal handler, so it is a system call wrapper and nothing more.
+// in a signal handler, so it is a system call wrapper or as simple as one.
 using SetxidFn = ErrorOr<int> (*)(long, long, long);
 
 // POSIX has the set*id calls change the credentials of the process, but Linux
