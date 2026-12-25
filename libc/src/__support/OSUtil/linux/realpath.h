@@ -18,15 +18,11 @@
 #include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
 #include "hdr/limits_macros.h"
-#include "hdr/sys_stat_macros.h"
-#include "hdr/types/mode_t.h"
 #include "hdr/types/size_t.h"
 #include "hdr/types/ssize_t.h"
-#include "hdr/types/struct_stat.h"
 #include "src/__support/CPP/optional.h"
 #include "src/__support/CPP/string.h"
 #include "src/__support/CPP/string_view.h"
-#include "src/__support/OSUtil/linux/stat/stat_at.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getcwd.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/readlink.h"
 #include "src/__support/OSUtil/path.h"
@@ -214,23 +210,42 @@ LIBC_INLINE ErrorOr<cpp::string_view> readlink(const char *path,
   return target;
 }
 
-LIBC_INLINE ErrorOr<mode_t> read_file_type(const char *path) {
-  // Through the stat helper rather than statx itself, which Android's seccomp
-  // policies refuse.
-  struct stat buf;
-  if (auto result =
-          internal::stat_at(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, &buf);
-      !result)
-    return Error(result.error());
-  return static_cast<mode_t>(buf.st_mode);
+// Fails unless the path so far, which is not a symlink, is a directory. This
+// looks up "." in it, which needs only search permission. stat would also need
+// permission to read the directory's attributes, which SELinux can refuse.
+LIBC_INLINE cpp::optional<Error> check_directory(ResolvedPath &resolved_path) {
+  if (cpp::optional<Error> err =
+          resolved_path.push_component(path::CURRENT_DIR_COMPONENT);
+      err)
+    return err;
+  char buf[PATH_MAX];
+  ErrorOr<cpp::string_view> target = readlink(resolved_path.c_str(), buf);
+  resolved_path.set_to_parent();
+  // "." is never a link.
+  if (!target && target.error() != EINVAL)
+    return Error(target.error());
+  return cpp::nullopt;
 }
 
 LIBC_INLINE cpp::optional<Error> resolve_path(PendingPath &pending_path,
                                               ResolvedPath &resolved_path) {
   size_t symlinks_followed = 0;
+  // Whether the last component kept may still turn out not to be a directory.
+  // Looking up a component after it would show that, but "..", "." and a
+  // trailing separator are not looked up, so they need the check.
+  bool unchecked = false;
 
   while (!pending_path.empty()) {
     cpp::string_view component = pending_path.advance_component();
+    bool lookup = !component.empty() &&
+                  component != path::CURRENT_DIR_COMPONENT &&
+                  component != path::PARENT_DIR_COMPONENT;
+    if (!lookup && unchecked) {
+      if (cpp::optional<Error> err = check_directory(resolved_path); err)
+        return err;
+      unchecked = false;
+    }
+
     if (component.empty() || component == path::CURRENT_DIR_COMPONENT)
       continue;
 
@@ -242,35 +257,30 @@ LIBC_INLINE cpp::optional<Error> resolve_path(PendingPath &pending_path,
     if (cpp::optional<Error> err = resolved_path.push_component(component); err)
       return err;
 
-    ErrorOr<mode_t> mode = read_file_type(resolved_path.c_str());
-    if (!mode)
-      return Error(mode.error());
-
-    if (S_ISLNK(*mode)) {
-      if (symlinks_followed >= MAX_SYMLINK_FOLLOWS)
-        return Error(ELOOP);
-      symlinks_followed += 1;
-
-      char buf[PATH_MAX];
-      ErrorOr<cpp::string_view> target = readlink(resolved_path.c_str(), buf);
-      if (!target)
+    // Reading the link also says whether there is one, and whether anything
+    // is there at all.
+    char buf[PATH_MAX];
+    ErrorOr<cpp::string_view> target = readlink(resolved_path.c_str(), buf);
+    if (!target) {
+      if (target.error() != EINVAL)
         return Error(target.error());
-
-      if (cpp::optional<Error> err = pending_path.prepend(*target); err)
-        return err;
-
-      if (path::is_absolute(*target))
-        resolved_path.set_to_root();
-
-      // Since the last component of resolved_path was a link, remove it.
-      resolved_path.set_to_parent();
+      unchecked = true;
       continue;
     }
 
-    // If the path is not a directory, but there are more directory traversals,
-    // then error. e.g. realpath("/path/to/file.txt/") should give ENOTDIR.
-    if (!S_ISDIR(*mode) && !pending_path.empty())
-      return Error(ENOTDIR);
+    if (symlinks_followed >= MAX_SYMLINK_FOLLOWS)
+      return Error(ELOOP);
+    symlinks_followed += 1;
+
+    if (cpp::optional<Error> err = pending_path.prepend(*target); err)
+      return err;
+
+    if (path::is_absolute(*target))
+      resolved_path.set_to_root();
+
+    // Since the last component of resolved_path was a link, remove it.
+    resolved_path.set_to_parent();
+    unchecked = false;
   }
 
   return cpp::nullopt;

@@ -413,6 +413,12 @@ TEST_F(LlvmLibcRealpathTest, ErrorsWithNotDirWhenFileIsInPath) {
 
   ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/")), nullptr);
   ASSERT_ERRNO_EQ(ENOTDIR);
+
+  ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/..")), nullptr);
+  ASSERT_ERRNO_EQ(ENOTDIR);
+
+  ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/../file")), nullptr);
+  ASSERT_ERRNO_EQ(ENOTDIR);
 }
 
 TEST_F(LlvmLibcRealpathTest, FileAtEndOfPathIsOk) {
