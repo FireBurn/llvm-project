@@ -335,6 +335,19 @@ TEST_F(LlvmLibcRealpathTest, OkIfResolvedPathIsExactlyMaxSize) {
   ASSERT_STREQ(realpath_buffered(path), path.c_str());
 }
 
+TEST_F(LlvmLibcRealpathTest, OkIfPathWithTrailingSepIsExactlyMaxSize) {
+  TestDir test_dir;
+  ASSERT_TRUE(
+      create_test_dir("OkIfPathWithTrailingSepIsExactlyMaxSize", test_dir));
+
+  cpp::string path;
+  ASSERT_TRUE(create_absolute_path_with_size(test_dir, PATH_MAX - 2, path));
+
+  cpp::string with_sep = path;
+  with_sep += "/";
+  ASSERT_STREQ(realpath_buffered(with_sep), path.c_str());
+}
+
 TEST_F(LlvmLibcRealpathTest, ErrorsWithNameTooLongIfPathArgExceedsMaxSize) {
   // PATH_MAX counts null terminator, so construct a path of size PATH_MAX.
   cpp::string s(PATH_MAX, '/');
@@ -412,6 +425,12 @@ TEST_F(LlvmLibcRealpathTest, ErrorsWithNotDirWhenFileIsInPath) {
   ASSERT_ERRNO_EQ(ENOTDIR);
 
   ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/")), nullptr);
+  ASSERT_ERRNO_EQ(ENOTDIR);
+
+  ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/..")), nullptr);
+  ASSERT_ERRNO_EQ(ENOTDIR);
+
+  ASSERT_EQ(realpath_buffered(test_dir.absolute_path("file/../file")), nullptr);
   ASSERT_ERRNO_EQ(ENOTDIR);
 }
 
