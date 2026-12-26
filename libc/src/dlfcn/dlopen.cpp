@@ -447,7 +447,8 @@ static bool fill_static_tls(elf::ModuleSet &set, size_t first) {
   // The room is zero already, so only values have to be written.
   if (!any_values)
     return fill(set_address, start, self).has_value();
-  return ::LIBC_NAMESPACE::internal::setxid(fill, set_address, start, self)
+  return ::LIBC_NAMESPACE::internal::run_on_every_thread(fill, set_address,
+                                                         start, self)
       .has_value();
 }
 

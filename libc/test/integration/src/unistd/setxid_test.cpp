@@ -14,7 +14,8 @@
 #include "hdr/types/struct_timespec.h"
 #include "src/__support/CPP/atomic.h"
 #include "src/__support/OSUtil/linux/sigmask.h"
-#include "src/__support/OSUtil/syscall.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/getuid.h"
+#include "src/__support/macros/properties/os.h"
 #include "src/__support/threads/linux/setxid.h"
 #include "src/pthread/pthread_create.h"
 #include "src/pthread/pthread_exit.h"
@@ -39,7 +40,6 @@
 
 #include <pthread.h>
 #include <signal.h>
-#include <sys/syscall.h>
 #include <sys/wait.h>
 
 constexpr int THREADS = 8;
@@ -61,7 +61,7 @@ static void *worker(void *arg) {
     ;
   // The credentials of this thread, which the kernel keeps per thread.
   return reinterpret_cast<void *>(
-      LIBC_NAMESPACE::syscall_impl<long>(SYS_getuid));
+      static_cast<long>(LIBC_NAMESPACE::linux_syscalls::getuid()));
 }
 
 static void ignore(int) {}
@@ -211,15 +211,25 @@ TEST_MAIN() {
   while (started.load() != THREADS)
     ;
 
-  // Changing nothing still goes to every thread, and comes back.
+  // Changing nothing still goes to every thread that a change goes to, and
+  // comes back.
   ASSERT_EQ(
       LIBC_NAMESPACE::setreuid(static_cast<uid_t>(-1), static_cast<uid_t>(-1)),
       0);
 
+  // On Android the other threads keep the credentials they had.
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  const long worker_uid =
+      static_cast<long>(LIBC_NAMESPACE::linux_syscalls::getuid());
+#else
+  constexpr long worker_uid = NOBODY;
+#endif
   bool privileged = LIBC_NAMESPACE::geteuid() == 0;
   if (privileged) {
     ASSERT_EQ(LIBC_NAMESPACE::setresgid(NOBODY, NOBODY, NOBODY), 0);
     ASSERT_EQ(LIBC_NAMESPACE::setresuid(NOBODY, NOBODY, NOBODY), 0);
+    ASSERT_EQ(static_cast<long>(LIBC_NAMESPACE::linux_syscalls::getuid()),
+              static_cast<long>(NOBODY));
   }
 
   stop.store(1);
@@ -227,7 +237,7 @@ TEST_MAIN() {
     void *uid;
     ASSERT_EQ(LIBC_NAMESPACE::pthread_join(threads[i], &uid), 0);
     if (privileged)
-      ASSERT_EQ(reinterpret_cast<long>(uid), static_cast<long>(NOBODY));
+      ASSERT_EQ(reinterpret_cast<long>(uid), worker_uid);
   }
   return 0;
 }
