@@ -7,12 +7,12 @@
 //===----------------------------------------------------------------------===//
 ///
 /// \file
-/// Applies a credential change to every thread of the process.
+/// Runs a function on every thread of the process, and changes credentials.
 ///
 /// The other threads are found in /proc/self/task and sent SETXID_SIGNAL.
 /// Each one's handler adds the thread to a list and waits. Once a scan of
-/// /proc/self/task finds no thread missing from the list, every thread makes
-/// the system call, and they all return together. Holding
+/// /proc/self/task finds no thread missing from the list, every thread calls
+/// the function, and they all return together. Holding
 /// thread_creation_lock for the whole of it keeps the set of threads from
 /// growing, and a thread waiting in the handler cannot exit, so the last scan
 /// is complete.
@@ -41,6 +41,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/tgkill.h"
 #include "src/__support/common.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 #include "src/__support/threads/linux/futex_utils.h"
 #include "src/__support/time/abs_timeout.h"
 #include "src/__support/time/clock_gettime.h"
@@ -63,7 +64,7 @@ struct Waiter {
 // What the handlers read. It is only written with thread_creation_lock held,
 // and while no handler of an earlier broadcast is still running.
 struct Broadcast {
-  SetxidFn fn = nullptr;
+  ThreadFn fn = nullptr;
   long args[3] = {};
   cpp::Atomic<Waiter *> waiters{nullptr};
   // How many threads are in the list, have made the call, and have left.
@@ -230,7 +231,7 @@ static void wait_briefly(Futex &word, FutexWordType value) {
   (void)word.wait(value);
 }
 
-ErrorOr<int> setxid(SetxidFn fn, long arg0, long arg1, long arg2) {
+ErrorOr<int> run_on_every_thread(ThreadFn fn, long arg0, long arg1, long arg2) {
   // Signals are blocked first, since a handler may change the credentials too.
   // SETXID_SIGNAL is open until the lock is held, even if the caller had it
   // blocked: the thread that holds the lock may be changing the credentials
@@ -317,6 +318,16 @@ ErrorOr<int> setxid(SetxidFn fn, long arg0, long arg1, long arg2) {
   if (failed || !complete)
     abort_utils::abort();
   return result;
+}
+
+ErrorOr<int> setxid(ThreadFn fn, long arg0, long arg1, long arg2) {
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+  // Android's own programs count on this: the threads of ueventd each switch to
+  // the group of the device node they are about to make.
+  return fn(arg0, arg1, arg2);
+#else
+  return run_on_every_thread(fn, arg0, arg1, arg2);
+#endif
 }
 
 } // namespace internal

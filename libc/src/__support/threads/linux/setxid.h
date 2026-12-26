@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 ///
 /// \file
-/// Applies a credential change to every thread of the process.
+/// Runs a function on every thread of the process, and changes credentials.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -31,16 +31,22 @@ extern RawMutex thread_creation_lock;
 // were still exiting in the parent.
 void free_threads_after_fork();
 
-// The change setxid makes, called with the arguments setxid was given. It runs
-// in a signal handler, so it is a system call wrapper or as simple as one.
-using SetxidFn = ErrorOr<int> (*)(long, long, long);
+// What a thread is asked to run, called with the arguments that were given for
+// it. It runs in a signal handler, so it is a system call wrapper or as simple
+// as one.
+using ThreadFn = ErrorOr<int> (*)(long, long, long);
+
+// Calls |fn| in every thread. The calling thread goes first and its result is
+// returned. Should another thread then fail where the caller succeeded, the
+// process is left with threads that differ, which is not safe to continue with
+// where they differ in their credentials, so it aborts.
+ErrorOr<int> run_on_every_thread(ThreadFn fn, long arg0, long arg1 = 0,
+                                 long arg2 = 0);
 
 // POSIX has the set*id calls change the credentials of the process, but Linux
-// keeps them per thread, so |fn| is called in every thread. The calling thread
-// goes first and its result is returned. Should another thread then fail where
-// the caller succeeded, the process is left with threads running under
-// different credentials, which is not safe to continue with, so it aborts.
-ErrorOr<int> setxid(SetxidFn fn, long arg0, long arg1 = 0, long arg2 = 0);
+// keeps them per thread, so |fn| is called in every thread. On Android only the
+// calling thread is changed, as in bionic.
+ErrorOr<int> setxid(ThreadFn fn, long arg0, long arg1 = 0, long arg2 = 0);
 
 } // namespace internal
 } // namespace LIBC_NAMESPACE_DECL

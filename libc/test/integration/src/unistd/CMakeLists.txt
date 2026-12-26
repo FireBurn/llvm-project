@@ -61,11 +61,11 @@ add_integration_test(
   DEPENDS
     libc.include.pthread
     libc.include.signal
-    libc.include.sys_syscall
     libc.include.sys_wait
     libc.src.__support.CPP.atomic
     libc.src.__support.OSUtil.linux.sigmask
-    libc.src.__support.OSUtil.osutil
+    libc.src.__support.OSUtil.linux.syscall_wrappers.getuid
+    libc.src.__support.macros.properties.os
     libc.src.__support.threads.linux.setxid
     libc.src.pthread.pthread_create
     libc.src.pthread.pthread_exit

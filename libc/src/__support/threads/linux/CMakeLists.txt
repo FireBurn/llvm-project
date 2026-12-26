@@ -197,6 +197,7 @@ add_object_library(
     libc.src.__support.common
     libc.src.__support.error_or
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
     libc.src.__support.threads.raw_mutex
     libc.src.__support.time.abs_timeout
     libc.src.__support.time.clock_gettime
