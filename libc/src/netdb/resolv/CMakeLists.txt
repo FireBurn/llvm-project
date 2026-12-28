@@ -241,19 +241,26 @@ add_object_library(
     libc.src.__support.macros.attributes
     .ask_server
     .dns_message
+    .dns_proxy
     .resolv_conf
     libc.hdr.netdb_macros
     libc.hdr.stdint_proxy
     libc.hdr.sys_socket_macros
     libc.hdr.types.size_t
     libc.hdr.types.socklen_t
+    libc.hdr.types.struct_addrinfo
     libc.hdr.types.struct_hostent
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
     libc.src.__support.CPP.string_view
     libc.src.__support.OSUtil.linux.syscall_wrappers.getrandom
     libc.src.__support.ctype_utils
+    libc.src.__support.error_or
     libc.src.__support.macros.config
+    libc.src.__support.macros.properties.os
     libc.src.__support.nss.dispatch
     libc.src.net.if.linux.if_nametoindex_impl
+    libc.src.netdb.free_addresses
     libc.src.string.memory_utils.inline_memcpy
     libc.src.string.string_utils
     .numeric_address

@@ -18,17 +18,24 @@
 #include "hdr/sys_socket_macros.h"
 #include "hdr/types/socklen_t.h"
 #include "hdr/types/ssize_t.h"
+#include "hdr/types/struct_addrinfo.h"
 #include "hdr/types/struct_hostent.h"
+#include "hdr/types/struct_sockaddr_in.h"
+#include "hdr/types/struct_sockaddr_in6.h"
 #include "src/__support/CPP/span.h"
 #include "src/__support/CPP/string_view.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getrandom.h"
 #include "src/__support/ctype_utils.h"
 #include "src/__support/dynamic_buffer.h"
+#include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
+#include "src/__support/macros/properties/os.h"
 #include "src/__support/nss/dispatch.h"
 #include "src/net/if/linux/if_nametoindex_impl.h"
+#include "src/netdb/free_addresses.h"
 #include "src/netdb/resolv/ask_server.h"
 #include "src/netdb/resolv/dns_message.h"
+#include "src/netdb/resolv/dns_proxy.h"
 #include "src/netdb/resolv/numeric_address.h"
 #include "src/netdb/resolv/resolv_conf.h"
 #include "src/string/memory_utils/inline_memcpy.h"
@@ -558,6 +565,52 @@ bool lookup_address(const unsigned char *bytes, int family, char *out,
              }) == nss::SUCCESS;
 }
 
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+// Android has no /etc/resolv.conf: netd knows the name servers of each network
+// and does the asking.
+static nss::Status from_proxy(const char *name, int family, int flags,
+                              Address *out, size_t capacity, size_t &count,
+                              char *canonical) {
+  addrinfo hints = {};
+  hints.ai_family = family;
+  // One record for each address, rather than one for each kind of socket.
+  hints.ai_socktype = SOCK_STREAM;
+  hints.ai_flags = (flags & AI_ADDRCONFIG) | (canonical ? AI_CANONNAME : 0);
+  addrinfo *list = nullptr;
+  ErrorOr<int> status = ask_proxy(name, nullptr, &hints, 0, &list);
+  if (!status) {
+    // Only a system without the resolver is to ask the name servers itself.
+    if (status.error() == ENOENT)
+      return nss::UNAVAIL;
+    // A process without access to the network is refused every time.
+    if (status.error() == EACCES || status.error() == EPERM)
+      return nss::NOTFOUND;
+    return nss::TRYAGAIN;
+  }
+  if (*status == EAI_NODATA || *status == EAI_NONAME)
+    return nss::NOTFOUND;
+  if (*status != 0)
+    return nss::TRYAGAIN;
+
+  remember_canonical(canonical, list->ai_canonname);
+  for (const addrinfo *entry = list; entry != nullptr && count < capacity;
+       entry = entry->ai_next) {
+    if (entry->ai_family == AF_INET) {
+      const auto *v4 = reinterpret_cast<const sockaddr_in *>(entry->ai_addr);
+      add(out, capacity, count, AF_INET,
+          reinterpret_cast<const unsigned char *>(&v4->sin_addr), 4);
+    } else {
+      const auto *v6 = reinterpret_cast<const sockaddr_in6 *>(entry->ai_addr);
+      add(out, capacity, count, AF_INET6,
+          reinterpret_cast<const unsigned char *>(&v6->sin6_addr), 16);
+      out[count - 1].scope = v6->sin6_scope_id;
+    }
+  }
+  internal::free_addresses(list);
+  return nss::SUCCESS;
+}
+#endif // LIBC_TARGET_OS_IS_ANDROID
+
 int lookup_name(const char *name, int family, int flags, Address *out,
                 size_t capacity, char *canonical) {
   if (out == nullptr || capacity == 0)
@@ -586,7 +639,17 @@ int lookup_name(const char *name, int family, int flags, Address *out,
                ? nss::SUCCESS
                : nss::NOTFOUND;
   };
+  // netd has already put its answer in the order to try it, by the routes the
+  // network has.
+  bool ordered = false;
   auto dns = [&] {
+#ifdef LIBC_TARGET_OS_IS_ANDROID
+    const nss::Status asked =
+        from_proxy(name, family, flags, out, capacity, count, canonical);
+    ordered = asked == nss::SUCCESS;
+    if (asked != nss::UNAVAIL)
+      return asked;
+#endif
     ResolvConf conf;
     if (!conf.read())
       return nss::UNAVAIL;
@@ -623,7 +686,8 @@ int lookup_name(const char *name, int family, int flags, Address *out,
       });
 
   if (count != 0) {
-    prefer_newer_addresses(out, count);
+    if (!ordered)
+      prefer_newer_addresses(out, count);
     return static_cast<int>(count);
   }
   return swap_eai_sign(result == nss::TRYAGAIN ? EAI_AGAIN : EAI_NONAME);
