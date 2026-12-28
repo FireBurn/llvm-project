@@ -20,6 +20,28 @@ libc_test(
 )
 
 libc_test(
+    name = "dns_proxy_test",
+    srcs = ["dns_proxy_test.cpp"],
+    deps = [
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/hdr/types:struct_addrinfo",
+        "//libc/hdr/types:struct_sockaddr_in",
+        "//libc/hdr:netdb_macros",
+        "//libc/hdr:sys_socket_macros",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/CPP:stringstream",
+        "//libc/src/netdb:free_addresses",
+        "//libc/src/netdb:resolv_dns_proxy",
+        "//libc/src/sys/socket:shutdown",
+        "//libc/src/sys/socket:socketpair",
+        "//libc/src/unistd:close",
+        "//libc/src/unistd:read",
+        "//libc/src/unistd:write",
+    ],
+)
+
+libc_test(
     name = "resolv_conf_test",
     srcs = ["resolv_conf_test.cpp"],
     deps = [
