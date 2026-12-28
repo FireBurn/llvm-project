@@ -16,7 +16,6 @@ add_entrypoint_object(
     libc.hdr.types.struct_dirent
     libc.hdr.unistd_macros
     libc.include.spawn
-    libc.include.sys_syscall
     libc.src.__support.OSUtil.linux.sigmask
     libc.src.__support.OSUtil.linux.syscall_wrappers.chdir
     libc.src.__support.OSUtil.linux.syscall_wrappers.close
@@ -26,6 +25,7 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.exit_group
     libc.src.__support.OSUtil.linux.syscall_wrappers.fchdir
     libc.src.__support.OSUtil.linux.syscall_wrappers.fcntl
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fork
     libc.src.__support.OSUtil.linux.syscall_wrappers.getdents64
     libc.src.__support.OSUtil.linux.syscall_wrappers.getgid
     libc.src.__support.OSUtil.linux.syscall_wrappers.getuid
@@ -42,7 +42,6 @@ add_entrypoint_object(
     libc.src.__support.OSUtil.linux.syscall_wrappers.setuid
     libc.src.__support.OSUtil.linux.syscall_wrappers.wait4
     libc.src.__support.OSUtil.linux.syscall_wrappers.write
-    libc.src.__support.OSUtil.osutil
     libc.src.__support.common
     libc.src.__support.error_or
     libc.src.__support.macros.config

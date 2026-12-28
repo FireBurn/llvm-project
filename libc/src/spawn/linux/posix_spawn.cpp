@@ -16,6 +16,7 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/exit_group.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fchdir.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/fcntl.h"
+#include "src/__support/OSUtil/linux/syscall_wrappers/fork.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getdents64.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getgid.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/getuid.h"
@@ -32,7 +33,6 @@
 #include "src/__support/OSUtil/linux/syscall_wrappers/setuid.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/wait4.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/write.h"
-#include "src/__support/OSUtil/syscall.h" // For internal syscall function.
 #include "src/__support/common.h"
 #include "src/__support/error_or.h"
 #include "src/__support/libc_errno.h"
@@ -45,7 +45,6 @@
 
 #include "hdr/errno_macros.h"
 #include "hdr/fcntl_macros.h"
-#include "hdr/signal_macros.h" // For SIGCHLD
 #include "hdr/signal_macros.h"
 #include "hdr/spawn_macros.h"
 #include "hdr/types/mode_t.h"
@@ -55,25 +54,18 @@
 #include "hdr/unistd_macros.h"
 #include "src/signal/linux/signal_utils.h"
 #include <spawn.h>
-#include <sys/syscall.h> // For syscall numbers.
 
 namespace LIBC_NAMESPACE_DECL {
 
 namespace {
 
-pid_t fork() {
+ErrorOr<pid_t> fork() {
   // Block signal and stop abort sigaction modification.
   SigAbortGuard guard(/*exclusive=*/false);
   // TODO: Use only the clone syscall and use a sperate small stack in the child
   // to avoid duplicating the complete stack from the parent. A new stack will
   // be created on exec anyway so duplicating the full stack is unnecessary.
-#ifdef SYS_fork
-  return LIBC_NAMESPACE::syscall_impl<pid_t>(SYS_fork);
-#elif defined(SYS_clone)
-  return LIBC_NAMESPACE::syscall_impl<pid_t>(SYS_clone, SIGCHLD, 0);
-#else
-#error "fork or clone syscalls not available."
-#endif
+  return linux_syscalls::fork();
 }
 
 // Where the child says why it could not run. Set once, in the child, before
@@ -330,18 +322,19 @@ int spawn(pid_t *__restrict pid, const char *__restrict path,
   if (!piped)
     return piped.error();
 
-  pid_t cpid = fork();
-  if (cpid == 0) {
+  ErrorOr<pid_t> forked = fork();
+  if (forked && *forked == 0) {
     linux_syscalls::close(notify[0]);
     notify_fd = notify[1];
     child_process(path, file_actions, attr, argv, envp, search_path);
   }
 
   linux_syscalls::close(notify[1]);
-  if (cpid < 0) {
+  if (!forked) {
     linux_syscalls::close(notify[0]);
-    return -cpid;
+    return forked.error();
   }
+  const pid_t cpid = *forked;
 
   int error = 0;
   for (;;) {

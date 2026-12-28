@@ -22,8 +22,21 @@
 #include "src/__support/macros/config.h"
 #include <sys/syscall.h> // For syscall numbers
 
+#ifndef SYS_fork
+#include "src/__support/OSUtil/linux/syscall_wrappers/clone.h"
+// For the CLONE_* flags. Users of this header include it as well, and it does
+// not go with hdr/sched_macros.h.
+#include <linux/sched.h>
+#endif
+
 namespace LIBC_NAMESPACE_DECL {
 namespace linux_syscalls {
+
+#ifndef SYS_fork
+// Where the kernel stores the thread id of a new child, in the child's copy of
+// the memory.
+LIBC_INLINE_VAR pid_t fork_child_tid = 0;
+#endif
 
 LIBC_INLINE ErrorOr<pid_t> fork() {
 #ifdef SYS_fork
@@ -31,10 +44,11 @@ LIBC_INLINE ErrorOr<pid_t> fork() {
   auto syscall_ret = syscall_checked<pid_t>(SYS_fork);
   LIBC_SANITIZER_SYSCALL_POST(fork, syscall_result_to_long(syscall_ret));
   return syscall_ret;
-#elif defined(SYS_clone)
-  return syscall_checked<pid_t>(SYS_clone, SIGCHLD, 0);
 #else
-#error "fork and clone syscalls not available."
+  // The flags are those of glibc and bionic. Sandboxes that filter clone, such
+  // as Chromium's, look for exactly these to recognize a fork.
+  return clone(CLONE_CHILD_SETTID | CLONE_CHILD_CLEARTID | SIGCHLD,
+               /*parent_tid=*/nullptr, /*tls=*/nullptr, &fork_child_tid);
 #endif
 }
 

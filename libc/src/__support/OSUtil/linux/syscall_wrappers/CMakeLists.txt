@@ -1578,6 +1578,7 @@ add_header_library(
   HDRS
     fork.h
   DEPENDS
+    .clone
     libc.src.__support.OSUtil.osutil
     libc.src.__support.common
     libc.src.__support.error_or
