@@ -2962,6 +2962,7 @@ libc_support_library(
     name = "fork",
     hdrs = ["fork.h"],
     deps = [
+        ":clone",
         "//libc/hdr:signal_macros",
         "//libc/hdr/types:pid_t",
         "//libc/src/__support:common",

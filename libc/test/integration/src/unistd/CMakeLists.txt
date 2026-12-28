@@ -30,8 +30,11 @@ add_integration_test(
   SRCS
     fork_raw_test.cpp
   DEPENDS
+    libc.include.sys_syscall
     libc.include.sys_wait
     libc.include.unistd
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fork
+    libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
     libc.src.sys.wait.waitpid
     libc.src.unistd._Fork
     libc.src.unistd._exit
