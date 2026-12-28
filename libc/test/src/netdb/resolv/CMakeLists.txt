@@ -12,6 +12,32 @@ add_libc_test(
 )
 
 add_libc_test(
+  dns_proxy_test
+  SUITE
+    libc-netdb-resolv-tests
+  SRCS
+    dns_proxy_test.cpp
+  DEPENDS
+    libc.hdr.netdb_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_addrinfo
+    libc.hdr.types.struct_sockaddr_in
+    libc.src.__support.CPP.string_view
+    libc.src.__support.CPP.stringstream
+    libc.src.netdb.free_addresses
+    libc.src.netdb.resolv.dns_proxy
+    libc.src.sys.socket.shutdown
+    libc.src.sys.socket.socketpair
+    libc.src.unistd.close
+    libc.src.unistd.read
+    libc.src.unistd.write
+    libc.test.UnitTest.ErrnoCheckingTest
+)
+
+add_libc_test(
   resolv_conf_test
   SUITE
     libc-netdb-resolv-tests
