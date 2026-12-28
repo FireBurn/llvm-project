@@ -250,6 +250,39 @@ libc_support_library(
 )
 
 libc_support_library(
+    name = "resolv_dns_proxy",
+    srcs = ["resolv/dns_proxy.cpp"],
+    hdrs = ["resolv/dns_proxy.h"],
+    deps = [
+        ":free_addresses",
+        "//libc/hdr/func:malloc",
+        "//libc/hdr/types:size_t",
+        "//libc/hdr/types:ssize_t",
+        "//libc/hdr/types:struct_addrinfo",
+        "//libc/hdr/types:struct_sockaddr",
+        "//libc/hdr/types:struct_sockaddr_in",
+        "//libc/hdr/types:struct_sockaddr_in6",
+        "//libc/hdr/types:struct_sockaddr_storage",
+        "//libc/hdr/types:struct_sockaddr_un",
+        "//libc/hdr/types:struct_timeval",
+        "//libc/hdr:errno_macros",
+        "//libc/hdr:netdb_macros",
+        "//libc/hdr:stdint_proxy",
+        "//libc/hdr:sys_socket_macros",
+        "//libc/src/__support/CPP:string_view",
+        "//libc/src/__support/CPP:stringstream",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:close",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:connect",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:recvfrom",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:sendto",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:setsockopt",
+        "//libc/src/__support/OSUtil/linux/syscall_wrappers:socket",
+        "//libc/src/__support/macros:config",
+        "//libc/src/__support:error_or",
+    ],
+)
+
+libc_support_library(
     name = "resolv_lookup",
     srcs = ["resolv/lookup.cpp"],
     hdrs = ["resolv/lookup.h"],

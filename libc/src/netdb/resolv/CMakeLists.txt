@@ -194,6 +194,40 @@ add_object_library(
 )
 
 add_object_library(
+  dns_proxy
+  SRCS
+    dns_proxy.cpp
+  HDRS
+    dns_proxy.h
+  DEPENDS
+    libc.hdr.errno_macros
+    libc.hdr.func.malloc
+    libc.hdr.netdb_macros
+    libc.hdr.stdint_proxy
+    libc.hdr.sys_socket_macros
+    libc.hdr.types.size_t
+    libc.hdr.types.ssize_t
+    libc.hdr.types.struct_addrinfo
+    libc.hdr.types.struct_sockaddr
+    libc.hdr.types.struct_sockaddr_in
+    libc.hdr.types.struct_sockaddr_in6
+    libc.hdr.types.struct_sockaddr_storage
+    libc.hdr.types.struct_sockaddr_un
+    libc.hdr.types.struct_timeval
+    libc.src.__support.CPP.string_view
+    libc.src.__support.CPP.stringstream
+    libc.src.__support.OSUtil.linux.syscall_wrappers.close
+    libc.src.__support.OSUtil.linux.syscall_wrappers.connect
+    libc.src.__support.OSUtil.linux.syscall_wrappers.recvfrom
+    libc.src.__support.OSUtil.linux.syscall_wrappers.sendto
+    libc.src.__support.OSUtil.linux.syscall_wrappers.setsockopt
+    libc.src.__support.OSUtil.linux.syscall_wrappers.socket
+    libc.src.__support.error_or
+    libc.src.__support.macros.config
+    libc.src.netdb.free_addresses
+)
+
+add_object_library(
   lookup
   SRCS
     lookup.cpp
