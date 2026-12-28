@@ -7,9 +7,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "src/unistd/fork.h"
-#include "hdr/signal_macros.h" // For SIGCHLD
+#include "src/__support/OSUtil/linux/syscall_wrappers/fork.h"
 #include "src/__support/OSUtil/linux/syscall_wrappers/gettid.h"
-#include "src/__support/OSUtil/syscall.h" // For internal syscall function.
 #include "src/__support/common.h"
 #include "src/__support/error_or.h"
 #include "src/__support/macros/config.h"
@@ -22,7 +21,6 @@
 
 #include "src/__support/libc_errno.h"
 #include "src/sys/single_threaded/__libc_single_threaded.h"
-#include <sys/syscall.h> // For syscall numbers.
 
 namespace LIBC_NAMESPACE_DECL {
 
@@ -40,15 +38,9 @@ ErrorOr<pid_t> fork_impl() {
   if (ThreadAttributes *attrib = get_current_thread_attrib())
     robust::prepare_fork(attrib);
   internal::force_set_tid(0);
-#ifdef SYS_fork
-  pid_t ret = syscall_impl<pid_t>(SYS_fork);
-#elif defined(SYS_clone)
-  pid_t ret = syscall_impl<pid_t>(SYS_clone, SIGCHLD, 0);
-#else
-#error "fork and clone syscalls not available."
-#endif
+  ErrorOr<pid_t> ret = linux_syscalls::fork();
 
-  if (ret == 0) {
+  if (ret && *ret == 0) {
     // Return value is 0 in the child process.
     // The child is created with a single thread whose self object will be a
     // copy of parent process' thread which called fork. So, we have to fix up
@@ -66,12 +58,12 @@ ErrorOr<pid_t> fork_impl() {
     return 0;
   }
 
-  if (ret < 0) {
+  if (!ret) {
     // Error case, a child process was not created.
     internal::force_set_tid(parent_tid);
     // The prepare callbacks took locks that the parent ones release.
     invoke_parent_callbacks();
-    return Error(static_cast<int>(-ret));
+    return ret;
   }
   // recover parent's tid.
   internal::force_set_tid(parent_tid);

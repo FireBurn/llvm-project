@@ -262,12 +262,10 @@ add_entrypoint_object(
   DEPENDS
     libc.hdr.types.pid_t
     libc.hdr.fcntl_macros
-    libc.hdr.signal_macros
     libc.include.unistd
-    libc.include.sys_syscall
     libc.src.__support.threads.fork_callbacks
+    libc.src.__support.OSUtil.linux.syscall_wrappers.fork
     libc.src.__support.OSUtil.linux.syscall_wrappers.gettid
-    libc.src.__support.OSUtil.osutil
     libc.src.__support.threads.linux.setxid
     libc.src.__support.threads.robust_list
     libc.src.__support.threads.thread
