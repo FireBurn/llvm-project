@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>llvm-libc for Gentoo and Android</title>
 <meta name="description" content="Running real Linux and Android userlands on LLVM&#x27;s own C library.">
+<link rel="canonical" href="https://libc.fireburn.co.uk/">
 <style>
 :root { color-scheme: light dark; --bg: #faf8f5; --text: #1d1b19; --muted: #5f5a54; --accent: #b4430f; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141312; --text: #eeeae4; --muted: #aaa39a; --accent: #ff8a4c; } }
@@ -36,6 +37,9 @@ footer { margin-top: 3rem; font-size: .85rem; }
 <p>Running real Linux and Android userlands on LLVM&#x27;s own C library.</p>
 <ul><li>A shared library loader for llvm-libc</li><li>Gentoo built on llvm-libc, with neither glibc nor musl</li><li>Android built from source against llvm-libc in place of bionic</li><li>x86-64, AArch64 and RISC-V</li><li>Sending the pieces upstream in small groups</li></ul>
 <p class="muted">Work in progress, on a branch of my llvm-project fork. Not an official LLVM release.</p>
+<h2>What's new</h2>
+<p class="muted">28 December 2026</p>
+<ul><li>On Android, names are looked up through the system&#x27;s own resolver</li><li>The loader supports Android&#x27;s linker namespaces and dlopen extensions</li><li>More of the functions Android programs and vendor libraries expect</li><li>More blocking calls are cancellation points, as POSIX asks</li><li>Libraries opened with dlopen can use the static TLS block</li></ul>
 <p><a href="https://github.com/FireBurn/llvm-project/tree/libc-shared-lib-support">Source on GitHub</a> · <a href="https://buymeacoffee.com/fireburn">Buy me a coffee</a></p>
 <footer>All trade marks belong to their owners. This project is not affiliated with or endorsed by the owners of any product it names.</footer>
 </body>
